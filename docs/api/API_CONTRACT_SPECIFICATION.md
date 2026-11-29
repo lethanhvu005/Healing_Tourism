@@ -69,7 +69,7 @@
 
 ## 2. Mô hình Lỗi Thống nhất theo Chuẩn RFC 7807 Problem Details
 
-Mọi phản hồi lỗi (`4xx`, `5xx`) sử dụng header `Content-Type: application/problem+json` theo chuẩn **RFC 7807**. Server tuyệt đối không trả về stack trace, đường dẫn file nội bộ hoặc câu lỗi SQL/Prisma thô.
+Mọi phản hồi lỗi (`4xx`, `5xx`) sử dụng header `Content-Type: application/problem+json` theo chuẩn **RFC 7807**. Server tuyệt đối không trả về stack trace, đường dẫn file nội bộ hoặc câu lỗi SQL/Django ORM thô.
 
 ### 2.1. Cấu trúc JSON Phản hồi Lỗi Chuẩn
 ```json

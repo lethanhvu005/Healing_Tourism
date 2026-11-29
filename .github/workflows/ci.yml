@@ -1,0 +1,149 @@
+name: Healing Tourism CI Quality Gate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-and-hygiene:
+    name: Golden Prototype, Secret Scan & Monorepo Hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Verify Golden Prototype preservation (ADR-004)
+        run: |
+          python -c "
+          import pathlib, sys
+          required = [
+              'index.html', 'index_bottom.html', 'styles.css', 'background.jpg', 'SRS.docx',
+              'assets/alpine-bg.jpg', 'assets/alpine-inner.jpg', 'assets/card-thumb.jpg',
+              'assets/hero-bg.jpg', 'assets/reference-ui.jpg', 'assets/tea-hills-bg.jpg'
+          ]
+          missing = [p for p in required if not pathlib.Path(p).exists()]
+          if missing:
+              print(f'CRITICAL: Missing Golden Prototype files: {missing}')
+              sys.exit(1)
+          print('PASS: All 11 Golden Prototype files preserved.')
+          "
+
+      - name: Run QA Baseline, Secret Scan & Infrastructure Audit
+        run: python tests/qa_baseline_runner.py
+
+  backend-ci:
+    name: Backend CI (Django 5.2 LTS + DRF + PostgreSQL 16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [security-and-hygiene]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: healing_tourism_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d healing_tourism_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DJANGO_SECRET_KEY: ci-ephemeral-test-key-not-for-production-use-0000000000
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      POSTGRES_DB: healing_tourism_test
+      POSTGRES_TEST_DB: healing_tourism_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_ci_test_password
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      PAYMENT_WEBHOOK_SECRET_SANDBOX: whsec_ci_test_webhook_secret
+      WEBHOOK_HMAC_SECRET: whsec_ci_test_webhook_secret
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install Backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Check for missing Django migrations
+        working-directory: backend
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Apply PostgreSQL 16 database migrations
+        working-directory: backend
+        run: python manage.py migrate
+
+      - name: Validate OpenAPI 3.1 schema (drf-spectacular)
+        working-directory: backend
+        run: python manage.py spectacular --file ../docs/api/openapi.yaml --validate
+
+      - name: Run Pytest suite (Unit, Integration, RBAC & Concurrency)
+        working-directory: backend
+        run: pytest
+
+  frontend-ci:
+    name: Frontend CI (ReactJS 19 + Vite + TypeScript Strict)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [security-and-hygiene]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend dependencies from lockfile
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run TypeScript strict typecheck
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Run ESLint check
+        working-directory: frontend
+        run: npm run lint --if-present
+
+      - name: Run Vitest unit & component tests
+        working-directory: frontend
+        run: npm run test
+
+      - name: Build production frontend bundle
+        working-directory: frontend
+        run: npm run build

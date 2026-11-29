@@ -32,7 +32,7 @@ flowchart TD
 
     subgraph TB02["TB-02: Edge & Presentation Layer (Layer 1)"]
         CDN["Edge CDN & ISR Public Cache\n(Public Catalog & Static AVIF/WebP Only)"]
-        NextPages["Next.js App Router (26 Independent Routes PAGE-01..PAGE-26)\nSSR / ISR Server Components + Minimal Client Islands"]
+        NextPages["ReactJS + Vite + React Router (26 Independent Routes PAGE-01..PAGE-26)\nSSR / ISR Server Components + Minimal Client Islands"]
     end
 
     subgraph TB03["TB-03: Application & Security Boundary Layer (Layer 2)"]
@@ -78,13 +78,13 @@ flowchart TD
 | **Layer 1: Presentation & Routing Layer** | `src/app/(public\|customer\|partner\|admin)/**`, `src/components/**`, `src/styles/**` | - Phục vụ 26 trang độc lập (`PAGE-01`..`PAGE-26`) theo kiến trúc đa trang (SSR/ISR cho SEO công khai, dynamic rendering cho trang cá nhân/quản trị).<br/>- **Không chứa logic tính giá, kiểm tra tồn chỗ hay phân quyền bảo mật thực sự**; mọi trạng thái hiển thị tồn chỗ trên UI chỉ mang tính tham khảo cho đến khi thực thi transaction tại Layer 3–5.<br/>- Bảo toàn 100% các file prototype gốc (`index.html`, `index_bottom.html`, `styles.css`, `background.jpg`, `assets/**`). |
 | **Layer 2: Application & Security Boundary Layer** | `src/app/api/v1/**`, `src/server/http/**`, `src/server/middleware/**` | - Gắn `X-Correlation-Id` cho mọi request.<br/>- Thực thi Rate Limiting theo 5 phân tầng, kiểm tra CSRF/CORS, xác thực phiên (`Session`/`MFA`) và kiểm tra quyền **Deny-by-Default (`Role + Ownership + Tenant`)**.<br/>- Kiểm tra kiểu dữ liệu tại biên bằng **Zod**; kiểm tra `Idempotency-Key` + `request_fingerprint`; chuẩn hóa mọi lỗi đầu ra theo **RFC 7807 Problem Details** (tuyệt đối không lộ stack trace hay lỗi SQL thô). |
 | **Layer 3: Use-Case / Application Service Layer** | `src/modules/<module>/application/**` | - Điều phối luồng nghiệp vụ đầu-cuối (ví dụ: `CreateBookingHoldUseCase`, `ProcessPaymentWebhookUseCase`, `ApproveRefundUseCase`).<br/>- Quản lý ranh giới giao dịch cơ sở dữ liệu (`Database Transaction Boundary`), đảm bảo việc cập nhật trạng thái nghiệp vụ, ghi `audit_logs` và ghi `outbox_events` diễn ra nguyên tử trong cùng 1 transaction ngắn (`< 15ms`), **không bao giờ gọi mạng ra bên ngoài bên trong DB transaction**. |
-| **Layer 4: Domain Layer** | `src/modules/<module>/domain/**` | - Chứa Domain Entities, Value Objects (`VndAmount`, `DateRange`, `GuestEligibility`), các bộ kiểm tra bất biến (`INV-01`..`INV-08`) và 3 máy trạng thái độc lập (`BookingStateMachine`, `PaymentStateMachine`, `RefundStateMachine`).<br/>- Thuần túy TypeScript (`strict: true`), không phụ thuộc vào HTTP, Next.js hay ORM. |
-| **Layer 5: Persistence & Infrastructure Adapter Layer** | `src/modules/<module>/infrastructure/**`, `src/server/db/**`, `src/server/adapters/**` | - Thực thi truy vấn PostgreSQL thông qua Prisma ORM kết hợp Parameterized Raw SQL (`prisma.$queryRaw`) cho các câu lệnh khóa dòng (`SELECT ... FOR UPDATE`) và cập nhật tồn chỗ nguyên tử.<br/>- Bao bọc toàn bộ dịch vụ bên ngoài (Cổng thanh toán Sandbox, Email Sink/Provider, Object Storage, Map Tile) đằng sau các **Adapter Interfaces** có timeout cứng, retry có giới hạn và feature flag. |
+| **Layer 4: Domain Layer** | `src/modules/<module>/domain/**` | - Chứa Domain Entities, Value Objects (`VndAmount`, `DateRange`, `GuestEligibility`), các bộ kiểm tra bất biến (`INV-01`..`INV-08`) và 3 máy trạng thái độc lập (`BookingStateMachine`, `PaymentStateMachine`, `RefundStateMachine`).<br/>- Thuần túy TypeScript (`strict: true`), không phụ thuộc vào HTTP, ReactJS (Vite + React Router) & Django 5.2 LTS hay ORM. |
+| **Layer 5: Persistence & Infrastructure Adapter Layer** | `src/modules/<module>/infrastructure/**`, `src/server/db/**`, `src/server/adapters/**` | - Thực thi truy vấn PostgreSQL thông qua Django ORM (Django 5.2 LTS + Psycopg 3) kết hợp Parameterized Raw SQL (`TourDeparture.objects.select_for_update()`) cho các câu lệnh khóa dòng (`SELECT ... FOR UPDATE`) và cập nhật tồn chỗ nguyên tử.<br/>- Bao bọc toàn bộ dịch vụ bên ngoài (Cổng thanh toán Sandbox, Email Sink/Provider, Object Storage, Map Tile) đằng sau các **Adapter Interfaces** có timeout cứng, retry có giới hạn và feature flag. |
 
 ### 1.3. Stack Công nghệ Chuẩn Hóa (`ADR-002`)
 - **Ngôn ngữ & Runtime**: TypeScript `5.x` (`"strict": true`, `"noUncheckedIndexedAccess": true`) trên Node.js LTS (`20.x+`).
-- **Web Framework**: Next.js (App Router) + React 19 + Tailwind CSS (biên dịch hoàn toàn tại build-time, loại bỏ `cdn.tailwindcss.com` lúc runtime để tuân thủ CSP và tối ưu CWV).
-- **Cơ sở dữ liệu & ORM**: **PostgreSQL 16** (nguồn sự thật duy nhất cho tồn chỗ, giá VND, đơn hàng và sổ cái) + **Prisma ORM** + **PgBouncer** (Transaction Pooling).
+- **Web Framework**: ReactJS (Vite + React Router v7) + React 19 + Tailwind CSS (biên dịch hoàn toàn tại build-time, loại bỏ `cdn.tailwindcss.com` lúc runtime để tuân thủ CSP và tối ưu CWV).
+- **Cơ sở dữ liệu & ORM**: **PostgreSQL 16** (nguồn sự thật duy nhất cho tồn chỗ, giá VND, đơn hàng và sổ cái) + **Django ORM (Django 5.2 LTS + Psycopg 3)** + **PgBouncer** (Transaction Pooling).
 - **Validation & Security**: **Zod** (runtime validation), **Argon2id** (password hashing), **TOTP RFC 6238** (Admin MFA), **DOMPurify / isomorphic-dompurify** (HTML sanitization với allowlist cho CMS).
 - **Testing & Quality Gate**: Vitest (Unit & DB Integration Tests), Playwright (E2E, WCAG 2.2 AA Axe checks & Responsive tests), k6 (Staging Load & Concurrency Testing).
 
@@ -108,7 +108,7 @@ flowchart TD
 | **8** | **`partner`** | `partners`, `partner_documents`, `partner_settlements` | `IPartnerFacade`:<br/>- `isPartnerVerified(partnerId)`<br/>- `assertTenantOwnership(actorPartnerId, resourcePartnerId)`<br/>- `calculatePeriodSettlement(partnerId, periodStart, periodEnd)` | `identity` (`audit_logs`), `booking` & `payment` (đọc dữ liệu đối soát qua Read Facade). |
 
 ### 2.2. Quy tắc Giao tiếp Liên Module (Inter-Module Communication Rules)
-1. **Cấm truy cập xuyên tầng lưu trữ**: Module A không bao giờ được import Prisma model hoặc viết câu lệnh `UPDATE`/`INSERT` trực tiếp lên bảng thuộc quyền sở hữu của Module B.
+1. **Cấm truy cập xuyên tầng lưu trữ**: Module A không bao giờ được import Django ORM model hoặc viết câu lệnh `UPDATE`/`INSERT` trực tiếp lên bảng thuộc quyền sở hữu của Module B.
 2. **Giao tiếp đồng bộ trong cùng Transaction (`In-Process Transactional Call`)**: Khi một Use-Case cần đảm bảo tính nguyên tử ACID giữa hai module (ví dụ: `booking` gọi `inventory.acquireAtomicSeatHold(tx, ...)` và `support.enqueueOutboxEvent(tx, ...)`), đối tượng `TransactionContext (tx)` được truyền qua Public Facade của module đích.
 3. **Giao tiếp bất đồng bộ cho Tác vụ Ngoại vi (`Transactional Outbox Pattern`)**: Mọi tác vụ gửi email, gửi thông báo đẩy hoặc đồng bộ báo cáo đều được ghi vào bảng `outbox_events` trong cùng DB transaction với thay đổi nghiệp vụ, sau đó được `OutboxWorker` xử lý tách biệt ngoài luồng request của người dùng.
 
@@ -384,7 +384,7 @@ sequenceDiagram
 
 | Nhóm Workload | Tỷ trọng Lưu lượng | RPS tại `1.000 CCU` | RPS tại `2.000 CCU Spike` | Mục tiêu Độ trễ `p95` | Chiến lược Phục vụ & Giảm tải DB |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **1. Public Catalog & Search** (`/`, `/explore`, `/tours`, `/destinations`, `/activities`, `/blog`) | **70%** | `~55–70 RPS` | `~100–140 RPS` | **`<= 300ms`** | Edge CDN + Next.js ISR (`stale-while-revalidate = 60s` + On-demand Tag Invalidation); tỷ lệ Cache Hit kỳ vọng `>= 85%`, chỉ `~10–20 RPS` chạm tới PostgreSQL qua Composite Indexes. |
+| **1. Public Catalog & Search** (`/`, `/explore`, `/tours`, `/destinations`, `/activities`, `/blog`) | **70%** | `~55–70 RPS` | `~100–140 RPS` | **`<= 300ms`** | Edge CDN + ReactJS (Vite + React Router) & Django 5.2 LTS ISR (`stale-while-revalidate = 60s` + On-demand Tag Invalidation); tỷ lệ Cache Hit kỳ vọng `>= 85%`, chỉ `~10–20 RPS` chạm tới PostgreSQL qua Composite Indexes. |
 | **2. Tour Detail & Departure Availability** (`/tours/[slug]`, `/departures`) | **20%** | `~15–20 RPS` | `~28–40 RPS` | **`<= 300ms`** | Nội dung tĩnh của tour được cache theo tag `tour:{slug}`; bảng lịch khởi hành truy vấn nhẹ theo index `(tour_id, start_date, status)` trả về trong `< 8ms`. |
 | **3. Transactional Booking & Atomic Hold** (`POST /api/v1/bookings/holds`, `/quote`) | **8%** | `~6–8 RPS` | `~12–16 RPS` | **`<= 800ms`** | **Bypass toàn bộ cache**; đi thẳng vào PostgreSQL qua PgBouncer với transaction cực ngắn (`< 15ms` giữ lock), không gọi mạng bên ngoài trong transaction. |
 | **4. Payment Intents & Webhooks** (`/payments/intents`, `/webhooks/payment`) | **2%** | `~1.5–2 RPS` | `~3–4 RPS` | **`<= 800ms`** (nội bộ) | Xác minh HMAC tại bộ nhớ ứng dụng (`< 1ms`), ghi DB nguyên tử kèm `outbox_events` (`< 12ms`). Đo tách biệt độ trễ gọi Sandbox Gateway bên ngoài. |
@@ -402,7 +402,7 @@ sequenceDiagram
   - `default_pool_size = 60` kết nối vật lý tới PostgreSQL (chỉ chiếm `30%` `max_connections`, thấp hơn nhiều ngưỡng an toàn `80%`).
   - `max_client_conn = 1000` kết nối logic từ các Stateless App Replicas.
 - **Cấu hình Stateless Application Replicas**:
-  - Triển khai `2` đến `4` replicas; mỗi replica giới hạn Prisma connection pool `connection_limit = 20` kết nối tới PgBouncer (`4 replicas x 20 = 80` kết nối, không bao giờ gây bão kết nối).
+  - Triển khai `2` đến `4` replicas; mỗi replica giới hạn Django ORM connection pool `connection_limit = 20` kết nối tới PgBouncer (`4 replicas x 20 = 80` kết nối, không bao giờ gây bão kết nối).
 - **Timeouts & Backpressure Bảo vệ DB**:
   - `statement_timeout = 5000ms` (5 giây)
   - `lock_timeout = 2000ms` (2 giây — tránh xếp hàng chờ lock vô hạn khi một lịch khởi hành quá nóng)
@@ -442,7 +442,7 @@ sequenceDiagram
   - `Permissions-Policy`: `camera=(), microphone=(), geolocation=(self), payment=()`
 - **Chống CSRF**: Kiểm tra `Origin` / `Referer` khớp domain được phép kết hợp `SameSite=Lax` cookie và header tùy chỉnh / CSRF Token trên toàn bộ các request thay đổi trạng thái (`POST`, `PATCH`, `PUT`, `DELETE`).
 - **Chống XSS**:
-  - Loại bỏ việc nối chuỗi HTML trực tiếp bằng `innerHTML` (khắc phục dứt điểm lỗi `BUG-SEC-001` trong `showToast()` của prototype khi đưa vào code React/Next.js).
+  - Loại bỏ việc nối chuỗi HTML trực tiếp bằng `innerHTML` (khắc phục dứt điểm lỗi `BUG-SEC-001` trong `showToast()` của prototype khi đưa vào code ReactJS (Vite + React Router)).
   - Mọi nội dung Rich Text trong CMS (`posts.content_html`, `tours.description_html`) bắt buộc đi qua bộ lọc Sanitizer với allowlist thẻ văn bản thuần túy, cấm hoàn toàn `<script>`, `<iframe>`, `<object>`, `<embed>`, `<svg onload>` và các thuộc tính `on*`.
 
 ### 6.4. Bảo vệ Upload Tệp tin & Chống SSRF (`ASVS V10, V12`)

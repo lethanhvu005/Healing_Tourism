@@ -10,7 +10,7 @@
 
 ### 1.1. Phân hệ Khách vãng lai & Khách hàng (Customer & Guest — 26 Trang Độc Lập `PAGE-01`..`PAGE-24` + Luồng Phụ Trợ)
 
-| Mã SRS | Tên màn hình (Prompt & SRS) | Route độc lập (Next.js App Router) | Yêu cầu chức năng (FR) | Chính sách SEO / Indexing | Thành phần UI cốt lõi & Quy tắc nghiệp vụ |
+| Mã SRS | Tên màn hình (Prompt & SRS) | Route độc lập (ReactJS + Vite + React Router) | Yêu cầu chức năng (FR) | Chính sách SEO / Indexing | Thành phần UI cốt lõi & Quy tắc nghiệp vụ |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **PAGE-01** | **Homepage** (Trang chủ) | `/` | `FR-01`..`FR-07` | `index, follow` + Canonical + `WebSite` / `Organization` JSON-LD | **Phần trên (`index.html`)**: Hero 4K + S-Curve Glass Notch Navbar + 3 Hotspots + Stats Bar + Featured Tour Card.<br>**Phần dưới (`index_bottom.html`)**: Cầu nối sóng núi SVG + Sticky Frosted Nav + Marquee + Công cụ tìm kiếm (`FR-03`) + Điểm đến nổi bật (`#destinations`) + Bản đồ tương tác (`#explore`) + Danh mục trải nghiệm Bento Grid (`#experiences`) + Giới thiệu (`#about`) + Đánh giá thực tế (`#stories`) + CTA (`#plan`) + Footer (`#contact`). |
 | **PAGE-02** | **Explore** (Khám phá) | `/explore` | `FR-04`, `FR-06`, `FR-12`, `FR-13` | `index, follow` | Bản đồ khám phá các hành trình chữa lành theo vùng miền (Tây Bắc, Đông Bắc, Tây Nguyên, Duyên hải), bộ sưu tập theo mùa (Săn mây, Mùa lúa chín, Rừng thông) và chỉ hiển thị điểm đến đã xác minh an toàn (`FR-12`). |

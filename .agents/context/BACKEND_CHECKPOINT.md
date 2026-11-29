@@ -39,6 +39,6 @@ Khi lịch tự động hóa **`Healing Tourism Backend Engineer Sync`** (`*/15 
 2. Kiểm tra `Active Task Leases` trong `docs/project/AGENT_HANDOFF.md` để đảm bảo không có phiên khác đang giữ Lease `ACTIVE` trùng nhiệm vụ.
 3. **Điều kiện thực thi nhiệm vụ mới**:
    - Nếu `qa-security-devops` hoặc `architect-leader` có yêu cầu chỉnh sửa trên `TASK-0101`, `TASK-0201`, `TASK-0301`, `TASK-0501` (`REOPENED`), thực hiện cập nhật theo đúng yêu cầu.
-   - Nếu `TASK-0601` (Project Foundation: Next.js + TypeScript Strict + Prisma + PostgreSQL) hoặc `TASK-0702`..`TASK-0704` đã được `architect-leader` chuyển sang trạng thái `READY` (sau khi `ADR-002` / cổng `PG-06` được phê duyệt), tiến hành triển khai trên nhánh riêng (`feat/backend-*`) và chạy unit/integration tests.
+   - Nếu `TASK-0601` (Project Foundation: Django 5.2 LTS + DRF + ReactJS/Vite + TypeScript Strict + Django ORM + PostgreSQL) hoặc `TASK-0702`..`TASK-0704` đã được `architect-leader` chuyển sang trạng thái `READY` (sau khi `ADR-002` / cổng `PG-06` được phê duyệt), tiến hành triển khai trên nhánh riêng (`feat/backend-*`) và chạy unit/integration tests.
 4. **Điều kiện dừng nhanh (`NO_WORK`)**:
    - Nếu `TASK-0101`, `TASK-0201`, `TASK-0301`, `TASK-0501` đã hoàn tất (`IN_REVIEW` / `VERIFIED` / `DONE`) và chưa có nhiệm vụ Backend mới nào ở trạng thái `READY` (hoặc `TASK-0601` vẫn đang ở `BACKLOG` chờ phê duyệt cổng `PG-06`), **dừng ngay chu kỳ và trả về `NO_WORK`** mà không tạo file hay chỉnh sửa thừa.

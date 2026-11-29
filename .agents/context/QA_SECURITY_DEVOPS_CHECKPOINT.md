@@ -18,7 +18,7 @@
 | **Active CI Workflows** | `0` (`[]`) |
 | **Tasks in `IN_REVIEW` / `TESTING`** | `T1-01-FE` / `TASK-0401` (`IN_REVIEW` $\rightarrow$ Đã kiểm định độc lập và đề xuất **`VERIFIED`** cho Gate `PG-04` ở cấp độ Đặc tả Design System & CSS Tokens `src/styles/tokens.css`) |
 | **Baseline Test Suite Command** | `python tests/qa_baseline_runner.py` |
-| **Baseline Test Suite Summary** | `10` tests run: `4 PASS` (`QA-GOV-01`, `QA-GOV-02`, `QA-SEC-01`, `QA-FE-SPEC-01`), `6 FAIL` (phát hiện 9 lỗi/khoảng cách `BUG-SEC-001`..`BUG-DEVOPS-009` trên prototype HTML tĩnh cần đóng khi lên code Next.js/Backend) |
+| **Baseline Test Suite Summary** | `10` tests run: `4 PASS` (`QA-GOV-01`, `QA-GOV-02`, `QA-SEC-01`, `QA-FE-SPEC-01`), `6 FAIL` (phát hiện 9 lỗi/khoảng cách `BUG-SEC-001`..`BUG-DEVOPS-009` trên prototype HTML tĩnh cần đóng khi lên code ReactJS (Vite + React Router) & Django 5.2 LTS/Backend) |
 | **Overall Release Readiness** | **`NOT_READY` / `BLOCKED_FOR_PRODUCTION`** (Chờ `backend-engineer` hoàn tất `TASK-0101`..`TASK-0601`) |
 
 ---
@@ -46,7 +46,7 @@ Khi chu kỳ tự động 15 phút (`qa-security-devops`) được kích hoạt:
 2. Chạy `git fetch origin --prune`, `git rev-parse HEAD`, `git status -sb`, `gh pr list --state open`, và đọc `.agents/context/TASK_BOARD.md`.
 3. **Nếu tất cả các điều kiện sau đều đúng**:
    - `HEAD` commit SHA vẫn trùng với `Last Tested Commit SHA` (`9c3cf16cadaae77e864b1505640acd766a0448a7`),
-   - Không có thay đổi mã nguồn mới trong `src/**`, `prisma/**`, `index.html`, `index_bottom.html`, `styles.css`,
+   - Không có thay đổi mã nguồn mới trong `src/**`, `backend/apps/*/migrations/**`, `index.html`, `index_bottom.html`, `styles.css`,
    - Không có Pull Request mới hoặc vừa cập nhật,
    - Không có nhiệm vụ nào trên `TASK_BOARD.md` vừa chuyển sang trạng thái `IN_REVIEW` hoặc `TESTING`,
    $\rightarrow$ **Dừng ngay lập tức và trả về `NO_WORK`** (theo đúng Mục 14: không chạy lại toàn bộ test suite vô ích, không tự tạo commit, không tạo báo cáo trùng lặp).

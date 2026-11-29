@@ -25,7 +25,7 @@
 
 | Mã | Mức độ | Hạng mục & Bằng chứng (File / Line) | Phân tích Khoảng cách so với `SRS.docx` & Rules | Hướng khắc phục ở Giai đoạn Phát triển |
 | :--- | :--- | :--- | :--- | :--- |
-| **GAP-01** | **P0 (Blocker)** | Chưa có Backend, Database, Auth & Booking Engine | Toàn bộ 42 yêu cầu chức năng (`FR-01`..`FR-42`) về danh mục động, tìm kiếm server-side, giữ chỗ nguyên tử (`inventory_holds`), đặt tour, thanh toán sandbox, RBAC 6 vai trò và CMS hiện chưa có tầng backend và PostgreSQL. | Khởi tạo kiến trúc Modular Monolith (Next.js App Router + TypeScript Strict + PostgreSQL + Prisma) theo từng Vertical Slice. |
+| **GAP-01** | **P0 (Blocker)** | Chưa có Backend, Database, Auth & Booking Engine | Toàn bộ 42 yêu cầu chức năng (`FR-01`..`FR-42`) về danh mục động, tìm kiếm server-side, giữ chỗ nguyên tử (`inventory_holds`), đặt tour, thanh toán sandbox, RBAC 6 vai trò và CMS hiện chưa có tầng backend và PostgreSQL. | Khởi tạo kiến trúc Modular Monolith (Django 5.2 LTS + DRF + ReactJS (Vite + TypeScript Strict) + PostgreSQL 16) theo từng Vertical Slice. |
 | **GAP-02** | **P0 (Blocker)** | Kiến trúc đơn trang tĩnh so với yêu cầu 26 trang độc lập (`index.html`, `index_bottom.html`) | Mục 4 `SRS.docx` và Rule `05-ui-ux-accessibility.md` yêu cầu 26 routes độc lập (`/` đến `/admin`), hỗ trợ deep-linking, SSR/SEO và không nhồi toàn bộ chức năng vào một trang đơn. Trong `index.html` các liên kết đang trỏ tới `#`, `#plan`, `#explore`. | Tách `index.html` (Hero) và `index_bottom.html` (Body sections) thành các component tái sử dụng trong Design System và phân bổ đúng vào 26 routes độc lập, giữ nguyên file gốc làm chuẩn đối chiếu. |
 | **GAP-03** | **P0 (Blocker)** | Logic tính giá & đặt tour giả lập ở Client (`index_bottom.html` dòng `1730–2880`, `#planner-modal`) | `index_bottom.html` đang tính tổng tiền chuyến đi bằng JavaScript phía client theo đơn vị USD và hiển thị thông báo giả lập thành công. Vi phạm Rule `01-product-scope.md`, `02-architecture-code.md`, `04-booking-payments.md` và `FR-19` (giá phải tính tại server bằng số nguyên VND, không giả lập giao dịch thành công). | Chuyển toàn bộ logic báo giá, kiểm tra điều kiện tham gia, kiểm tra tồn chỗ và giữ chỗ về Backend Service (`booking` & `inventory` modules) với tiền tệ VND (`BIGINT`). |
 | **GAP-04** | **P1 (High)** | Số liệu thống kê và đánh giá cứng chưa kết nối DB (`index.html` dòng `151–195`; `index_bottom.html` `#stories`) | `index.html` đang hiển thị cứng `300+ Destinations`, `50K+ Happy Travelers`, `4.8 Average Rating` và `index_bottom.html` hiển thị các đánh giá mẫu cố định. Theo `FR-02`, `FR-07`, `FR-29` và Rule `01-product-scope.md`, dữ liệu phải lấy từ DB thực hoặc gắn nhãn Demo rõ ràng khi chưa có dữ liệu thật. | Kết nối số liệu/đánh giá từ bảng `tours`, `bookings`, `reviews` đã xác thực hoặc gắn badge `[Dữ liệu Demo]` rõ ràng trong môi trường thử nghiệm. |
@@ -41,7 +41,7 @@
 
 ```mermaid
 flowchart TD
-    subgraph Client["Presentation Layer (Next.js App Router + React 19 + TypeScript Strict)"]
+    subgraph Client["Presentation Layer (ReactJS 19 + TypeScript Strict + Vite + React Router v7)"]
         PublicUI["Public Discovery & SEO Pages (PAGE-01..09, 19..24)"]
         CustomerUI["Customer Booking, Payment & Account (PAGE-10..18)"]
         PartnerUI["Partner Portal (PAGE-25 /partner)"]
@@ -171,7 +171,7 @@ sequenceDiagram
 ### Giai đoạn 1: MVP — Nền tảng Khám phá & Đặt Tour Đầu-Cuối (5 Vertical Slices)
 
 1. **Slice 1.1 — Foundation, Design System & Multi-Page Shell**:
-   - Khởi tạo cấu trúc dự án Full-stack (Next.js App Router + TypeScript Strict + Tailwind build-time + Prisma + PostgreSQL), bảo toàn nguyên vẹn `index.html`, `index_bottom.html`, `styles.css`, `background.jpg`, `assets/`.
+   - Khởi tạo cấu trúc dự án Full-stack (Django 5.2 LTS + DRF + ReactJS (Vite + TypeScript Strict + Tailwind Build-time) + PostgreSQL 16), bảo toàn nguyên vẹn `index.html`, `index_bottom.html`, `styles.css`, `background.jpg`, `assets/`.
    - Chuyển hóa hệ thống màu sắc và 20+ UI components (Mục 3.3 SRS) vào Design System; dựng bộ khung điều hướng cho 26 trang độc lập (`PAGE-01`..`PAGE-26`).
    - *Gate nghiệm thu*: `QG-01` (`lint`, `typecheck`, `build`, `migration dry-run` PASS).
 2. **Slice 1.2 — Public Discovery, Tour Catalog & Advanced Search (`FR-01`..`FR-13`)**:

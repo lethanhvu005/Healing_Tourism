@@ -1,52 +1,49 @@
 # ARCHITECTURAL DECISION LOG (ADR) — HEALING TOURISM
 
 > **Single Source of Truth cho các Quyết định Kiến trúc** (Đồng bộ với [`.agents/context/DECISION_LOG.md`](../../.agents/context/DECISION_LOG.md))  
-> **Quy tắc**: Mọi quyết định kiến trúc ảnh hưởng toàn hệ thống hoặc thay đổi phạm vi đều được ghi nhận tại đây. Các quyết định thay đổi stack vật lý của repository chỉ được thực thi code sau khi đạt cổng phê duyệt.
+> **Quy tắc**: Mọi quyết định kiến trúc ảnh hưởng toàn hệ thống đều được ghi nhận tại đây. Các ADR cũ khi bị thay thế phải được đánh dấu `SUPERSEDED` kèm tham chiếu tới ADR mới.
 
 ---
 
 ## ADR-001: Kiến trúc Modular Monolith với Ranh giới 8 Module Nghiệp vụ
 - **Ngày**: 2026-11-29
-- **Trạng thái**: `ACCEPTED` (Phù hợp 100% với SRS Mục 14.1, Rule `02-architecture-code.md` và Mục 12 Prompt)
-- **Bối cảnh**: `SRS.docx` (Mục 14.1) yêu cầu chia hệ thống thành 5 lớp rõ ràng (*Presentation*, *Application*, *Business Logic*, *Data Access*, *Infrastructure*) và ưu tiên **Modular Monolith** trong giai đoạn đầu, không áp đặt Microservices hoặc Kubernetes khi chưa có nhu cầu thực tế.
+- **Trạng thái**: `ACCEPTED`
+- **Bối cảnh**: `SRS.docx` (Mục 14.1) và Rule `02-architecture-code.md` yêu cầu chia hệ thống thành 5 lớp rõ ràng (*Presentation*, *Application*, *Business Logic*, *Data Access*, *Infrastructure*) và ưu tiên **Modular Monolith** trong giai đoạn đầu, không áp đặt Microservices khi chưa có nhu cầu thực tế.
 - **Quyết định**:
-  - Tổ chức tầng Business Logic thành **8 Domain Modules** cô lập (`catalog`, `identity`, `inventory`, `booking`, `payment`, `content`, `support`, `partner`).
-  - Giao tiếp liên module chỉ đi qua Application Use-Case / Public Service Facade, không truy vấn chéo bảng nội bộ để giữ khả năng tách service trong tương lai.
-  - Ứng dụng hoàn toàn **Stateless**; mọi trạng thái bền vững đặt tại PostgreSQL.
+  - Tổ chức tầng Backend thành **8 Django Domain Apps** cô lập trong `backend/apps/`: `identity`, `catalog`, `inventory`, `booking`, `payment`, `content`, `support`, `partner`.
+  - Tách biệt hoàn toàn Service Layer (`services.py`), Selectors (`selectors.py`), Domain Models (`models.py`) và API Views/Serializers (`api/`).
+  - Ứng dụng hoàn toàn **Stateless**; mọi trạng thái bền vững đặt tại **PostgreSQL 16**.
 
 ---
 
-## ADR-002: Đề xuất Stack Công nghệ Full-Stack (Next.js App Router + TypeScript Strict + PostgreSQL 16 + Prisma)
+## ADR-002: Đề xuất Stack Ban đầu (Next.js App Router + Prisma)
 - **Ngày**: 2026-11-29
-- **Trạng thái**: `PROPOSED` (Đã hoàn tất thiết kế kỹ thuật; chờ người dùng phê duyệt tại cổng Phase 06 trước khi chạy lệnh khởi tạo `package.json`)
-- **Bối cảnh**: `SRS.docx` (Mục 14.2) đề xuất Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, PostgreSQL, Prisma, Leaflet/OpenStreetMap và cổng thanh toán PayOS/VNPay.
-- **Quyết định**:
-  - **Web & API Tier**: Next.js (App Router) + React + TypeScript (`strict: true`), Tailwind CSS biên dịch tại build-time, Zod validation tại mọi boundary API (`/api/v1/*`).
-  - **Database Tier**: PostgreSQL 16 + Prisma ORM kết hợp Parameterized Raw SQL (`prisma.$queryRaw`) cho các giao dịch khóa dòng và cập nhật tồn chỗ nguyên tử.
-  - **External Adapters**: Adapter pattern có Feature Flag & Sandbox mode cho Payment Gateway (PayOS/VNPay Sandbox), Transactional Email (Outbox + Dev Sink/Resend), Map (Leaflet + OpenStreetMap verified POIs), và Media Storage (AVIF/WebP).
+- **Trạng thái**: `SUPERSEDED BY ADR-007` (Đã hủy quyết định sử dụng Next.js và Prisma trước khi khởi tạo mã nguồn theo chỉ thị chính thức của Chủ dự án)
+- **Ghi chú**: Toàn bộ thiết kế nghiệp vụ, mô hình dữ liệu 36 bảng, 42 `FR`, 8 `NFR`, 26 `PAGE` và 16 `TC` được giữ nguyên và chuyển sang kiến trúc chính thức tại `ADR-007`.
 
 ---
 
 ## ADR-003: Cơ chế Giữ chỗ Nguyên tử (Atomic Inventory Hold) & Chống Overbooking tại PostgreSQL
 - **Ngày**: 2026-11-29
-- **Trạng thái**: `ACCEPTED` (Thiết kế cốt lõi theo SRS Mục 7 `FR-14`, `FR-17` và Rule `04-booking-payments.md`)
-- **Bối cảnh**: Hệ thống phải chịu tải `1.000 CCU` (spike `2.000 CCU`) và đảm bảo tuyệt đối **không overbooking** ngay cả khi nhiều khách cùng đặt chỗ cuối cùng tại một thời điểm (`TC-03`).
+- **Trạng thái**: `ACCEPTED`
+- **Bối cảnh**: Hệ thống phải chịu tải mục tiêu `1.000 CCU` (spike `2.000 CCU`) và đảm bảo tuyệt đối **không overbooking** ngay cả khi nhiều khách cùng đặt chỗ cuối cùng tại một thời điểm (`TC-03`).
 - **Quyết định**:
-  - Đặt ràng buộc toàn vẹn trực tiếp trên bảng `tour_departures`:
+  - Đặt ràng buộc toàn vẹn trực tiếp trên bảng `tour_departures` qua Django `models.CheckConstraint`:
     `CHECK (confirmed_seats >= 0 AND active_hold_seats >= 0 AND confirmed_seats + active_hold_seats <= max_capacity)`.
-  - Sử dụng câu lệnh `UPDATE ... WHERE confirmed_seats + active_hold_seats + $qty <= max_capacity` nguyên tử trong ACID transaction ngắn (`< 15ms`), kết hợp bảng `inventory_holds` có `expires_at = NOW() + INTERVAL '15 minutes'`.
+  - Trong Django Service Layer, sử dụng `transaction.atomic()` kết hợp khóa dòng `TourDeparture.objects.select_for_update()` và cập nhật nguyên tử với `F()` expressions, kèm bảng `inventory_holds` có `expires_at = timezone.now() + timedelta(minutes=15)`.
   - Tuyệt đối không dùng Redis/cache lock làm rào chắn tồn chỗ duy nhất.
-  - Nếu webhook thanh toán thành công đến muộn sau khi hold đã `EXPIRED`, chuyển đơn sang trạng thái `EXCEPTION_RECONCILE` để nhân viên xử lý, không bao giờ tự ép tăng `confirmed_seats` vượt `max_capacity`.
+  - Sử dụng **PostgreSQL thực tế** trong database integration và concurrency testing (`pytest-django`), không dùng SQLite để kết luận tính đúng đắn của locking.
+  - Nếu webhook thanh toán thành công đến muộn sau khi hold đã `EXPIRED` và không còn chỗ trống, chuyển đơn sang trạng thái `EXCEPTION_RECONCILE` để nhân viên xử lý, không bao giờ tự ép tăng `confirmed_seats` vượt `max_capacity`.
 
 ---
 
 ## ADR-004: Bảo toàn Giao diện Prototype Gốc (`index.html`, `index_bottom.html`, `styles.css`)
 - **Ngày**: 2026-11-29
 - **Trạng thái**: `ACCEPTED`
-- **Bối cảnh**: Repository hiện có bản mẫu giao diện Hero (`index.html`, `styles.css`, `background.jpg`) và phần thân trang chủ (`index_bottom.html`) cùng bộ ảnh trong `assets/`.
+- **Bối cảnh**: Repository có bản mẫu giao diện Hero (`index.html`, `styles.css`, `background.jpg`) và phần thân trang chủ (`index_bottom.html`) cùng bộ ảnh trong `assets/` và `SRS.docx`.
 - **Quyết định**:
-  - Bảo toàn nguyên vẹn 100% các file prototype gốc làm chuẩn đối chiếu thị giác (*Visual Golden Reference*).
-  - Toàn bộ màu sắc, typography, hiệu ứng kính mờ (Glassmorphism) và bố cục được chuẩn hóa vào tài liệu Design System (`docs/design-system/`) và tái cấu trúc thành 26 trang độc lập (`PAGE-01`..`PAGE-26`) trong giai đoạn triển khai code.
+  - Bảo toàn nguyên vẹn 100% các file prototype gốc ở thư mục root làm chuẩn đối chiếu thị giác (*Visual Golden Reference*).
+  - Toàn bộ Design Tokens (`src/styles/tokens.css`), màu sắc, typography và hiệu ứng kính mờ (Glassmorphism) được tái sử dụng trong ứng dụng ReactJS đa trang tại `frontend/`.
 
 ---
 
@@ -55,16 +52,45 @@
 - **Trạng thái**: `ACCEPTED`
 - **Bối cảnh**: `SRS.docx` (`FR-19`, `FR-20`, `FR-22`, `FR-23`) và Rule `04-booking-payments.md` yêu cầu tách biệt trạng thái đơn hàng, thanh toán và hoàn tiền, đồng thời bảo vệ lịch sử giá của đơn đã đặt.
 - **Quyết định**:
-  - Duy trì 3 máy trạng thái độc lập: `booking_status`, `payment_status`, `refund_status` kèm bảng lịch sử `booking_status_history` và `audit_logs`.
-  - Đóng băng giá VND (`BIGINT`), chi tiết gói, phụ phí, mã giảm giá, điều kiện tham gia và chính sách hoàn hủy vào `price_snapshot_jsonb` và `policy_snapshot_jsonb` ngay khi tạo đơn.
+  - Duy trì 3 máy trạng thái độc lập: `booking_status`, `payment_status`, `refund_status` kèm bảng lịch sử `booking_status_history` và `audit_logs` (append-only).
+  - Đóng băng giá VND (`BigIntegerField`), chi tiết gói, phụ phí, mã giảm giá, điều kiện tham gia và chính sách hoàn hủy vào `price_snapshot_jsonb` và `policy_snapshot_jsonb` ngay khi tạo đơn tại server.
   - Ràng buộc hoàn tiền: tổng số tiền hoàn lũy kế (`SUM(refunds.amount_vnd)`) không bao giờ vượt quá số tiền thực thu (`payments.paid_amount_vnd`).
 
 ---
 
-## ADR-006: Quản Trị Trạng Thái Dự Án Tập Trung tại `docs/project/` & Điều Phối 3-Track Agent
+## ADR-006: Thống Nhất Đội Ngũ 4 Custom Agents & Quản Trị Trạng Thái Tập Trung tại `docs/project/TASK_BOARD.md`
 - **Ngày**: 2026-11-29
 - **Trạng thái**: `ACCEPTED`
-- **Bối cảnh**: Chuẩn hóa quản trị theo đặc tả `AUTONOMOUS ARCHITECT LEADER` (Mục 4, 5, 6, 7, 9, 10) đồng thời tái sử dụng ngữ cảnh đã xây dựng trong `.agents/context/`.
+- **Bối cảnh**: Chuẩn hóa mô hình điều phối tự động tránh trùng lặp giữa 8 Agent cũ và 4 Agent chính thức.
 - **Quyết định**:
-  - Đặt 8 tài liệu chuẩn tại `docs/project/` (`PROJECT_CONTEXT.md`, `PROJECT_STATUS.md`, `TASK_BOARD.md`, `AGENT_HANDOFF.md`, `AGENT_PROTOCOL.md`, `DECISION_LOG.md`, `QUALITY_GATES.md`, `TRACEABILITY_MATRIX.md`) làm nguồn trạng thái tổng hợp chính thức, đồng bộ 2 chiều với `.agents/context/`.
-  - Điều phối 3 Agent thực thi (`backend-engineer`, `frontend-ui-ux-engineer`, `qa-security-devops`) có Lease Lock chống xung đột vùng file và lưu Checkpoint bền vững sau mỗi bước.
+  - Thống nhất đúng **4 Custom Agents chính thức** trong `.agents/agents/`:
+    1. `architect-leader` (Main Agent / Orchestrator)
+    2. `backend-engineer` (Specialist Subagent — Django 5.2 LTS + DRF + PostgreSQL 16)
+    3. `frontend-ui-ux-engineer` (Specialist Subagent — ReactJS + TypeScript Strict + Vite + React Router)
+    4. `qa-security-devops` (Specialist Subagent — Docker Compose, CI/CD, Pytest/Vitest/Playwright, OWASP ASVS L2, k6)
+  - Đặt **`docs/project/TASK_BOARD.md`** làm nguồn trạng thái nhiệm vụ tổng hợp duy nhất (Single Source of Truth).
+
+---
+
+## ADR-007: Quyết Định Công Nghệ Chính Thức — Django 5.2 LTS + DRF + ReactJS (Vite + TypeScript Strict) + PostgreSQL 16
+- **Ngày**: 2026-11-29
+- **Trạng thái**: `ACCEPTED` (Thay thế hoàn toàn `ADR-002`)
+- **Bối cảnh**: Chủ dự án phê duyệt chuyển đổi Technology Stack chính thức sang kiến trúc tách biệt Backend Python/Django và Frontend React/Vite trong Monorepo chuẩn công nghiệp.
+- **Quyết định**:
+  - **Cấu trúc Monorepo**: `backend/`, `frontend/`, `infrastructure/`, `docs/`, `scripts/`, `tests/`, `.agents/`, `.github/` (bảo toàn các file prototype gốc ở root).
+  - **Backend (`backend/`)**: Python 3.13+, Django 5.2 LTS, Django REST Framework, Django ORM & Migrations (`AUTH_USER_MODEL = "identity.User"` khai báo trước initial migration), Django Authentication & Permissions (6-Role RBAC), Psycopg 3, `drf-spectacular` (OpenAPI 3.1 + Swagger UI), Pytest + `pytest-django` (Redis & Celery bổ sung khi có nhu cầu đo đạc).
+  - **Frontend (`frontend/`)**: ReactJS 19, TypeScript (`strict: true`), Vite, React Router v7 (26 routes độc lập `PAGE-01`..`PAGE-26`, 4 layouts), Tailwind CSS Build-time, Motion, TanStack Query, Zustand, React Hook Form + Zod, Vitest + React Testing Library + Playwright.
+  - **Database**: PostgreSQL 16 với ACID transactions, Foreign Keys, Unique/Check constraints, composite/partial indexes và connection pooling.
+  - **Infrastructure**: Docker & Docker Compose (`postgres`, `backend`, `frontend`, `nginx`), GitHub Actions CI/CD, OpenTelemetry, k6.
+
+---
+
+## ADR-008: Kiến Trúc Xác Thực & Bảo Mật — Same-Origin Reverse Proxy & Django Session Authentication (HttpOnly, Secure, SameSite + CSRF)
+- **Ngày**: 2026-11-29
+- **Trạng thái**: `ACCEPTED`
+- **Bối cảnh**: Mục 10 yêu cầu ưu tiên triển khai Frontend và Backend dưới cùng origin qua reverse proxy, đánh giá Django Session Authentication và tuyệt đối không lưu token nhạy cảm trong `localStorage` hay tắt CSRF.
+- **Quyết định**:
+  - **Same-Origin Routing**: Nginx (trong Docker/Production) và Vite Dev Proxy (trong Development) định tuyến `/api/v1/*` về Django Backend và `/*` về React Frontend dưới cùng một origin.
+  - **Session & Cookie Security**: Sử dụng **Django Session Authentication** với cookie `HttpOnly=True`, `SameSite='Lax'` (`Secure=True` trên HTTPS/Production), thời gian sống phiên rõ ràng và thu hồi phiên ngay khi đổi mật khẩu/đăng xuất/khóa tài khoản.
+  - **CSRF Protection**: Bật đầy đủ `CsrfViewMiddleware` của Django; Frontend đọc CSRF token qua endpoint khởi tạo `/api/v1/auth/csrf/` (hoặc cookie `csrftoken` cùng origin) và gửi kèm header `X-CSRFToken` trên mọi request `POST`/`PUT`/`PATCH`/`DELETE`. Tuyệt đối không dùng `@csrf_exempt` cho các API của trình duyệt (ngoại trừ endpoint nhận Webhook từ cổng thanh toán nơi bắt buộc xác minh chữ ký `HMAC-SHA256` trên raw body).
+  - **Defense-in-Depth**: CORS giới hạn chặt theo `CORS_ALLOWED_ORIGINS`; Production bắt buộc `DEBUG=False`, `ALLOWED_HOSTS` tường minh, `SECURE_SSL_REDIRECT`, `HSTS`, `CSP`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`. Route guard ở React Router chỉ phục vụ UX, mọi quyền hạn đều kiểm tra bắt buộc tại Django DRF Permission classes (`Role + Ownership + Tenant`).

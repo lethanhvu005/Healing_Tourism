@@ -34,9 +34,9 @@
 
 - **Trạng thái Kiến trúc & Backend hiện tại**:
   - `ADR-001`, `ADR-002`, `ADR-003` đang ở trạng thái `PROPOSED`.
-  - `system-database-architect` và `senior-backend-engineer` chưa khởi tạo `package.json` / Next.js scaffold và chưa bàn giao OpenAPI Contract trong `docs/api/`.
+  - `system-database-architect` và `senior-backend-engineer` chưa khởi tạo `package.json` / ReactJS (Vite + React Router) & Django 5.2 LTS scaffold và chưa bàn giao OpenAPI Contract trong `docs/api/`.
 - **Hành động cho Chu kỳ Tự động Tiếp theo (Mỗi 15 phút)**:
   1. Kiểm tra `git status`, `git log`, `.agents/context/TASK_BOARD.md`, `docs/api/**` và `package.json`.
-  2. Nếu `system-database-architect` đã khởi tạo bộ khung Next.js (`T1-01`) hoặc `senior-backend-engineer` bàn giao API Contract (`T1-02`), tiến hành lập trình các component trong `src/components/` và các route `src/app/` trên nhánh `feat/frontend-*` tương ứng.
+  2. Nếu `system-database-architect` đã khởi tạo bộ khung ReactJS (Vite + React Router) & Django 5.2 LTS (`T1-01`) hoặc `senior-backend-engineer` bàn giao API Contract (`T1-02`), tiến hành lập trình các component trong `src/components/` và các route `src/app/` trên nhánh `feat/frontend-*` tương ứng.
   3. Nếu QA (`qa-security-reviewer`) phản hồi review trên `T1-01-FE`, thực hiện chỉnh sửa theo yêu cầu.
   4. Nếu chưa có thay đổi mới trên repository hoặc chưa có task Frontend mới ở trạng thái `READY`, kết thúc chu kỳ với `NO_WORK`.

@@ -18,6 +18,9 @@
 | `LEASE-TASK-0401-20261129T1442Z` | `TASK-0401` | `frontend-ui-ux-engineer` | `2026-11-29T14:42:30Z` | `2026-11-29T15:12:30Z` | `docs/design-system/DESIGN_SYSTEM_AND_USER_FLOWS.md` | `RELEASED` |
 | `LEASE-TASK-0502-20261129T1442Z` | `TASK-0502` | `qa-security-devops` | `2026-11-29T14:42:30Z` | `2026-11-29T15:12:30Z` | `docs/qa/MASTER_TEST_AND_SECURITY_PLAN.md` | `RELEASED` |
 | `LEASE-TASK-0301-0501-20261129T1452Z` | `TASK-0301`, `TASK-0501` | `backend-engineer` | `2026-11-29T14:52:00Z` | `2026-11-29T15:22:00Z` | `docs/architecture/DATABASE_ERD_AND_DATA_DICTIONARY.md`, `docs/api/API_CONTRACT_SPECIFICATION.md` | `RELEASED` |
+| `LEASE-TASK-0601-0704-20261129T1600Z` | `TASK-0601`, `TASK-0702`..`0704`, `TASK-0707` | `backend-engineer` | `2026-11-29T16:00:00Z` | `2026-11-29T17:00:00Z` | `backend/**`, `docs/api/openapi.yaml` | `ACTIVE` |
+| `LEASE-TASK-0602-0706-20261129T1600Z` | `TASK-0602`, `TASK-0701`, `TASK-0705`, `TASK-0706` | `frontend-ui-ux-engineer` | `2026-11-29T16:00:00Z` | `2026-11-29T17:00:00Z` | `frontend/**` | `ACTIVE` |
+| `LEASE-TASK-0603-20261129T1600Z` | `TASK-0603` | `qa-security-devops` | `2026-11-29T16:00:00Z` | `2026-11-29T17:00:00Z` | `infrastructure/**`, `docker-compose.yml`, `.github/workflows/**`, `.gitignore`, `.env.example`, `tests/qa_baseline_runner.py` | `ACTIVE` |
 
 ---
 

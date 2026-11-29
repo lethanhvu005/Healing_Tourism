@@ -34,14 +34,14 @@ Pipeline `.github/workflows/ci.yml` phải đảm bảo nguyên tắc **Least Pr
 5. **Stage 5 — Production Build & E2E Smoke (`build-and-e2e-gate`)**:
    - Build ứng dụng và chạy Playwright E2E trên các luồng P0 (Tìm kiếm, Chi tiết tour, Giữ chỗ, Thanh toán Sandbox, Admin RBAC).
 
-> **Lưu ý trung thực (Rule 07 & Section 10)**: Không tạo workflow giả luôn báo xanh (`exit 0` rỗng) khi ứng dụng chưa khởi tạo `package.json`. Ngay khi `T1-01` tạo `package.json` và `prisma/schema.prisma`, `.github/workflows/ci.yml` sẽ kích hoạt đầy đủ 5 stages trên.
+> **Lưu ý trung thực (Rule 07 & Section 10)**: Không tạo workflow giả luôn báo xanh (`exit 0` rỗng) khi ứng dụng chưa khởi tạo `package.json`. Ngay khi `T1-01` tạo `package.json` và `backend/apps/*/models.py`, `.github/workflows/ci.yml` sẽ kích hoạt đầy đủ 5 stages trên.
 
 ---
 
 ## 3. Hệ Thống Quan Sát (Observability: Logs, Metrics, Traces & Alerts)
 
 ### 3.1. Structured Logging & Bảo vệ Dữ liệu Nhạy cảm (PII Redaction)
-- Mọi request đi qua `EdgeGuard` được gắn `X-Correlation-ID` (UUIDv4) xuyên suốt từ HTTP Request $\rightarrow$ Use Case $\rightarrow$ Prisma Query $\rightarrow$ Outbox Worker.
+- Mọi request đi qua `EdgeGuard` được gắn `X-Correlation-ID` (UUIDv4) xuyên suốt từ HTTP Request $\rightarrow$ Use Case $\rightarrow$ Django ORM Query $\rightarrow$ Outbox Worker.
 - Định dạng log JSON chuẩn:
   ```json
   {

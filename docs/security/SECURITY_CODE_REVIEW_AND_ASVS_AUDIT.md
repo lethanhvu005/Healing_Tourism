@@ -21,7 +21,7 @@ Toàn bộ lỗi dưới đây được phát hiện qua kiểm tra mã nguồn 
   - `index_bottom.html:2859`: `showToast(\`Custom itinerary for \${planner.destination} (\${planner.days} days) sent to \${name}!\`);`
   - `index_bottom.html:2877-2880`: `toast.innerHTML = \`...<span class="leading-snug font-medium">\${message}</span>\`;`
   - Test tự động `BaselineQATestSuite.test_04_dom_xss_sink_in_planner_toast` (`QA-SEC-02`): **FAIL**.
-- **Recommended fix**: Khi chuyển các component từ `index_bottom.html` sang ứng dụng React/Next.js (`src/components/**`) ở `T1-01`, tuyệt đối không dùng `dangerouslySetInnerHTML` hay `innerHTML` cho thông báo toast; nếu dùng Vanilla DOM helper thì phải tạo phần tử bằng `document.createElement('span')` và gán `span.textContent = message`.
+- **Recommended fix**: Khi chuyển các component từ `index_bottom.html` sang ứng dụng ReactJS (Vite + React Router) (`src/components/**`) ở `T1-01`, tuyệt đối không dùng `dangerouslySetInnerHTML` hay `innerHTML` cho thông báo toast; nếu dùng Vanilla DOM helper thì phải tạo phần tử bằng `document.createElement('span')` và gán `span.textContent = message`.
 - **Owner**: `senior-frontend-engineer`
 
 ---
@@ -49,10 +49,10 @@ Toàn bộ lỗi dưới đây được phát hiện qua kiểm tra mã nguồn 
 - **Affected file**: `index.html` (dòng `21, 38–60, 84, 115`), `index_bottom.html` (dòng `641–656`), toàn bộ thư mục gốc repository (chưa có `src/`, `prisma/`, `package.json`)
 - **Commit SHA**: `9c3cf16cadaae77e864b1505640acd766a0448a7`
 - **Expected behavior**: Hệ thống phải có 26 routes độc lập (`PAGE-01` `/` đến `PAGE-26` `/admin`) hỗ trợ deep-linking, SSR/SEO và kết nối với 8 domain modules cùng 24 bảng PostgreSQL theo Mục 4, 14, 15 `SRS.docx`.
-- **Actual behavior**: Hiện tại repository chỉ gồm 2 file HTML tĩnh (`index.html` và `index_bottom.html`), các thẻ `<a>` trỏ vào `#` hoặc anchor nội bộ (`#destinations`, `#explore`, `#plan`), chưa có ứng dụng Next.js, Prisma schema hay database migrations.
+- **Actual behavior**: Hiện tại repository chỉ gồm 2 file HTML tĩnh (`index.html` và `index_bottom.html`), các thẻ `<a>` trỏ vào `#` hoặc anchor nội bộ (`#destinations`, `#explore`, `#plan`), chưa có ứng dụng ReactJS (Vite + React Router) & Django 5.2 LTS, Django Models & Migrations hay database migrations.
 - **Evidence**:
-  - Test tự động `BaselineQATestSuite.test_09_fullstack_devops_and_schema_readiness` (`QA-DEVOPS-01`): **FAIL** (`package.json=False`, `prisma/schema.prisma=False`).
-- **Recommended fix**: Thực thi `T1-01` (Khởi tạo Next.js App Router + TypeScript Strict + Prisma + PostgreSQL 24 bảng, bảo toàn file prototype gốc theo `ADR-004`).
+  - Test tự động `BaselineQATestSuite.test_09_fullstack_devops_and_schema_readiness` (`QA-DEVOPS-01`): **FAIL** (`package.json=False`, `backend/apps/*/models.py=False`).
+- **Recommended fix**: Thực thi `T1-01` (Khởi tạo ReactJS + Vite + React Router + TypeScript Strict + Django ORM + PostgreSQL 24 bảng, bảo toàn file prototype gốc theo `ADR-004`).
 - **Owner**: `system-database-architect`, `senior-backend-engineer`, `senior-frontend-engineer`
 
 ---
@@ -99,7 +99,7 @@ Toàn bộ lỗi dưới đây được phát hiện qua kiểm tra mã nguồn 
   2. Trong `index_bottom.html:1632-1633`: Nút `Privacy Policy` và `Terms of Service` chỉ gọi `showToast(...)` 1 dòng thay vì mở trang chính sách đầy đủ.
 - **Evidence**:
   - Test tự động `BaselineQATestSuite.test_08_dead_buttons_and_unverified_stats` (`QA-UI-01`): **FAIL**.
-- **Recommended fix**: Khi tích hợp vào 26 routes Next.js, nối toàn bộ liên kết/nút bấm vào route thực hoặc modal/carousel hoạt động đầy đủ.
+- **Recommended fix**: Khi tích hợp vào 26 routes ReactJS (Vite + React Router) & Django 5.2 LTS, nối toàn bộ liên kết/nút bấm vào route thực hoặc modal/carousel hoạt động đầy đủ.
 - **Owner**: `senior-frontend-engineer`
 
 ---
@@ -133,7 +133,7 @@ Toàn bộ lỗi dưới đây được phát hiện qua kiểm tra mã nguồn 
 - **Expected behavior**: Theo `.agents/rules/05-ui-ux-accessibility.md`, `06-performance-scale.md` và `NFR-01`: ảnh cần cung cấp responsive `srcset`/`sizes`, nén AVIF/WebP và ưu tiên tải ảnh Hero LCP để đạt `LCP <= 2.5s` ở phân vị p75.
 - **Actual behavior**: Ảnh Hero đang nạp qua CSS `background-image: url('background.jpg')` nặng `2.02 MB` và các ảnh trong `assets/` nặng tới `3.35 MB` ở định dạng JPEG gốc.
 - **Evidence**: Kiểm tra kích thước file thực tế trong thư mục gốc và `assets/`.
-- **Recommended fix**: Khi chuyển sang Next.js (`T1-01`/`T1-02`), giữ nguyên các file ảnh gốc theo `ADR-004` nhưng cấu hình `<Image priority sizes="100vw" />` hoặc tạo bản phái sinh AVIF/WebP theo kích thước màn hình trong `public/`.
+- **Recommended fix**: Khi chuyển sang ReactJS (Vite + React Router) & Django 5.2 LTS (`T1-01`/`T1-02`), giữ nguyên các file ảnh gốc theo `ADR-004` nhưng cấu hình `<Image priority sizes="100vw" />` hoặc tạo bản phái sinh AVIF/WebP theo kích thước màn hình trong `public/`.
 - **Owner**: `senior-frontend-engineer`
 
 ---
@@ -144,7 +144,7 @@ Toàn bộ lỗi dưới đây được phát hiện qua kiểm tra mã nguồn 
 - **Severity**: **High (`P1` - DevOps & Repository Hygiene Blocker)**
 - **Affected file**: Thư mục gốc repository (thiếu `.gitignore`, `.env.example`, `.github/workflows/ci.yml`)
 - **Commit SHA**: `9c3cf16cadaae77e864b1505640acd766a0448a7`
-- **Expected behavior**: Repository phải có `.gitignore` chặn commit nhầm `.env`, `node_modules/`, `.next/`, coverage/logs; có `.env.example` đã làm sạch; và có `.github/workflows/ci.yml` chạy kiểm tra tự động trên mỗi PR/push (`.agents/rules/07-testing-release.md`, `08-devops-reliability.md`, Mục 17 `SRS.docx`).
+- **Expected behavior**: Repository phải có `.gitignore` chặn commit nhầm `.env`, `node_modules/`, `frontend/dist/`, coverage/logs; có `.env.example` đã làm sạch; và có `.github/workflows/ci.yml` chạy kiểm tra tự động trên mỗi PR/push (`.agents/rules/07-testing-release.md`, `08-devops-reliability.md`, Mục 17 `SRS.docx`).
 - **Actual behavior**: Cả 3 file `.gitignore`, `.env.example` và `.github/workflows/ci.yml` đều chưa tồn tại trên nhánh `main` (`9c3cf16`).
 - **Evidence**:
   - Test tự động `BaselineQATestSuite.test_09_fullstack_devops_and_schema_readiness` (`QA-DEVOPS-01`): **FAIL**.
@@ -164,7 +164,7 @@ Toàn bộ lỗi dưới đây được phát hiện qua kiểm tra mã nguồn 
 | 5 | **Broken Access Control** | Chặn truy cập trái phép vào `/admin`, `/partner`, `/my-bookings` ở cả tầng route và API. | `NOT_IMPLEMENTED` | Chờ kiểm thử `TC-12` ở `T1-03`/`T1-05`. |
 | 6 | **Object-level Authorization (IDOR)** | Kiểm tra `booking.user_id == session.user_id` hoặc phạm vi role trước khi trả dữ liệu đơn hàng/hồ sơ. | `NOT_IMPLEMENTED` | Chờ kiểm thử `TC-12` ở `T1-04`/`T1-05`. |
 | 7 | **Input Validation** | Schema validation runtime (Zod) tại mọi API boundary; từ chối payload sai kiểu hoặc vượt kích thước. | `FAIL` | Form `#planner-form` hiện chỉ dùng HTML5 `required`/`type="email"` ở client, chưa có validation server-side. |
-| 8 | **Injection Prevention (SQLi)** | Truy vấn tham số hóa 100% qua Prisma ORM / `$queryRaw` tagged template; cấm nối chuỗi SQL. | `NOT_TESTED` | Chưa có tầng DB (`T1-01`). |
+| 8 | **Injection Prevention (SQLi)** | Truy vấn tham số hóa 100% qua Django ORM / parameterized cursor.execute; cấm nối chuỗi SQL. | `NOT_TESTED` | Chưa có tầng DB (`T1-01`). |
 | 9 | **XSS Prevention** | Escape mọi dữ liệu đầu ra; cấm `innerHTML`/`dangerouslySetInnerHTML` với dữ liệu chưa sanitize bằng allowlist. | **`FAIL` (`BUG-SEC-001`)** | Phát hiện lỗ hổng DOM XSS tại `index_bottom.html:2856-2880` (`showToast` dùng `toast.innerHTML`). |
 | 10 | **CSRF Protection** | Bảo vệ mọi mutation requests bằng CSRF token / Origin & Referer verification + `SameSite` cookie. | `NOT_IMPLEMENTED` | Chưa có backend mutations (`T1-03`). |
 | 11 | **SSRF Prevention** | Kiểm tra allowlist cho mọi outbound URL, chặn dải IP nội bộ/metadata (`169.254.169.254`, `127.0.0.1`, RFC1918). | `PASS (STATIC)` | Hiện tại không có server-side outbound fetcher nào. |
@@ -173,7 +173,7 @@ Toàn bộ lỗi dưới đây được phát hiện qua kiểm tra mã nguồn 
 | 14 | **Sensitive Data Exposure** | Không lưu PAN/CVV, không trả về password hash/token nhạy cảm trong API response hay client state. | `PASS (STATIC)` | Không có dữ liệu nhạy cảm trong code hiện tại. |
 | 15 | **Secret Management** | Không commit `.env` hoặc khóa bí mật vào Git; chỉ nạp qua biến môi trường. | **`PASS` (`QA-SEC-01`)** | Đã quét toàn bộ repo trên commit `9c3cf16`: `0` secret bị lộ. Tuy nhiên cần bổ sung `.gitignore` (`BUG-DEVOPS-009`). |
 | 16 | **Dependency Vulnerabilities** | Kiểm tra lockfile, license và chạy `npm audit` / Dependabot trong CI. | **`FAIL` (`BUG-SEC-004`)** | Đang nạp `https://cdn.tailwindcss.com` lúc runtime không khóa phiên bản và không có SRI (`index_bottom.html:14`). |
-| 17 | **Security Headers** | Cấu hình `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY` / `frame-ancestors 'none'`, `Referrer-Policy`, `X-Content-Type-Options: nosniff`. | `NOT_IMPLEMENTED` | Cần cấu hình trong `next.config.ts` / middleware ở `T1-01`. |
+| 17 | **Security Headers** | Cấu hình `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY` / `frame-ancestors 'none'`, `Referrer-Policy`, `X-Content-Type-Options: nosniff`. | `NOT_IMPLEMENTED` | Cần cấu hình trong `backend/config/settings/prod.py & infrastructure/nginx/default.conf` / middleware ở `T1-01`. |
 | 18 | **Webhook Verification** | Kiểm tra chữ ký HMAC trên raw body, kiểm tra timestamp chống replay, unique `provider_event_id` và khớp số tiền VND. | `NOT_IMPLEMENTED` | Thiết kế đã chuẩn trong `ADR-003`; chờ thực thi và test `TC-06`, `TC-07`, `TC-17` ở `T2-01`. |
 | 19 | **Audit Logging** | Ghi nhật ký `audit_logs` (append-only) có `actor_id`, `role`, `action`, `target_id`, `correlation_id`, `created_at` cho mọi thao tác nhạy cảm. | `NOT_IMPLEMENTED` | Chờ thực thi bảng `audit_logs` ở `T1-01`/`T1-03`. |
 | 20 | **Data Privacy (`privacy-compliance`)** | Thu thập dữ liệu tối thiểu, tách biệt consent marketing và giao dịch, hỗ trợ yêu cầu xuất/xóa dữ liệu cá nhân, lọc bỏ PII khỏi log. | **`FAIL` (`BUG-UI-006`)** | Nút `Privacy Policy` ở `index_bottom.html:1632` chỉ hiện toast 1 dòng, chưa có trang `/policies` (`PAGE-24`) và quy trình quản lý dữ liệu cá nhân. |

@@ -1,20 +1,20 @@
 # AGENT PROTOCOL & CONTINUOUS ORCHESTRATION — HEALING TOURISM
 
-> **Phiên bản**: 1.0 | **Điều phối trưởng**: `architect-leader` (`master-orchestrator`)  
-> **Kế thừa và mở rộng**: [`.agents/context/HANDOFF_PROTOCOL.md`](../../.agents/context/HANDOFF_PROTOCOL.md)
+> **Phiên bản**: 2.0 (Django 5.2 LTS + ReactJS/Vite/TS + PostgreSQL 16) | **Điều phối trưởng**: `architect-leader`  
+> **Single Source of Truth cho Task Board**: [`docs/project/TASK_BOARD.md`](./TASK_BOARD.md)
 
 ---
 
-## 1. Cấu Trúc Đội Ngũ Agent (Agent Team & Capability Mapping)
+## 1. Cấu Trúc Đội Ngũ 4 Custom Agents Chính Thức (4-Agent Official Architecture)
 
-Hệ thống được điều phối bởi **`architect-leader`** thông qua cơ chế delegation chính thức của Google Antigravity (`invoke_subagent` và `send_message`) với **3 Agent thực thi cốt lõi** (cùng sự hỗ trợ của các Specialist Subagents đã cấu hình trong `.agents/agents/`):
+Hệ thống thống nhất đúng **4 Custom Agents** trong `.agents/agents/` (đã loại bỏ hoàn toàn 8 Agent cũ để tránh xung đột):
 
-| Core Agent ID (Section 4) | Vai trò & Trách nhiệm chính | Specialist Subagents tương ứng trong `.agents/agents/` | Vùng File Sở Hữu Độc Quyền (Allowed Write Scope) |
+| Official Agent ID | Vai trò & Trách nhiệm chính | Cấu hình `.agents/agents/` | Vùng File Sở Hữu Độc Quyền (Exclusive Write Scope) |
 | :--- | :--- | :--- | :--- |
-| **`architect-leader`** | Principal Software Architect, CTO, Tech Lead, PM, BA/SA, DB Architect & Orchestrator. Quản lý trạng thái tổng hợp, phân công nhiệm vụ, kiểm tra bằng chứng và phê duyệt chuyển pha. | `master-orchestrator` | `docs/project/**`, `.agents/context/**` |
-| **`backend-engineer`** | Phân tích hệ thống/nghiệp vụ backend, thiết kế System & Database Architecture (ERD, Data Dictionary, Migration), đặc tả API Contract, lập trình Modular Monolith Backend (`catalog`, `identity`, `inventory`, `booking`, `payment`, `content`, `support`, `partner`) và Unit/DB Integration Tests. | `senior-backend-engineer`, `system-database-architect`, `business-system-analyst` | `docs/specs/**`, `docs/architecture/**`, `docs/api/**`, `prisma/**`, `db/**`, `src/modules/**`, `src/server/**`, `src/app/api/**`, `tests/unit/**`, `tests/integration/**` |
-| **`frontend-ui-ux-engineer`** | Thiết kế UI/UX, Design System (*Cinematic Nature + Glassmorphism + Editorial Typography*), Wireframes, User Flows cho 26 trang (`PAGE-01`..`PAGE-26`), lập trình Frontend đa trang, tối ưu Core Web Vitals & WCAG 2.2 AA. | `senior-frontend-engineer`, `product-ui-ux-designer` | `docs/design-system/**`, `docs/wireframes/**`, `src/app/(public\|customer\|partner\|admin)/**`, `src/components/**`, `src/hooks/**`, `src/styles/**`, `public/**` |
-| **`qa-security-devops`** | Kiểm thử tích hợp/E2E/Concurrency (16 kịch bản bắt buộc `TC-01`..`TC-16`), rà soát bảo mật OWASP ASVS Level 2, thiết lập CI/CD, Observability (RED metrics, SLOs), Backup/DR Drill và Load Testing (`1.000 CCU` / `2.000 Spike`). | `qa-security-reviewer`, `devops-performance-engineer` | `docs/qa/**`, `docs/security/**`, `docs/devops/**`, `tests/e2e/**`, `tests/concurrency/**`, `tests/security/**`, `.github/workflows/**`, `scripts/**`, `.env.example` |
+| **`architect-leader`** | Principal Software Architect, CTO & Master Orchestrator. Quản lý `docs/project/TASK_BOARD.md`, cập nhật ADR, chuẩn hóa OpenAPI 3.1 schema, phân công 3 Specialist Subagents, kiểm soát Exclusive Leases và Quality Gates. | `mainAgent: true`<br/>`subagent: false` | `docs/project/**`, `.agents/**`, `docs/architecture/**`, `docs/api/**`, `docs/specs/**` |
+| **`backend-engineer`** | Xây dựng Backend Modular Monolith bằng **Python 3.13+ / Django 5.2 LTS / Django REST Framework / Psycopg 3 / PostgreSQL 16** gồm 8 domain apps (`identity`, `catalog`, `inventory`, `booking`, `payment`, `content`, `support`, `partner`), Custom User Model, migrations, atomic booking holds, webhook HMAC, seed data và `pytest-django` tests. | `mainAgent: false`<br/>`subagent: true` | `backend/**`, `docs/specs/**`, `docs/architecture/**`, `docs/api/**`, `.agents/context/BACKEND_CHECKPOINT.md` |
+| **`frontend-ui-ux-engineer`** | Xây dựng Frontend đa trang bằng **ReactJS + TypeScript Strict + Vite + React Router + Tailwind CSS Build-time + TanStack Query + React Hook Form + Zod** gồm 26 routes độc lập (`PAGE-01`..`PAGE-26`), 4 layouts (Public, Customer, Partner, Admin), Design System components, WCAG 2.2 AA và Vitest/RTL tests. | `mainAgent: false`<br/>`subagent: true` | `frontend/**`, `src/styles/tokens.css`, `docs/design-system/**`, `.agents/context/FRONTEND_CHECKPOINT.md` |
+| **`qa-security-devops`** | Xây dựng `infrastructure/` (Docker Compose: `postgres`, `backend`, `frontend`, `nginx`), GitHub Actions CI/CD (`.github/workflows/ci.yml`), thực thi kiểm thử độc lập (`pytest-django`, `Vitest`, `Playwright`, PostgreSQL concurrency tests cho 16 kịch bản `TC-01`..`TC-16`), rà soát 9 lỗi Security Audit và OWASP ASVS Level 2. | `mainAgent: false`<br/>`subagent: true` | `infrastructure/**`, `.github/workflows/**`, `scripts/**`, `tests/**`, `docs/qa/**`, `docs/security/**`, `docs/devops/**`, `.gitignore`, `.env.example`, `.agents/context/QA_SECURITY_DEVOPS_CHECKPOINT.md` |
 
 > **Ràng buộc bất biến về vùng file**: Không Agent nào được phép xóa hoặc ghi đè các file giao diện mẫu gốc ở thư mục root (`index.html`, `index_bottom.html`, `styles.css`, `background.jpg`, `assets/**`, `SRS.docx`).
 
@@ -22,46 +22,23 @@ Hệ thống được điều phối bởi **`architect-leader`** thông qua cơ
 
 ## 2. Cơ Chế Cấp Quyền Nhận Nhiệm Vụ Độc Quyền (Exclusive Task Claim & Lease Lock)
 
-Để ngăn chặn hai tiến trình thực thi hoặc hai lần Automation nhận cùng một nhiệm vụ hoặc ghi đè cùng một file/migration:
-
 1. **Single Owner Invariant**: Mỗi nhiệm vụ trên `docs/project/TASK_BOARD.md` chỉ có **duy nhất 1 `Owner`** tại một thời điểm.
-2. **Time-Bounded Lease Lock**:
-   - Trước khi giao nhiệm vụ (`DISPATCH`), `architect-leader` ghi bản ghi cấp quyền (Lease Claim) vào bảng **Active Task Leases** trong `docs/project/AGENT_HANDOFF.md` gồm:
-     - `Lease ID`: `LEASE-<TaskID>-<TimestampUTC>`
-     - `Task ID`: Mã nhiệm vụ
-     - `Claimed By`: `backend-engineer` | `frontend-ui-ux-engineer` | `qa-security-devops`
-     - `Claimed At (UTC)` & `Expires At (UTC)` (TTL mặc định: `30 phút` cho một chu kỳ thực thi).
-     - `Locked File Glob`: Danh sách đường dẫn file đang khóa.
-     - `Lease Status`: `ACTIVE` | `RELEASED` | `EXPIRED`.
+2. **Time-Bounded Lease Lock**: Trước khi giao nhiệm vụ (`DISPATCH`), `architect-leader` ghi bản ghi cấp quyền vào bảng **Active Task Leases** trong `docs/project/AGENT_HANDOFF.md`.
 3. **Zero Overlapping Write Scope**:
-   - Hai nhiệm vụ chỉ được chạy song song khi `Locked File Glob` của chúng **hoàn toàn rời nhau** (ví dụ: `backend-engineer` ghi `docs/architecture/DATABASE_ERD_AND_DATA_DICTIONARY.md` song song với `frontend-ui-ux-engineer` ghi `docs/design-system/DESIGN_SYSTEM_AND_USER_FLOWS.md`).
-   - Khi bước vào giai đoạn viết mã nguồn ứng dụng (`Phase 06`–`Phase 07`), nếu hai Agent cùng làm việc trên code, bắt buộc sử dụng `Workspace: "share"` (Git worktree) hoặc nhánh độc lập (`feat/<phase>-<task-id>-<agent>`).
+   - `backend-engineer` chỉ ghi trong `backend/**`.
+   - `frontend-ui-ux-engineer` chỉ ghi trong `frontend/**`.
+   - `qa-security-devops` chỉ ghi trong `infrastructure/**`, `.github/workflows/**`, `tests/**`, `docs/qa/**`, `docs/security/**`, `docs/devops/**`.
+   - Sử dụng branch hoặc Git worktree (`Workspace: "share"` hoặc `"branch"`) khi cần cô lập thay đổi song song.
 
 ---
 
-## 3. Chu Trình Điều Phối Liên Tục (Continuous Orchestration Cycle A → G)
+## 3. Chu Trình Điều Phối Tự Động (Autonomous Cycle)
 
-Trong mỗi chu kỳ kích hoạt, `architect-leader` thực thi tuần tự 7 bước:
+Trong mỗi chu kỳ kích hoạt (bao gồm cơ chế Automation 15 phút hiện có):
+`SYNC → DISCOVER → RECONCILE → CLAIM → IMPLEMENT → TEST → HANDOFF → CHECKPOINT → CONTINUE`
 
-- **A. DISCOVER**: Kiểm tra Git working tree, current branch, remote commits, GitHub Issues/PRs/CI (nếu khả dụng) và đọc các checkpoint trong `docs/project/PROJECT_STATUS.md`.
-- **B. RECONCILE**: Đối chiếu bằng chứng file/commit/test thực tế với `docs/project/TASK_BOARD.md`. Nếu có commit mới làm mất hiệu lực bài test hoặc review trước đó, chuyển nhiệm vụ liên quan sang `REOPENED` hoặc `TESTING`.
-- **C. PLAN**: Chọn các nhiệm vụ ở trạng thái `READY` có độ ưu tiên cao nhất (`P0` trước) mà toàn bộ `Dependencies` đã đạt `VERIFIED`/`DONE`.
-- **D. DISPATCH**: Cấp Lease Lock trong `AGENT_HANDOFF.md` và gọi `invoke_subagent` (hoặc `send_message` tới subagent đang hoạt động) kèm gói **[HANDOFF PACKET]** chuẩn.
-- **E. VERIFY**: Kiểm tra sản phẩm bàn giao của Subagent (file thực tế tồn tại, đầy đủ nội dung theo SRS, lệnh build/lint/test thực thi với exit code `0`, không vi phạm Rules).
-- **F. CONTINUE**: Giải phóng Lease Lock (`RELEASED`), cập nhật nhiệm vụ sang `VERIFIED`/`DONE`, mở khóa nhiệm vụ phụ thuộc tiếp theo sang `READY` và tiếp tục thực thi ngay nếu nằm trong phạm vi an toàn đã được phê duyệt.
-- **G. CHECKPOINT**: Cập nhật checkpoint của từng Agent trong `docs/project/PROJECT_STATUS.md` và `docs/project/TASK_BOARD.md` để phiên làm việc kế tiếp nối tiếp chính xác 100%.
-
----
-
-## 4. Giao Thức Tự Động Hóa Định Kỳ (15-Minute Automation Protocol)
-
-Theo Mục 10 của đặc tả điều phối:
-1. **Công cụ hỗ trợ trong Antigravity**: Hệ thống hỗ trợ công cụ `schedule` (Cron / Timer trong phiên) và skill `/automation` / lệnh `/schedule` để người dùng thiết lập tác vụ chạy nền định kỳ.
-2. **Cấu hình khuyến nghị cho giai đoạn phát triển**:
-   - Chu kỳ kiểm tra: **`*/15 * * * *`** (15 phút/lần, jittered, `ExactTiming: false`).
-   - **Ngăn chạy chồng lấn (No Concurrent Run Guard)**: Khi khởi động, kiểm tra `Active Task Leases` trong `docs/project/AGENT_HANDOFF.md` và trạng thái tiến trình. Nếu phiên trước vẫn còn Lease `ACTIVE` chưa hết hạn (`now < expires_at`), kết thúc ngay chu kỳ mà không khởi chạy phiên trùng.
-   - **Low-Cost Preflight Check**: Chạy `git status -sb` và đọc `docs/project/PROJECT_STATUS.md` + `docs/project/TASK_BOARD.md` trước. Nếu không có commit mới, không có PR/Issue mới và không có nhiệm vụ ở trạng thái `READY` (hoặc đang dừng ở cổng chờ người dùng phê duyệt `BLOCKED_ON_USER_APPROVAL`), kết thúc chu kỳ ngay lập tức để tiết kiệm tài nguyên.
-   - **Giới hạn an toàn mỗi chu kỳ (Cycle Quota)**:
-     - Tối đa `3` nhiệm vụ được điều phối trong 1 chu kỳ tự động.
-     - Thời gian tối đa mỗi chu kỳ: `12 phút` (nhỏ hơn khoảng cách 15 phút).
-     - Không tự tạo Automation mới từ bên trong một Automation đang chạy; không dùng vòng lặp `while-true` hoặc `sleep` vô hạn trong shell.
+1. **SYNC & DISCOVER**: Kiểm tra `git status -sb`, `git log`, working tree, kết quả test/CI và đọc `docs/project/TASK_BOARD.md` + `PROJECT_STATUS.md`.
+2. **RECONCILE**: Đối chiếu file và test thực tế trên đĩa với trạng thái trên `TASK_BOARD.md`. Không làm lại nhiệm vụ đã được kiểm chứng (`VERIFIED`/`DONE`).
+3. **CLAIM & IMPLEMENT**: Chọn nhiệm vụ `READY` theo thứ tự ưu tiên, cấp Lease trong `AGENT_HANDOFF.md` và thực thi (hoặc ủy quyền qua `invoke_subagent`).
+4. **TEST & HANDOFF**: Chạy lệnh lint, typecheck, migration check, unit/integration tests trên PostgreSQL thực tế; bàn giao bằng chứng lệnh và exit code `0` cho `qa-security-devops` kiểm định độc lập.
+5. **CHECKPOINT & CONTINUE**: Cập nhật `docs/project/TASK_BOARD.md`, `PROJECT_STATUS.md`, `QUALITY_GATES.md` và tự động chuyển sang nhiệm vụ `READY` tiếp theo trong phạm vi đã được phê duyệt.

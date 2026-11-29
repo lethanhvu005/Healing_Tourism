@@ -16,7 +16,7 @@
 | **Phase 03** | Database Architecture, ERD và Data Dictionary | `PG-03` | `DONE` | 100% | `docs/architecture/DATABASE_ERD_AND_DATA_DICTIONARY.md` (`73.3 KB`, `960` dòng, 36 bảng PostgreSQL) — Đã được `qa-security-devops` kiểm định `PASSED`. |
 | **Phase 04** | UI/UX, Design System và User Flow | `PG-04` | `DONE` | 100% | `docs/design-system/DESIGN_SYSTEM_AND_USER_FLOWS.md` (`96.4 KB`, `924` dòng, 22 components, 26 trang) — Đã được `qa-security-devops` kiểm định `PASSED`. |
 | **Phase 05** | API Contract & Master QA/Security Plan | `PG-05` | `DONE` | 100% | `docs/api/API_CONTRACT_SPECIFICATION.md` (`47.1 KB`, `564` dòng) & `docs/qa/MASTER_TEST_AND_SECURITY_PLAN.md` (`100.3 KB`, `911` dòng) — Kiểm định `PASSED`. |
-| **Phase 06** | Project Foundation và CI/CD | `PG-06` | `READY` | 0% | `TASK-0601` đã mở khóa sang `READY` (Chờ người dùng phê duyệt khởi tạo stack Next.js + TypeScript + Tailwind + Prisma theo Mục 13 Decision Boundaries). |
+| **Phase 06** | Project Foundation và CI/CD | `PG-06` | `READY` | 0% | `TASK-0601` đã mở khóa sang `READY` (Chờ người dùng phê duyệt khởi tạo stack Django 5.2 LTS + DRF + ReactJS/Vite + TypeScript + Tailwind theo Mục 13 Decision Boundaries). |
 | **Phase 07** | Vertical Slice Development | `PG-07` | `BACKLOG` | 0% | `TASK-0701`..`TASK-0707` (7 Vertical Slices từ Catalog đến Partner Portal). |
 | **Phase 08** | Integration Testing | `PG-08` | `BACKLOG` | 0% | `TASK-0801` (Kiểm thử tích hợp 16 kịch bản bắt buộc `TC-01`..`TC-16`). |
 | **Phase 09** | Security Review | `PG-09` | `BACKLOG` | 0% | `TASK-0901` (Kiểm định bảo mật OWASP ASVS Level 2 & Privacy Compliance). |
@@ -40,7 +40,7 @@
    - `index.html` + `styles.css` + `background.jpg`: Hero Banner toàn màn hình (`100vw x 100vh`) phong cách *Cinematic Nature + Glassmorphism*.
    - `index_bottom.html`: Các section trang chủ (`#destinations`, `#explore`, `#experiences`, `#about`, `#stories`, `#plan`, `#contact`) và 2 modal tương tác.
 3. **Sẵn sàng triển khai ở Giai đoạn tiếp theo (`Phase 06 — READY`)**:
-   - `TASK-0601` (Khởi tạo Project Foundation: Next.js App Router + TypeScript Strict + Tailwind Build-time + Prisma 36 bảng PostgreSQL) và `TASK-0602` (GitHub Actions CI/CD Quality Gate Pipeline).
+   - `TASK-0601` (Khởi tạo Project Foundation: ReactJS + Vite + React Router + TypeScript Strict + Tailwind Build-time + Django ORM 36 bảng PostgreSQL) và `TASK-0602` (GitHub Actions CI/CD Quality Gate Pipeline).
 
 ---
 
@@ -54,7 +54,7 @@
 - **Last seen main commit SHA**: `9c3cf16`
 - **Active task**: Hoàn tất điều phối & nghiệm thu `Phase 00`..`Phase 05` (`PG-00`..`PG-05` PASSED); mở khóa `Phase 06` (`TASK-0601` READY) và trình người dùng phê duyệt khởi tạo stack.
 - **Current branch**: `main`
-- **Pending dependencies**: Phê duyệt của người dùng tại ranh giới quyết định Mục 13 để khởi tạo `package.json` / Next.js + Prisma (`TASK-0601`).
+- **Pending dependencies**: Phê duyệt của người dùng tại ranh giới quyết định Mục 13 để khởi tạo `package.json` / ReactJS (Vite + React Router) & Django 5.2 LTS + Django ORM (`TASK-0601`).
 - **Last verified evidence**: Toàn bộ 5 tài liệu thiết kế Phase 01–05 (`348.3 KB`, `3.301` dòng) + 8 tài liệu `docs/project/*.md` đã được `qa-security-devops` kiểm định `PASSED` (`0` lỗi P0/P1).
 - **Next action**: Ngay khi người dùng phê duyệt khởi tạo stack (Phase 06), điều phối `backend-engineer` thực thi `TASK-0601` và `qa-security-devops` thực thi `TASK-0602`.
 
@@ -66,7 +66,7 @@
 - **Current branch**: `main`
 - **Pending dependencies**: Chờ phê duyệt khởi tạo stack cho `TASK-0601`.
 - **Last verified evidence**: `docs/specs/BUSINESS_AND_SYSTEM_ANALYSIS.md` (`464` dòng), `docs/architecture/SYSTEM_ARCHITECTURE.md` (`478` dòng), `docs/architecture/DATABASE_ERD_AND_DATA_DICTIONARY.md` (`960` dòng), `docs/api/API_CONTRACT_SPECIFICATION.md` (`564` dòng).
-- **Next action**: Thực thi `TASK-0601` (Khởi tạo Next.js + TypeScript Strict + Prisma schema 36 bảng + seed dữ liệu Việt Nam có nhãn Demo) khi có lệnh dispatch.
+- **Next action**: Thực thi `TASK-0601` (Khởi tạo Django 5.2 LTS + DRF + ReactJS/Vite + TypeScript Strict + Django ORM schema 36 bảng + seed dữ liệu Việt Nam có nhãn Demo) khi có lệnh dispatch.
 
 ### 3.3. Checkpoint: `frontend-ui-ux-engineer`
 - **Agent ID**: `frontend-ui-ux-engineer` (`conversationId: 8a35d0cf-3802-433b-be0f-a294ac8e8223`)

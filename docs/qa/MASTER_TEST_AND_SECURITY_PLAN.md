@@ -97,7 +97,7 @@ flowchart TD
      - Xác minh sự kiện `BOOKING_CONFIRMED`, `BOOKING_CANCELLED_WEATHER`, `ALERT_EXCEPTION_RECONCILE` chỉ được ghi vào bảng `outbox_events` trong cùng DB transaction với thay đổi trạng thái đơn.
      - Xác minh bảng `audit_logs` từ chối thao tác `UPDATE` hoặc `DELETE` (qua database trigger hoặc permission revoke).
 
-#### 1.2.3. Tầng API Contract Tests (`tests/contract/**` — Runner: `Vitest` + `Supertest` / Next.js Route Handler Harness)
+#### 1.2.3. Tầng API Contract Tests (`tests/contract/**` — Runner: `Vitest` + `Supertest` / ReactJS (Vite + React Router) & Django 5.2 LTS Route Handler Harness)
 - **Mục tiêu**: Đảm bảo toàn bộ endpoints `/api/v1/*` của 8 modules tuân thủ nghiêm ngặt đặc tả `docs/api/API_CONTRACT_SPECIFICATION.md` và chuẩn lỗi **RFC 7807 Problem Details**.
 - **Phạm vi kiểm thử bắt buộc**:
   1. **Schema Validation tại Boundary**: Mọi request gửi thiếu trường bắt buộc, sai kiểu dữ liệu (ví dụ gửi `guests: []`, `age: -5`, `amountVnd: 100.55`, hoặc chuỗi SQL/script trong query params) phải bị chặn ngay bởi Zod schema với HTTP `400 Bad Request` hoặc `422 Unprocessable Entity`.
@@ -677,7 +677,7 @@ Theo `.agents/rules/03-security-privacy.md` và skill `security-review`, hệ th
 | **ASVS-09** | **Customer Object-Level Authorization (IDOR)** | Kiểm tra `Customer A` không thể đọc, tải vé QR hoặc hủy đơn của `Customer B`. | `tests/security/tc12-rbac-admin-and-customer-idor.test.ts` | Trả về HTTP `200` khi truy cập đơn hàng không thuộc `actor.id`. | `PENDING_PHASE_07` |
 | **ASVS-10** | **Partner Multi-Tenant Isolation (`TC-11`)** | Kiểm tra `Partner A` không thể đọc/sửa tour, lịch, đơn, đối soát của `Partner B`. | `tests/security/tc11-partner-tenant-isolation.test.ts` | Rò rỉ dữ liệu liên đối tác hoặc cho phép ghi đè `partner_id` qua mass assignment. | `PENDING_PHASE_07` |
 | **ASVS-11** | **Runtime Schema Validation (Zod Boundary)** | Fuzzing payload sai kiểu, thiếu trường, chuỗi quá dài, số âm vào mọi endpoint POST/PATCH. | `tests/contract/api-boundary-validation.test.ts` | Endpoint nhận dữ liệu không qua Zod schema hoặc trả về `500` thay vì `400`/`422`. | `PENDING_PHASE_07` |
-| **ASVS-12** | **SQL Injection Prevention** | Rà soát chỉ dùng Prisma parameterized queries; cấm `$queryRawUnsafe` nối chuỗi. | `tests/security/sqli-parameterization.test.ts` | Có bất kỳ vị trí nào nối chuỗi trực tiếp vào câu lệnh SQL. | `PENDING_PHASE_07` |
+| **ASVS-12** | **SQL Injection Prevention** | Rà soát chỉ dùng Django ORM parameterized queries; cấm `$queryRawUnsafe` nối chuỗi. | `tests/security/sqli-parameterization.test.ts` | Có bất kỳ vị trí nào nối chuỗi trực tiếp vào câu lệnh SQL. | `PENDING_PHASE_07` |
 | **ASVS-13** | **CSRF Protection on State-Changing Routes** | Kiểm tra CSRF token hoặc `Origin`/`Referer` strict check + `SameSite` cookie trên mọi POST/PATCH/DELETE. | `tests/security/csrf-origin-guard.test.ts` | Chấp nhận mutation request từ cross-origin domain lạ khi dùng cookie auth. | `PENDING_PHASE_07` |
 | **ASVS-14** | **Payment Webhook HMAC & Replay Defense** | Kiểm tra chữ ký HMAC-SHA256 trên raw body, timestamp window và `UNIQUE(provider_event_id)`. | `tests/integration/payment/tc06-webhook-idempotency.test.ts` & `webhook-hmac-forgery.test.ts` | Chấp nhận webhook sai chữ ký, xử lý trùng sự kiện hoặc tự cấp chỗ khi lệch số tiền. | `PENDING_PHASE_07` |
 | **ASVS-15** | **Rate Limiting & Anti-Automation** | Kiểm tra ngưỡng `429 Too Many Requests` trên `/auth/*`, `/bookings/holds`, `/search`, `/support/tickets`. | `tests/security/rate-limiting-tiers.test.ts` | Không giới hạn tốc độ dẫn tới brute-force hoặc làm cạn kiệt tồn chỗ. | `PENDING_PHASE_07` |
@@ -815,9 +815,9 @@ Theo `.agents/rules/07-testing-release.md`, `.agents/rules/08-devops-reliability
 flowchart LR
     S1["Stage 1: Hygiene & Secret Scan\n(qa_baseline_runner.py + INV-09 + Gitleaks)"]
     S2["Stage 2: Reproducible Build & Static Gate\n(npm ci + ESLint + tsc --noEmit strict)"]
-    S3["Stage 3: DB Migration & Integration Gate\n(Postgres 16 + Prisma Migrate + Unit + TC-01..TC-18)"]
+    S3["Stage 3: DB Migration & Integration Gate\n(Postgres 16 + Django ORM Migrate + Unit + TC-01..TC-18)"]
     S4["Stage 4: Security & ASVS L2 Gate\n(npm audit + Negative RBAC & Tenant Isolation)"]
-    S5["Stage 5: Next.js Build & Playwright E2E\n(26 Pages + axe-core WCAG 2.2 AA + 5 Viewports)"]
+    S5["Stage 5: ReactJS (Vite + React Router) & Django 5.2 LTS Build & Playwright E2E\n(26 Pages + axe-core WCAG 2.2 AA + 5 Viewports)"]
 
     S1 --> S2 --> S3 --> S4 --> S5
 ```
@@ -835,7 +835,7 @@ flowchart LR
 ### 5.2. Hệ Thống Quan Sát (Observability: Structured Logs, RED Metrics & SLO Alerts)
 
 #### 5.2.1. Structured JSON Logging & PII Redaction Denylist
-- Mọi HTTP request và background worker job đều mang một mã định danh **`correlation_id`** (`X-Correlation-ID`, chuẩn UUIDv4) được truyền xuyên suốt từ Edge Middleware $\rightarrow$ Route Handler $\rightarrow$ Use Case $\rightarrow$ Prisma Query $\rightarrow$ Outbox Event $\rightarrow$ Audit Log.
+- Mọi HTTP request và background worker job đều mang một mã định danh **`correlation_id`** (`X-Correlation-ID`, chuẩn UUIDv4) được truyền xuyên suốt từ Edge Middleware $\rightarrow$ Route Handler $\rightarrow$ Use Case $\rightarrow$ Django ORM Query $\rightarrow$ Outbox Event $\rightarrow$ Audit Log.
 - **Quy tắc Lọc bỏ Dữ liệu Nhạy cảm (PII & Secret Redaction)**: Logger tự động thay thế giá trị của các trường sau bằng `"[REDACTED]"` ở mọi độ sâu của object JSON trước khi xuất ra stdout:
   - `password`, `passwordHash`, `newPassword`, `currentPassword`
   - `token`, `accessToken`, `refreshToken`, `sessionToken`, `mfaSecret`, `totpCode`, `authorization`, `cookie`, `set-cookie`
@@ -855,7 +855,7 @@ flowchart LR
 | **ALT-P0-01** | **SLO Fast Burn / High 5xx Error Rate** | Tỷ lệ lỗi `5xx` trên toàn hệ thống hoặc trên `/api/v1/bookings/*` `> 1.0%` liên tục trong `5 phút`. | **Critical (`P0`)** | Kích hoạt **Runbook RB-01**: Kiểm tra commit vừa deploy, kiểm tra trạng thái DB; nếu do bản phát hành mới thì rollback image ngay trong `< 3 phút`. |
 | **ALT-P0-02** | **Oversell Anomaly Detected (`INV-03`)** | Metric `healing_oversell_anomalies > 0` hoặc truy vấn đối soát phát hiện `confirmed_seats + active_hold_seats > max_capacity`. | **Critical (`P0`)** | Kích hoạt **Runbook RB-04**: Khóa tạm thời (`Circuit Breaker`) việc tạo hold mới trên lịch khởi hành bị ảnh hưởng, bảo toàn log và thông báo Tech Lead/QA kiểm tra giao dịch ngay. |
 | **ALT-P0-03** | **Payment Exception Reconcile Queue** | Xuất hiện đơn hàng mới chuyển sang `status = 'EXCEPTION_RECONCILE'` (do thanh toán muộn `TC-08` hoặc lệch số tiền `TC-07`). | **Critical (`P0`)** | Kích hoạt **Runbook RB-02**: Cảnh báo tới Dashboard Vận hành để `STAFF`/`ADMIN` liên hệ khách hàng đổi lịch khởi hành hoặc phê duyệt hoàn tiền trong vòng `< 30 phút`. |
-| **ALT-P0-04** | **PostgreSQL Connection Pool Saturation** | Tỷ lệ sử dụng PgBouncer / Prisma connection pool `> 85%` hoặc số lượng `lock_timeout` `> 5/phút`. | **Critical (`P0`)** | Kích hoạt **Runbook RB-03**: Bật chế độ Load Shedding cho các bot tìm kiếm, kiểm tra truy vấn chậm (`pg_stat_activity`) và thu hồi kết nối treo. |
+| **ALT-P0-04** | **PostgreSQL Connection Pool Saturation** | Tỷ lệ sử dụng PgBouncer / Django ORM connection pool `> 85%` hoặc số lượng `lock_timeout` `> 5/phút`. | **Critical (`P0`)** | Kích hoạt **Runbook RB-03**: Bật chế độ Load Shedding cho các bot tìm kiếm, kiểm tra truy vấn chậm (`pg_stat_activity`) và thu hồi kết nối treo. |
 | **ALT-P1-05** | **Hold Expiry & Outbox Worker Lag** | Có bản ghi `inventory_holds` quá hạn `expires_at < NOW() - INTERVAL '3 minutes'` chưa được thu hồi, hoặc `outbox_events` ở trạng thái `PENDING` quá `5 phút`. | **High (`P1`)** | Kiểm tra tiến trình worker cron/dispatcher, khởi động lại worker và chạy job thu hồi hold idempotent thủ công. |
 | **ALT-P1-06** | **Read / Booking Latency SLO Breach** | `Read API P95 > 300ms` hoặc `Booking Hold API P95 > 800ms` kéo dài liên tục `10 phút`. | **High (`P1`)** | Kiểm tra cache hit ratio của catalog và chạy `EXPLAIN (ANALYZE, BUFFERS)` trên các truy vấn có độ trễ cao. |
 
