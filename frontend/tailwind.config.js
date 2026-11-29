@@ -1,0 +1,42 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        'deep-night': '#101C24',
+        'mountain-blue': '#192C36',
+        'adventure-green': '#B9F77A',
+        'soft-lime': '#D9F9AD',
+        'cloud-white': '#F5F7F2',
+        'muted-gray': '#91A2AA',
+        'canvas-alabaster': '#FAFBF8',
+        'surface-meadow': '#F1F5EC',
+        'border-crisp': '#DCE5D8',
+        'pine-950': '#0C1D14',
+        'pine-900': '#0F2419',
+        'pine-850': '#10261B',
+        'pine-800': '#163324',
+        'ink-primary': '#0F2419',
+        'ink-body': '#465B4E',
+        'ink-muted': '#586E60',
+        'brand-lime': '#B8F255',
+        'botanical': '#1F6E43',
+        'botanical-soft': '#E5F3EA',
+        'botanical-ink': '#145331',
+        'lake-teal': '#157A74',
+        'lake-teal-soft': '#E4F5F3',
+        'lake-teal-ink': '#0E5854',
+        'sunrise-amber': '#E59524',
+        'sunrise-dark': '#9A5B06',
+        'sunrise-soft': '#FFF5E4',
+      },
+      fontFamily: {
+        display: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        sans: ['Inter', '"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+    },
+  },
+  plugins: [],
+};

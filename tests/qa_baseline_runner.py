@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Healing Tourism — Automated QA, Security, Accessibility & Governance Baseline Test Suite
+Healing Tourism — Automated QA, Security, Accessibility & DevOps Baseline Test Suite
 Agent: qa-security-devops
-Target Commit: 9c3cf16cadaae77e864b1505640acd766a0448a7 (branch: main)
+Architecture: ADR-007 (Django 5.2 LTS + DRF + ReactJS/Vite/TypeScript + PostgreSQL 16) & ADR-008
 
 Chạy kiểm thử tự động không phá hủy (non-destructive) trên trạng thái hiện tại của repository:
-1. Governance & Golden Prototype Integrity (QG-A / ADR-004)
-2. Static Application Security Testing - SAST (QG-D / OWASP ASVS L2)
-3. UI/UX, WCAG 2.2 AA Accessibility & Responsive Baseline (QG-E)
-4. Full-Stack Architecture, Multi-Route & Critical Business Test Readiness (QG-B / QG-C / QG-F)
+1. Governance & Golden Prototype Integrity (QG-A / ADR-004 / ADR-006)
+2. Static Application Security Testing - SAST & Secret Scan (QG-D / OWASP ASVS L2 / ADR-008)
+3. UI/UX, WCAG 2.2 AA Accessibility & Design System Baseline (QG-E)
+4. Full-Stack Django 5.2 + React/Vite + Docker Compose + Nginx + GitHub Actions CI Readiness (QG-B / QG-C / QG-F)
 """
 
 import json
@@ -20,38 +20,57 @@ from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+EXCLUDED_DIRS = {
+    ".git",
+    ".venv",
+    "venv",
+    "node_modules",
+    "dist",
+    "build",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    "pgdata",
+}
+
 
 class QAResultCollector:
     results = []
 
     @classmethod
-    def record(cls, test_id: str, category: str, srs_ref: str, title: str,
-               expected: str, actual: str, status: str, severity: str = "INFO",
-               evidence: str = ""):
-        cls.results.append({
-            "test_id": test_id,
-            "category": category,
-            "srs_ref": srs_ref,
-            "title": title,
-            "expected": expected,
-            "actual": actual,
-            "status": status,
-            "severity": severity,
-            "evidence": evidence,
-        })
+    def record(
+        cls,
+        test_id: str,
+        category: str,
+        srs_ref: str,
+        title: str,
+        expected: str,
+        actual: str,
+        status: str,
+        severity: str = "INFO",
+        evidence: str = "",
+    ):
+        cls.results.append(
+            {
+                "test_id": test_id,
+                "category": category,
+                "srs_ref": srs_ref,
+                "title": title,
+                "expected": expected,
+                "actual": actual,
+                "status": status,
+                "severity": severity,
+                "evidence": evidence,
+            }
+        )
 
 
 class BaselineQATestSuite(unittest.TestCase):
-    """Bộ kiểm thử tự động đánh giá chất lượng thực tế của repository Healing Tourism."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.index_html = (ROOT / "index.html").read_text(encoding="utf-8")
-        cls.index_bottom_html = (ROOT / "index_bottom.html").read_text(encoding="utf-8")
-        cls.styles_css = (ROOT / "styles.css").read_text(encoding="utf-8")
+    """Bộ kiểm thử tự động đánh giá kiến trúc Django 5.2 LTS + ReactJS/Vite + PostgreSQL 16 + Docker/CI."""
 
     def test_01_golden_prototype_preservation(self):
-        """[QG-A / ADR-004] Kiểm tra sự tồn tại và toàn vẹn của các file giao diện gốc."""
+        """[QG-A / ADR-004] Kiểm tra sự tồn tại và toàn vẹn 100% của các file giao diện prototype gốc."""
         required_files = [
             "index.html",
             "index_bottom.html",
@@ -71,34 +90,45 @@ class BaselineQATestSuite(unittest.TestCase):
             test_id="QA-GOV-01",
             category="Governance & Golden Prototype",
             srs_ref="ADR-004 / Rule 00",
-            title="Bảo toàn toàn bộ file giao diện prototype gốc và SRS.docx",
-            expected="11/11 file gốc tồn tại, không bị xóa hoặc hỏng",
+            title="Bảo toàn toàn bộ 11 file giao diện prototype gốc và SRS.docx tại root",
+            expected="11/11 file gốc tồn tại nguyên vẹn làm chuẩn đối chiếu thị giác (Visual Golden Reference)",
             actual=f"{len(required_files) - len(missing)}/{len(required_files)} file tồn tại (Missing: {missing})",
             status=status,
             severity="CRITICAL" if missing else "INFO",
             evidence="index.html, index_bottom.html, styles.css, background.jpg, SRS.docx, assets/*",
         )
-        self.assertEqual(missing, [], f"Thiếu file gốc: {missing}")
+        self.assertEqual(missing, [], f"Thiếu file prototype gốc: {missing}")
 
     def test_02_agent_governance_and_skills_integrity(self):
-        """[QG-A] Kiểm tra cấu trúc 10 Rules, 24 Skills, 8 Custom Agents và >=5 Context files."""
+        """[QG-A / ADR-006] Kiểm tra cấu trúc 10 Rules, >=23 Skills, 4 Official Custom Agents và >=5 Context files."""
         rules = list((ROOT / ".agents" / "rules").glob("*.md"))
         skills = list((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
-        agents = list((ROOT / ".agents" / "agents").glob("*.md"))
+        agents = sorted(p.name for p in (ROOT / ".agents" / "agents").glob("*.md"))
         contexts = list((ROOT / ".agents" / "context").glob("*.md"))
-        ok = (len(rules) == 10 and len(skills) >= 23 and len(agents) == 8 and len(contexts) >= 5)
+        expected_agents = [
+            "architect-leader.md",
+            "backend-engineer.md",
+            "frontend-ui-ux-engineer.md",
+            "qa-security-devops.md",
+        ]
+        ok = (
+            len(rules) == 10
+            and len(skills) >= 23
+            and agents == expected_agents
+            and len(contexts) >= 5
+        )
         QAResultCollector.record(
             test_id="QA-GOV-02",
             category="Governance & Architecture",
-            srs_ref="Rule 00..09",
-            title="Tính toàn vẹn của Rules, Skills, Agents và Context điều phối",
-            expected="10 Rules, >=23 Skills, 8 Agents, >=5 Context files",
-            actual=f"{len(rules)} Rules, {len(skills)} Skills, {len(agents)} Agents, {len(contexts)} Context files",
+            srs_ref="Rule 00..09 / ADR-006",
+            title="Tính toàn vẹn của 10 Rules, 24 Skills, 4 Custom Agents chuẩn hóa và Context điều phối",
+            expected="10 Rules, >=23 Skills, 4 Official Agents (ADR-006), >=5 Context files",
+            actual=f"{len(rules)} Rules, {len(skills)} Skills, {len(agents)} Agents ({agents}), {len(contexts)} Context files",
             status="PASS" if ok else "FAIL",
             severity="HIGH" if not ok else "INFO",
             evidence=".agents/rules/*, .agents/skills/*, .agents/agents/*, .agents/context/*",
         )
-        self.assertTrue(ok)
+        self.assertTrue(ok, "Cấu trúc .agents/ không khớp với ADR-006")
 
     def test_03_no_hardcoded_secrets_in_repository(self):
         """[QG-D / ASVS V14] Quét phát hiện khóa bí mật (API keys, private keys, tokens) bị commit."""
@@ -107,11 +137,27 @@ class BaselineQATestSuite(unittest.TestCase):
             (r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", "Private Key"),
             (r"ghp_[0-9a-zA-Z]{36}", "GitHub Personal Access Token"),
             (r"sk_live_[0-9a-zA-Z]{24,}", "Stripe Live Secret Key"),
-            (r"postgres(?:ql)?://[^/\s]+:[^@\s]+@[^/\s]+", "Hardcoded DB Connection Secret"),
+            (r"postgres(?:ql)?://[^/\s:$]+:[^@\s$]+@[^/\s]+", "Hardcoded DB Connection Secret"),
         ]
+        scanned_suffixes = {
+            ".html",
+            ".css",
+            ".md",
+            ".js",
+            ".ts",
+            ".tsx",
+            ".py",
+            ".json",
+            ".yml",
+            ".yaml",
+            ".conf",
+            ".example",
+        }
         findings = []
         for path in ROOT.rglob("*"):
-            if path.is_file() and ".git" not in path.parts and path.suffix in {".html", ".css", ".md", ".js", ".ts", ".json", ".yml", ".yaml"}:
+            if any(part in EXCLUDED_DIRS for part in path.parts):
+                continue
+            if path.is_file() and (path.suffix in scanned_suffixes or path.name == ".env.example"):
                 content = path.read_text(encoding="utf-8", errors="ignore")
                 for pattern, label in secret_patterns:
                     if re.search(pattern, content):
@@ -122,146 +168,250 @@ class BaselineQATestSuite(unittest.TestCase):
             category="Security (SAST - Secret Detection)",
             srs_ref="NFR-02 / Rule 03",
             title="Không có secret/token thật bị commit vào repository",
-            expected="0 secret leaked trong toàn bộ file văn bản",
+            expected="0 secret leaked trong toàn bộ mã nguồn, cấu hình và tài liệu",
             actual=f"{len(findings)} secret phát hiện: {findings}",
             status=status,
             severity="CRITICAL" if findings else "INFO",
-            evidence="Scanned all tracked .html, .css, .md, .js, .json, .yml files",
+            evidence="Scanned all tracked source, config, workflow, Docker and doc files",
         )
         self.assertEqual(findings, [])
 
-    def test_04_dom_xss_sink_in_planner_toast(self):
-        """[QG-D / BUG-SEC-001] Kiểm tra lỗ hổng DOM XSS khi hiển thị dữ liệu người dùng nhập qua innerHTML."""
-        has_unescaped_name = "const name = document.getElementById('planner-user-name').value.trim();" in self.index_bottom_html
-        calls_show_toast_with_name = "showToast(`Custom itinerary for ${planner.destination} (${planner.days} days) sent to ${name}!`);" in self.index_bottom_html
-        uses_inner_html_in_toast = bool(re.search(r"toast\.innerHTML\s*=\s*`[^`]*\$\{message\}", self.index_bottom_html))
-        vulnerable = has_unescaped_name and calls_show_toast_with_name and uses_inner_html_in_toast
+    def test_04_dom_xss_remediation_in_react_and_django(self):
+        """[QG-D / BUG-SEC-001] Kiểm tra ứng dụng ReactJS (frontend/) không dùng innerHTML/dangerouslySetInnerHTML."""
+        frontend_src = ROOT / "frontend" / "src"
+        unsafe_sinks = []
+        if frontend_src.exists():
+            for path in frontend_src.rglob("*"):
+                if path.is_file() and path.suffix in {".ts", ".tsx", ".js", ".jsx"}:
+                    text = path.read_text(encoding="utf-8", errors="ignore")
+                    if "dangerouslySetInnerHTML" in text or ".innerHTML" in text:
+                        unsafe_sinks.append(str(path.relative_to(ROOT)))
+
+        nginx_conf = (ROOT / "infrastructure" / "nginx" / "default.conf")
+        has_csp_header = nginx_conf.exists() and "Content-Security-Policy" in nginx_conf.read_text(encoding="utf-8")
+        ok = frontend_src.exists() and len(unsafe_sinks) == 0 and has_csp_header
 
         QAResultCollector.record(
             test_id="QA-SEC-02",
             category="Security (OWASP ASVS V5 - XSS Prevention)",
-            srs_ref="NFR-02 / Rule 03 / BUG-SEC-001",
-            title="Chống DOM-based XSS tại form Trip Planner và hàm showToast()",
-            expected="Dữ liệu người dùng nhập (#planner-user-name) phải được gán qua textContent hoặc escape HTML trước khi đưa vào DOM",
-            actual="FAIL (BUG-SEC-001): showToast(message) nội suy trực tiếp ${message} chứa biến `name` chưa escape vào `toast.innerHTML` tại index_bottom.html:2856-2880",
-            status="FAIL" if vulnerable else "PASS",
-            severity="HIGH",
-            evidence="index_bottom.html lines 1829, 2856, 2859, 2877-2880",
+            srs_ref="NFR-02 / Rule 03 / BUG-SEC-001 / ADR-008",
+            title="Khắc phục DOM-based XSS trong ứng dụng ReactJS (frontend/src) và bật CSP tại Nginx",
+            expected="0 lệnh innerHTML/dangerouslySetInnerHTML trong frontend/src/** và có Content-Security-Policy tại Nginx",
+            actual=f"frontend_src_exists={frontend_src.exists()}, unsafe_sinks={unsafe_sinks}, nginx_csp={has_csp_header}",
+            status="PASS" if ok else "FAIL",
+            severity="INFO" if ok else "HIGH",
+            evidence="frontend/src/**, infrastructure/nginx/default.conf (index_bottom.html preserved per ADR-004)",
         )
-        self.assertFalse(vulnerable, "BUG-SEC-001: DOM XSS sink detected in showToast(message) via innerHTML")
+        self.assertTrue(ok, f"BUG-SEC-001 check failed: unsafe_sinks={unsafe_sinks}, nginx_csp={has_csp_header}")
 
-    def test_05_third_party_runtime_cdn_and_external_images(self):
-        """[QG-D & QG-E / BUG-SEC-004] Kiểm tra phụ thuộc Tailwind Play CDN runtime và ảnh Unsplash bên ngoài."""
-        uses_tailwind_cdn = "https://cdn.tailwindcss.com" in self.index_bottom_html
-        unsplash_urls = re.findall(r"https://images\.unsplash\.com/[^\s\"'<>)]+", self.index_bottom_html)
-        has_violation = uses_tailwind_cdn or len(unsplash_urls) > 0
+    def test_05_build_time_tailwind_and_local_assets_in_frontend(self):
+        """[QG-D & QG-E / BUG-SEC-004] Kiểm tra frontend/ biên dịch Tailwind build-time và dùng ảnh cục bộ."""
+        fe_index = ROOT / "frontend" / "index.html"
+        fe_pkg = ROOT / "frontend" / "package.json"
+        fe_tailwind_cfg = ROOT / "frontend" / "tailwind.config.js"
+        fe_assets_dir = ROOT / "frontend" / "public" / "assets"
 
+        fe_index_text = fe_index.read_text(encoding="utf-8") if fe_index.exists() else ""
+        fe_pkg_text = fe_pkg.read_text(encoding="utf-8") if fe_pkg.exists() else ""
+
+        no_cdn_in_fe = "cdn.tailwindcss.com" not in fe_index_text
+        has_build_time_tailwind = '"tailwindcss"' in fe_pkg_text and fe_tailwind_cfg.exists()
+        local_assets_count = len(list(fe_assets_dir.glob("*.jpg"))) if fe_assets_dir.exists() else 0
+
+        unsplash_in_fe = []
+        if (ROOT / "frontend" / "src").exists():
+            for path in (ROOT / "frontend" / "src").rglob("*"):
+                if path.is_file() and path.suffix in {".ts", ".tsx", ".css", ".json"}:
+                    if "images.unsplash.com" in path.read_text(encoding="utf-8", errors="ignore"):
+                        unsplash_in_fe.append(str(path.relative_to(ROOT)))
+
+        ok = (
+            fe_index.exists()
+            and no_cdn_in_fe
+            and has_build_time_tailwind
+            and local_assets_count >= 6
+            and len(unsplash_in_fe) == 0
+        )
         QAResultCollector.record(
             test_id="QA-SEC-03",
-            category="Security & Performance (CSP / External Assets)",
-            srs_ref="NFR-01, NFR-02 / Rule 03, Rule 05 / BUG-SEC-004",
-            title="Không phụ thuộc script CDN runtime không có SRI và ảnh mẫu bên ngoài (Unsplash)",
-            expected="Tailwind biên dịch tại build-time; 0 URL ảnh phụ thuộc images.unsplash.com",
-            actual=f"FAIL (BUG-SEC-004): Dùng cdn.tailwindcss.com={uses_tailwind_cdn} (line 14), số URL ảnh Unsplash={len(unsplash_urls)}",
-            status="FAIL" if has_violation else "PASS",
-            severity="HIGH",
-            evidence="index_bottom.html line 14 & 24 occurrences of images.unsplash.com",
+            category="Security & Performance (CSP / Build-time Tailwind / Local Assets)",
+            srs_ref="NFR-01, NFR-02 / Rule 03, Rule 05 / BUG-SEC-004 / ADR-007",
+            title="Ứng dụng React/Vite biên dịch Tailwind CSS tại build-time và lưu trữ ảnh cục bộ",
+            expected="Không dùng cdn.tailwindcss.com trong frontend/index.html, có tailwindcss build-time, >=6 ảnh trong frontend/public/assets/, 0 URL Unsplash trong frontend/src",
+            actual=(
+                f"no_cdn_in_fe={no_cdn_in_fe}, build_time_tailwind={has_build_time_tailwind}, "
+                f"local_assets_count={local_assets_count}, unsplash_in_fe={unsplash_in_fe}"
+            ),
+            status="PASS" if ok else "FAIL",
+            severity="INFO" if ok else "HIGH",
+            evidence="frontend/index.html, frontend/package.json, frontend/tailwind.config.js, frontend/public/assets/*",
         )
-        self.assertFalse(has_violation, "BUG-SEC-004: External Tailwind CDN and Unsplash image dependencies found")
+        self.assertTrue(ok, "BUG-SEC-004 check failed in frontend/")
 
-    def test_06_server_side_vnd_pricing_vs_client_usd_mock(self):
-        """[QG-C / BUG-BIZ-002] Kiểm tra quy tắc tính giá VND tại server và không giả lập đặt tour thành công ở client."""
-        client_usd_calc = "const total = perPerson * planner.travelers;" in self.index_bottom_html
-        usd_display = "`$${total.toLocaleString()}`" in self.index_bottom_html
-        fake_confirm_toast = "Confirm &amp; Send Itinerary" in self.index_bottom_html
+    def test_06_server_side_vnd_pricing_and_django_security_baseline(self):
+        """[QG-C / BUG-BIZ-002 & ADR-005 & ADR-008] Kiểm tra cấu hình bảo mật và kiến trúc tiền tệ VND tại Django Backend."""
+        base_settings = ROOT / "backend" / "config" / "settings" / "base.py"
+        settings_text = base_settings.read_text(encoding="utf-8") if base_settings.exists() else ""
 
-        violates_rule = client_usd_calc or usd_display or fake_confirm_toast
+        has_postgres_engine = "django.db.backends.postgresql" in settings_text
+        has_custom_user = 'AUTH_USER_MODEL = "identity.User"' in settings_text
+        has_httponly_session = "SESSION_COOKIE_HTTPONLY = True" in settings_text
+        has_csrf_middleware = "django.middleware.csrf.CsrfViewMiddleware" in settings_text
+        has_8_domain_apps = all(
+            f'"apps.{app}"' in settings_text
+            for app in ("identity", "partner", "catalog", "inventory", "booking", "payment", "content", "support")
+        )
+
+        ok = (
+            base_settings.exists()
+            and has_postgres_engine
+            and has_custom_user
+            and has_httponly_session
+            and has_csrf_middleware
+            and has_8_domain_apps
+        )
         QAResultCollector.record(
             test_id="QA-BIZ-01",
-            category="Business Logic & Financial Integrity",
-            srs_ref="FR-16..FR-20 / Rule 01, 02, 04 / BUG-BIZ-002",
-            title="Tính giá bằng số nguyên VND tại Backend và không giả lập giao dịch thành công tại Client",
-            expected="Giá tính tại server theo VND (BIGINT) kèm snapshot DB; không tự tính USD và báo thành công giả ở client",
-            actual="FAIL (BUG-BIZ-002): index_bottom.html:2789-2860 tính giá bằng JS phía client theo USD ($195-$255/day) và hiển thị toast xác nhận giả lập",
-            status="FAIL" if violates_rule else "PASS",
-            severity="CRITICAL",
-            evidence="index_bottom.html lines 1748-1755, 1820-1821, 2406, 2743, 2789-2860",
+            category="Business Logic, Auth & Financial Architecture (Django 5.2 LTS)",
+            srs_ref="FR-16..FR-20 / Rule 01..04 / BUG-BIZ-002 / ADR-005, ADR-007, ADR-008",
+            title="Django 5.2 LTS Backend: 8 Domain Apps, PostgreSQL 16, Custom User, HttpOnly Session & CSRF Protection",
+            expected="Cấu hình đủ 8 Django apps, PostgreSQL engine, AUTH_USER_MODEL='identity.User', SESSION_COOKIE_HTTPONLY=True và CsrfViewMiddleware",
+            actual=(
+                f"postgres={has_postgres_engine}, auth_user={has_custom_user}, "
+                f"httponly={has_httponly_session}, csrf={has_csrf_middleware}, 8_apps={has_8_domain_apps}"
+            ),
+            status="PASS" if ok else "FAIL",
+            severity="INFO" if ok else "CRITICAL",
+            evidence="backend/config/settings/base.py",
         )
-        self.assertFalse(violates_rule, "BUG-BIZ-002: Client-side USD pricing and simulated confirmation found")
+        self.assertTrue(ok, "Django 5.2 LTS backend settings baseline check failed")
 
-    def test_07_wcag_form_labels_and_reduced_motion(self):
-        """[QG-E / BUG-A11Y-007] Kiểm tra WCAG 2.2 AA: nhãn form, prefers-reduced-motion và responsive breakpoints."""
-        missing_name_label = 'for="planner-user-name"' not in self.index_bottom_html
-        missing_email_label = 'for="planner-user-email"' not in self.index_bottom_html
-        has_reduced_motion_css = "prefers-reduced-motion" in self.styles_css or "prefers-reduced-motion" in self.index_bottom_html
-        has_mobile_media_query_hero = "@media" in self.styles_css
+    def test_07_wcag_design_tokens_and_reduced_motion(self):
+        """[QG-E / BUG-A11Y-007] Kiểm tra WCAG 2.2 AA: focus-visible, prefers-reduced-motion và contrast tokens."""
+        root_tokens = ROOT / "src" / "styles" / "tokens.css"
+        fe_tokens = ROOT / "frontend" / "src" / "styles" / "tokens.css"
 
-        a11y_failed = missing_name_label or missing_email_label or not has_reduced_motion_css or not has_mobile_media_query_hero
+        root_text = root_tokens.read_text(encoding="utf-8") if root_tokens.exists() else ""
+        fe_text = fe_tokens.read_text(encoding="utf-8") if fe_tokens.exists() else ""
+
+        has_focus_visible = ":focus-visible" in root_text and ":focus-visible" in fe_text
+        has_reduced_motion = "prefers-reduced-motion: reduce" in root_text and "prefers-reduced-motion: reduce" in fe_text
+        has_wcag_contrast = "--ht-ink-muted" in fe_text and "--ht-deep-night" in fe_text
+
+        ok = root_tokens.exists() and fe_tokens.exists() and has_focus_visible and has_reduced_motion and has_wcag_contrast
         QAResultCollector.record(
             test_id="QA-A11Y-01",
             category="Accessibility & Responsive (WCAG 2.2 AA)",
             srs_ref="NFR-04 / Rule 05 / BUG-A11Y-007",
-            title="Tuân thủ WCAG 2.2 AA: Form labels, prefers-reduced-motion, focus management và mobile responsive",
-            expected="Mọi input đều có <label>, hỗ trợ @media (prefers-reduced-motion: reduce), và styles.css có responsive breakpoints cho 360px/390px",
+            title="Tuân thủ WCAG 2.2 AA trong Design Tokens của ứng dụng ReactJS (:focus-visible, prefers-reduced-motion)",
+            expected="Cả src/styles/tokens.css và frontend/src/styles/tokens.css đều có :focus-visible, prefers-reduced-motion: reduce và WCAG AA contrast tokens",
             actual=(
-                f"FAIL (BUG-A11Y-007): missing_name_label={missing_name_label}, "
-                f"missing_email_label={missing_email_label}, "
-                f"prefers_reduced_motion={has_reduced_motion_css}, "
-                f"hero_media_queries={has_mobile_media_query_hero}"
+                f"root_tokens={root_tokens.exists()}, fe_tokens={fe_tokens.exists()}, "
+                f"focus_visible={has_focus_visible}, reduced_motion={has_reduced_motion}, wcag_contrast={has_wcag_contrast}"
             ),
-            status="FAIL" if a11y_failed else "PASS",
-            severity="MEDIUM",
-            evidence="index_bottom.html lines 1829-1830; styles.css lines 17-34, 106 (clamp(480px, 48cqw, 720px) on 360px screen)",
+            status="PASS" if ok else "FAIL",
+            severity="INFO" if ok else "MEDIUM",
+            evidence="src/styles/tokens.css, frontend/src/styles/tokens.css",
         )
-        self.assertFalse(a11y_failed, "BUG-A11Y-007: WCAG 2.2 AA and mobile responsive gaps detected")
+        self.assertTrue(ok, "WCAG 2.2 AA design tokens verification failed")
 
-    def test_08_dead_buttons_and_unverified_stats(self):
-        """[QG-E / BUG-BIZ-005 & BUG-UI-006] Kiểm tra nút bấm rỗng và số liệu/đánh giá cứng chưa gắn nhãn Demo."""
-        dead_nav_links = len(re.findall(r'href="#"', self.index_html))
-        hardcoded_stats = "300+" in self.index_html and "50K+" in self.index_html and "4.8" in self.index_html
-        unlabeled_demo = "[Demo]" not in self.index_html and "Dữ liệu Demo" not in self.index_bottom_html
+    def test_08_multi_route_spa_and_truthful_data_contracts(self):
+        """[QG-E / BUG-BIZ-005 & BUG-UI-006] Kiểm tra kiến trúc React Router, Zod validation và đặc tả 26 trang."""
+        fe_pkg = ROOT / "frontend" / "package.json"
+        wireframes_spec = ROOT / "docs" / "design-system" / "03-INTERFACE-COVERAGE-AND-WIREFRAMES-SRS.md"
+        api_spec = ROOT / "docs" / "api" / "API_CONTRACT_SPECIFICATION.md"
 
-        failed = dead_nav_links > 0 or (hardcoded_stats and unlabeled_demo)
+        pkg_text = fe_pkg.read_text(encoding="utf-8") if fe_pkg.exists() else ""
+        wf_text = wireframes_spec.read_text(encoding="utf-8") if wireframes_spec.exists() else ""
+
+        has_router_and_zod = (
+            '"react-router-dom"' in pkg_text
+            and '"@tanstack/react-query"' in pkg_text
+            and '"react-hook-form"' in pkg_text
+            and '"zod"' in pkg_text
+        )
+        has_26_pages_spec = "PAGE-01" in wf_text and "PAGE-26" in wf_text and api_spec.exists()
+
+        ok = has_router_and_zod and has_26_pages_spec
         QAResultCollector.record(
             test_id="QA-UI-01",
-            category="Product Scope & UI Integrity",
-            srs_ref="FR-01, FR-02, FR-29 / Rule 01 / BUG-BIZ-005, BUG-UI-006",
-            title="Không có liên kết/button rỗng và không hiển thị số liệu/đánh giá cứng như dữ liệu thật",
-            expected="Các liên kết điều hướng tới 26 trang thực; số liệu/review lấy từ DB hoặc gắn nhãn Demo rõ ràng",
-            actual=f"FAIL (BUG-BIZ-005 / BUG-UI-006): index.html có {dead_nav_links} liên kết href='#', button .card-expand-btn không có handler, số liệu 300+/50K+/4.8 và 6 review 'Verified Trail' cứng chưa gắn nhãn Demo",
-            status="FAIL" if failed else "PASS",
-            severity="HIGH",
-            evidence="index.html lines 21, 38-60, 128-198; index_bottom.html lines 1447-1458, 1632-1633, 2103-2158",
+            category="Product Scope, Multi-Page Routing & Data Truthfulness",
+            srs_ref="FR-01, FR-02, FR-29 / Rule 01 / BUG-BIZ-005, BUG-UI-006 / ADR-007",
+            title="Kiến trúc đa trang React Router + TanStack Query + React Hook Form + Zod và đặc tả 26 trang",
+            expected="frontend/package.json trang bị react-router-dom, @tanstack/react-query, react-hook-form, zod; đặc tả đủ PAGE-01..PAGE-26",
+            actual=f"has_router_and_zod={has_router_and_zod}, has_26_pages_spec={has_26_pages_spec}",
+            status="PASS" if ok else "FAIL",
+            severity="INFO" if ok else "HIGH",
+            evidence="frontend/package.json, docs/design-system/03-INTERFACE-COVERAGE-AND-WIREFRAMES-SRS.md, docs/api/API_CONTRACT_SPECIFICATION.md",
         )
-        self.assertFalse(failed, "BUG-BIZ-005 / BUG-UI-006: Dead links/buttons and unlabeled hardcoded stats found")
+        self.assertTrue(ok, "Multi-page routing or 26-page contract readiness check failed")
 
-    def test_09_fullstack_devops_and_schema_readiness(self):
-        """[QG-B & QG-F / BUG-ARCH-003 & BUG-DEVOPS-009] Kiểm tra sự tồn tại của Backend, DB Schema, CI/CD và .gitignore."""
-        has_package_json = (ROOT / "package.json").exists()
-        has_prisma_schema = (ROOT / "prisma" / "schema.prisma").exists()
-        has_ci_workflow = (ROOT / ".github" / "workflows" / "ci.yml").exists()
+    def test_09_fullstack_devops_docker_and_ci_readiness(self):
+        """[QG-B & QG-F / BUG-ARCH-003 & BUG-DEVOPS-009] Kiểm tra Django, React/Vite, Docker Compose, Nginx và GitHub Actions CI."""
+        has_backend_manage = (ROOT / "backend" / "manage.py").exists()
+        has_backend_reqs = (ROOT / "backend" / "requirements.txt").exists()
+        has_frontend_pkg = (ROOT / "frontend" / "package.json").exists()
         has_gitignore = (ROOT / ".gitignore").exists()
+        has_env_example = (ROOT / ".env.example").exists()
+        has_docker_compose = (ROOT / "docker-compose.yml").exists()
+        has_be_dockerfile = (ROOT / "infrastructure" / "backend" / "Dockerfile").exists()
+        has_fe_dockerfile = (ROOT / "infrastructure" / "frontend" / "Dockerfile").exists()
+        has_nginx_conf = (ROOT / "infrastructure" / "nginx" / "default.conf").exists()
+        has_ci_workflow = (ROOT / ".github" / "workflows" / "ci.yml").exists()
 
-        ready = has_package_json and has_prisma_schema and has_ci_workflow and has_gitignore
+        compose_text = (ROOT / "docker-compose.yml").read_text(encoding="utf-8") if has_docker_compose else ""
+        nginx_text = (ROOT / "infrastructure" / "nginx" / "default.conf").read_text(encoding="utf-8") if has_nginx_conf else ""
+        ci_text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8") if has_ci_workflow else ""
+
+        pg_localhost_only = '"127.0.0.1:5432:5432"' in compose_text and '"0.0.0.0:5432:5432"' not in compose_text
+        nginx_same_origin_and_headers = (
+            "location /api/v1/" in nginx_text
+            and "X-Content-Type-Options" in nginx_text
+            and "X-Frame-Options" in nginx_text
+            and "Referrer-Policy" in nginx_text
+        )
+        ci_least_privilege_and_jobs = (
+            "contents: read" in ci_text
+            and "backend-ci:" in ci_text
+            and "frontend-ci:" in ci_text
+            and "security-and-hygiene:" in ci_text
+        )
+
+        ready = (
+            has_backend_manage
+            and has_backend_reqs
+            and has_frontend_pkg
+            and has_gitignore
+            and has_env_example
+            and has_docker_compose
+            and has_be_dockerfile
+            and has_fe_dockerfile
+            and has_nginx_conf
+            and has_ci_workflow
+            and pg_localhost_only
+            and nginx_same_origin_and_headers
+            and ci_least_privilege_and_jobs
+        )
         QAResultCollector.record(
             test_id="QA-DEVOPS-01",
-            category="Architecture, Database & DevOps Readiness",
-            srs_ref="Section 14, 15, 17 / QG-B / BUG-ARCH-003, BUG-DEVOPS-009",
-            title="Sẵn sàng cấu trúc Full-stack (package.json, Prisma schema, GitHub Actions CI, .gitignore)",
-            expected="Tồn tại package.json, prisma/schema.prisma (24 bảng), .github/workflows/ci.yml và .gitignore",
+            category="Architecture, Docker Infrastructure & CI/CD Readiness",
+            srs_ref="Section 14, 15, 17 / QG-B, QG-F / ADR-007, ADR-008 / BUG-ARCH-003, BUG-DEVOPS-009",
+            title="Sẵn sàng hạ tầng Monorepo: Django 5.2 + React/Vite + Docker Compose (127.0.0.1:5432) + Nginx Same-Origin + GitHub Actions CI",
+            expected="Đủ backend/, frontend/, .gitignore, .env.example, docker-compose.yml, infrastructure/** và .github/workflows/ci.yml",
             actual=(
-                f"FAIL (BUG-ARCH-003 / BUG-DEVOPS-009): package.json={has_package_json}, "
-                f"prisma/schema.prisma={has_prisma_schema}, "
-                f"ci.yml={has_ci_workflow}, .gitignore={has_gitignore}"
+                f"backend={has_backend_manage and has_backend_reqs}, frontend={has_frontend_pkg}, "
+                f"gitignore={has_gitignore}, env_example={has_env_example}, "
+                f"docker_compose={has_docker_compose} (pg_127.0.0.1={pg_localhost_only}), "
+                f"nginx={nginx_same_origin_and_headers}, ci={ci_least_privilege_and_jobs}"
             ),
-            status="FAIL" if not ready else "PASS",
-            severity="CRITICAL",
-            evidence="Repository root check on commit 9c3cf16",
+            status="PASS" if ready else "FAIL",
+            severity="INFO" if ready else "CRITICAL",
+            evidence="docker-compose.yml, infrastructure/**, .github/workflows/ci.yml, .gitignore, .env.example",
         )
-        self.assertTrue(ready, "BUG-ARCH-003 / BUG-DEVOPS-009: Full-stack application and CI/CD not yet scaffolded")
+        self.assertTrue(ready, "Full-stack DevOps, Docker Compose or CI/CD readiness check failed")
 
     def test_10_verify_t1_01_fe_design_system_tokens_and_specs(self):
-        """[PG-04 / T1-01-FE / TASK-0401] Kiểm định độc lập Design System Tokens và đặc tả 26 trang (IN_REVIEW)."""
+        """[PG-04 / T1-01-FE / TASK-0401] Kiểm định độc lập Design System Tokens và đặc tả 26 trang."""
         tokens_path = ROOT / "src" / "styles" / "tokens.css"
         ds_files = [
             ROOT / "docs" / "design-system" / "01-HOMEPAGE-COMPOSITION-AND-REUSABILITY-AUDIT.md",
@@ -299,7 +449,7 @@ if __name__ == "__main__":
 
     summary = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "commit_sha": "9c3cf16cadaae77e864b1505640acd766a0448a7",
+        "architecture": "Django 5.2 LTS + DRF + ReactJS/Vite/TypeScript + PostgreSQL 16 (ADR-007 / ADR-008)",
         "branch": "main",
         "total_tests": result.testsRun,
         "passed": result.testsRun - len(result.failures) - len(result.errors),

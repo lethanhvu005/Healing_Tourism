@@ -1,0 +1,288 @@
+from typing import Any
+
+from rest_framework import serializers
+
+from apps.catalog.models import (
+    Activity,
+    Destination,
+    SafetyRequirement,
+    Tour,
+    TourImage,
+    TourItinerary,
+    TourPackage,
+)
+
+
+class DestinationSerializer(serializers.ModelSerializer):
+    heroImageUrl = serializers.CharField(source="hero_image_url", read_only=True)
+    isVerifiedSafe = serializers.BooleanField(source="is_verified_safe", read_only=True)
+    isSafetyVerifiedPoi = serializers.BooleanField(source="is_verified_safe", read_only=True)
+    isFeatured = serializers.BooleanField(source="is_featured", read_only=True)
+    isDemoData = serializers.BooleanField(source="is_demo_data", read_only=True)
+
+    class Meta:
+        model = Destination
+        fields = [
+            "id",
+            "name",
+            "slug",
+            "province",
+            "region",
+            "summary",
+            "description",
+            "hero_image_url",
+            "heroImageUrl",
+            "latitude",
+            "longitude",
+            "is_verified_safe",
+            "isVerifiedSafe",
+            "isSafetyVerifiedPoi",
+            "is_featured",
+            "isFeatured",
+            "is_demo_data",
+            "isDemoData",
+        ]
+
+
+class ActivitySerializer(serializers.ModelSerializer):
+    iconName = serializers.CharField(source="icon_name", read_only=True)
+    isDemoData = serializers.BooleanField(source="is_demo_data", read_only=True)
+
+    class Meta:
+        model = Activity
+        fields = ["id", "name", "slug", "icon_name", "iconName", "summary", "is_demo_data", "isDemoData"]
+
+
+class TourImageSerializer(serializers.ModelSerializer):
+    url = serializers.CharField(source="image_url", read_only=True)
+    altText = serializers.CharField(source="alt_text", read_only=True)
+    isCover = serializers.BooleanField(source="is_cover", read_only=True)
+
+    class Meta:
+        model = TourImage
+        fields = ["id", "image_url", "url", "alt_text", "altText", "width", "height", "is_cover", "isCover", "sort_order"]
+
+
+class TourItinerarySerializer(serializers.ModelSerializer):
+    dayNumber = serializers.IntegerField(source="day_number", read_only=True)
+    descriptionHtml = serializers.CharField(source="description", read_only=True)
+    mealsIncluded = serializers.CharField(source="meals_included", read_only=True)
+    accommodationInfo = serializers.CharField(source="accommodation_info", read_only=True)
+    safetyNotes = serializers.CharField(source="safety_notes", read_only=True)
+
+    class Meta:
+        model = TourItinerary
+        fields = [
+            "id",
+            "day_number",
+            "dayNumber",
+            "title",
+            "description",
+            "descriptionHtml",
+            "meals_included",
+            "mealsIncluded",
+            "accommodation_info",
+            "accommodationInfo",
+            "safety_notes",
+            "safetyNotes",
+        ]
+
+
+class TourPackageSerializer(serializers.ModelSerializer):
+    priceDeltaVnd = serializers.IntegerField(source="price_delta_vnd", read_only=True)
+    adultPriceVnd = serializers.SerializerMethodField()
+    childPriceVnd = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TourPackage
+        fields = [
+            "id",
+            "name",
+            "code",
+            "price_delta_vnd",
+            "priceDeltaVnd",
+            "adultPriceVnd",
+            "childPriceVnd",
+            "benefits",
+            "is_active",
+        ]
+
+    def get_adultPriceVnd(self, obj: TourPackage) -> int:
+        return int(obj.tour.base_price_vnd + obj.price_delta_vnd)
+
+    def get_childPriceVnd(self, obj: TourPackage) -> int:
+        return int(max(0, (obj.tour.base_price_vnd + obj.price_delta_vnd) * 70 // 100))
+
+
+class SafetyRequirementSerializer(serializers.ModelSerializer):
+    verifiedOrganizer = serializers.BooleanField(source="verified_organizer", read_only=True)
+    supervisorRatio = serializers.CharField(source="supervisor_ratio", read_only=True)
+    insuranceIncluded = serializers.BooleanField(source="insurance_included", read_only=True)
+    weatherAlertActive = serializers.BooleanField(source="weather_alert_active", read_only=True)
+    emergencyContact = serializers.CharField(source="emergency_contact", read_only=True)
+    medicalDisclaimer = serializers.CharField(source="medical_disclaimer", read_only=True)
+
+    class Meta:
+        model = SafetyRequirement
+        fields = [
+            "verified_organizer",
+            "verifiedOrganizer",
+            "supervisor_ratio",
+            "supervisorRatio",
+            "insurance_included",
+            "insuranceIncluded",
+            "weather_alert_active",
+            "weatherAlertActive",
+            "emergency_contact",
+            "emergencyContact",
+            "medical_disclaimer",
+            "medicalDisclaimer",
+        ]
+
+
+class TourListSerializer(serializers.ModelSerializer):
+    destination = DestinationSerializer(read_only=True)
+    durationDays = serializers.IntegerField(source="duration_days", read_only=True)
+    durationNights = serializers.IntegerField(source="duration_nights", read_only=True)
+    basePriceVnd = serializers.IntegerField(source="base_price_vnd", read_only=True)
+    verifiedRatingAvg = serializers.FloatField(source="rating_avg", read_only=True)
+    verifiedReviewCount = serializers.IntegerField(source="review_count", read_only=True)
+    isDemoData = serializers.BooleanField(source="is_demo_data", read_only=True)
+    isFeatured = serializers.BooleanField(source="is_featured", read_only=True)
+    safetySummary = serializers.SerializerMethodField()
+    coverImage = serializers.SerializerMethodField()
+    nextOpenDeparture = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Tour
+        fields = [
+            "id",
+            "code",
+            "title",
+            "slug",
+            "summary",
+            "destination",
+            "duration_days",
+            "durationDays",
+            "duration_nights",
+            "durationNights",
+            "base_price_vnd",
+            "basePriceVnd",
+            "min_age",
+            "max_age",
+            "require_guardian_consent",
+            "fitness_level",
+            "status",
+            "is_featured",
+            "isFeatured",
+            "rating_avg",
+            "verifiedRatingAvg",
+            "review_count",
+            "verifiedReviewCount",
+            "is_demo_data",
+            "isDemoData",
+            "safetySummary",
+            "coverImage",
+            "nextOpenDeparture",
+        ]
+
+    def get_safetySummary(self, obj: Tour) -> dict[str, Any]:
+        verified = True
+        if hasattr(obj, "safety_requirement"):
+            verified = obj.safety_requirement.verified_organizer
+        return {
+            "fitnessLevel": obj.fitness_level,
+            "minAge": obj.min_age,
+            "maxAge": obj.max_age,
+            "requireGuardianConsent": obj.require_guardian_consent,
+            "organizerVerified": verified,
+        }
+
+    def get_coverImage(self, obj: Tour) -> dict[str, Any]:
+        img = obj.images.first()
+        if img:
+            return {
+                "url": img.image_url,
+                "altText": img.alt_text,
+                "width": img.width,
+                "height": img.height,
+            }
+        return {
+            "url": obj.destination.hero_image_url if obj.destination else "/assets/images/tours/default.webp",
+            "altText": obj.title,
+            "width": 1200,
+            "height": 800,
+        }
+
+    def get_nextOpenDeparture(self, obj: Tour) -> dict[str, Any] | None:
+        dep = obj.departures.filter(status="OPEN").order_by("start_date").first()
+        if not dep:
+            return None
+        return {
+            "departureId": str(dep.id),
+            "startDate": str(dep.start_date),
+            "remainingSeats": dep.remaining_seats,
+        }
+
+
+class TourDetailSerializer(TourListSerializer):
+    activities = ActivitySerializer(many=True, read_only=True)
+    images = TourImageSerializer(many=True, read_only=True)
+    itineraries = TourItinerarySerializer(many=True, read_only=True)
+    packages = TourPackageSerializer(many=True, read_only=True)
+    safety_requirement = SafetyRequirementSerializer(read_only=True)
+    safetyRequirements = serializers.SerializerMethodField()
+    departures = serializers.SerializerMethodField()
+    partner = serializers.SerializerMethodField()
+
+    class Meta(TourListSerializer.Meta):
+        fields = TourListSerializer.Meta.fields + [
+            "description",
+            "pickup_point",
+            "dropoff_point",
+            "max_group_size",
+            "inclusions",
+            "exclusions",
+            "child_policy",
+            "cancellation_policy",
+            "weather_policy",
+            "insurance_info",
+            "partner",
+            "activities",
+            "images",
+            "itineraries",
+            "packages",
+            "safety_requirement",
+            "safetyRequirements",
+            "departures",
+        ]
+
+    def get_partner(self, obj: Tour) -> dict[str, Any]:
+        return {
+            "id": str(obj.partner.id),
+            "companyName": obj.partner.company_name,
+            "company_name": obj.partner.company_name,
+            "travelLicenseNo": obj.partner.legal_registration_number,
+            "verificationStatus": obj.partner.verification_status,
+        }
+
+    def get_safetyRequirements(self, obj: Tour) -> dict[str, Any]:
+        sr = getattr(obj, "safety_requirement", None)
+        return {
+            "fitnessLevel": obj.fitness_level,
+            "minAge": obj.min_age,
+            "maxAge": obj.max_age,
+            "requireGuardianConsent": obj.require_guardian_consent,
+            "verifiedOrganizer": sr.verified_organizer if sr else True,
+            "supervisorRatio": sr.supervisor_ratio if sr else "1:8",
+            "insuranceIncluded": sr.insurance_included if sr else True,
+            "weatherAlertActive": sr.weather_alert_active if sr else False,
+            "emergencyContact": sr.emergency_contact if sr else "1900-6868",
+            "weatherCancellationPolicy": obj.weather_policy,
+            "medicalDisclaimer": sr.medical_disclaimer if sr else "",
+        }
+
+    def get_departures(self, obj: Tour) -> list[dict[str, Any]]:
+        from apps.inventory.serializers import TourDepartureSerializer
+
+        return TourDepartureSerializer(obj.departures.all(), many=True).data

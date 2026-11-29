@@ -1,0 +1,216 @@
+from django.contrib.auth import login, logout
+from django.middleware.csrf import get_token
+from django.utils import timezone
+from drf_spectacular.utils import extend_schema
+from rest_framework import generics, status
+from rest_framework.permissions import AllowAny
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.identity.models import AuditLog, Profile, User, UserRole
+from apps.identity.permissions import (
+    IsAdminOrSuperAdminUser,
+    IsAuthenticatedUser,
+    IsStaffOrAdminUser,
+)
+from apps.identity.serializers import (
+    AuditLogSerializer,
+    DeleteAccountRequestSerializer,
+    LoginRequestSerializer,
+    ProfilePatchSerializer,
+    RegisterRequestSerializer,
+    UserMeSerializer,
+)
+from apps.identity.services import (
+    authenticate_user,
+    register_customer,
+    request_account_deletion,
+)
+from config.middleware import get_correlation_id
+
+
+class CsrfTokenView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(summary="Issue CSRF token for SPA session authentication")
+    def get(self, request: Request) -> Response:
+        token = get_token(request)
+        return Response({"csrfToken": token, "csrf_token": token})
+
+
+class RegisterView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=RegisterRequestSerializer, responses={201: UserMeSerializer})
+    def post(self, request: Request) -> Response:
+        serializer = RegisterRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        full_name = data.get("full_name") or data.get("fullName") or data["email"].split("@")[0]
+        marketing_consent = bool(data.get("marketing_consent") or data.get("marketingConsentAccepted", False))
+        user = register_customer(
+            email=data["email"],
+            password=data["password"],
+            full_name=full_name,
+            phone=data.get("phone", ""),
+            marketing_consent=marketing_consent,
+            correlation_id=getattr(request, "correlation_id", None),
+        )
+        login(request, user)
+        payload = UserMeSerializer(user).data
+        return Response({"data": payload, **payload}, status=status.HTTP_201_CREATED)
+
+
+class LoginView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=LoginRequestSerializer, responses={200: UserMeSerializer})
+    def post(self, request: Request) -> Response:
+        serializer = LoginRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = authenticate_user(
+            email=serializer.validated_data["email"],
+            password=serializer.validated_data["password"],
+        )
+        login(request, user)
+        request.session["mfa_verified"] = True
+        AuditLog.objects.create(
+            actor=user,
+            action="USER_LOGIN",
+            target_type="User",
+            target_id=str(user.id),
+            correlation_id=getattr(request, "correlation_id", None) or get_correlation_id(),
+            ip_address=request.META.get("REMOTE_ADDR", "") or "",
+            metadata_jsonb={"role": user.role},
+        )
+        payload = UserMeSerializer(user).data
+        return Response({"data": payload, **payload}, status=status.HTTP_200_OK)
+
+
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(summary="Revoke session and clear cookies")
+    def post(self, request: Request) -> Response:
+        if request.user and request.user.is_authenticated:
+            AuditLog.objects.create(
+                actor=request.user,
+                action="USER_LOGOUT",
+                target_type="User",
+                target_id=str(request.user.id),
+                correlation_id=getattr(request, "correlation_id", None) or get_correlation_id(),
+            )
+        logout(request)
+        return Response({"status": "LOGGED_OUT"}, status=status.HTTP_200_OK)
+
+
+class MeView(APIView):
+    permission_classes = [IsAuthenticatedUser]
+
+    @extend_schema(responses={200: UserMeSerializer})
+    def get(self, request: Request) -> Response:
+        payload = UserMeSerializer(request.user).data
+        return Response({"data": payload, **payload})
+
+    @extend_schema(request=ProfilePatchSerializer, responses={200: UserMeSerializer})
+    def patch(self, request: Request) -> Response:
+        serializer = ProfilePatchSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        profile, _ = Profile.objects.get_or_create(
+            user=request.user,
+            defaults={"full_name": request.user.email.split("@")[0]},
+        )
+        if "full_name" in data or "fullName" in data:
+            profile.full_name = data.get("full_name") or data.get("fullName") or profile.full_name
+        if "phone" in data:
+            profile.phone = data["phone"]
+        if "avatar_url" in data:
+            profile.avatar_url = data["avatar_url"]
+        if "birth_date" in data or "birthDate" in data:
+            profile.birth_date = data.get("birth_date") or data.get("birthDate")
+        if "emergency_contact_name" in data:
+            profile.emergency_contact_name = data["emergency_contact_name"]
+        if "emergency_contact_phone" in data:
+            profile.emergency_contact_phone = data["emergency_contact_phone"]
+        if "marketing_consent" in data or "marketingConsentAccepted" in data:
+            consent_val = data.get("marketing_consent")
+            if consent_val is None:
+                consent_val = data.get("marketingConsentAccepted")
+            profile.marketing_consent = bool(consent_val)
+            profile.marketing_consent_updated_at = timezone.now()
+        profile.save()
+        request.user.refresh_from_db()
+        payload = UserMeSerializer(request.user).data
+        return Response({"data": payload, **payload})
+
+
+class DeleteAccountRequestView(APIView):
+    permission_classes = [IsAuthenticatedUser]
+
+    @extend_schema(request=DeleteAccountRequestSerializer)
+    def post(self, request: Request) -> Response:
+        serializer = DeleteAccountRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        result = request_account_deletion(
+            user=request.user,
+            reason=serializer.validated_data.get("reason", ""),
+            correlation_id=getattr(request, "correlation_id", None),
+        )
+        logout(request)
+        return Response({"data": result, **result}, status=status.HTTP_200_OK)
+
+
+class PrivacyExportView(APIView):
+    permission_classes = [IsAuthenticatedUser]
+
+    @extend_schema(summary="Export personal data and booking history for account owner")
+    def get(self, request: Request) -> Response:
+        from apps.booking.models import Booking
+        from apps.content.models import Review
+        from apps.support.models import SupportTicket
+
+        user = request.user
+        bookings = list(
+            Booking.objects.filter(user=user).values(
+                "booking_code",
+                "status",
+                "total_amount_vnd",
+                "final_amount_vnd",
+                "created_at",
+            )
+        )
+        reviews = list(Review.objects.filter(user=user).values("id", "rating", "comment", "created_at"))
+        tickets = list(SupportTicket.objects.filter(user=user).values("id", "subject", "status", "created_at"))
+        export_data = {
+            "user": UserMeSerializer(user).data,
+            "bookings": bookings,
+            "reviews": reviews,
+            "supportTickets": tickets,
+            "exportedAt": timezone.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        return Response({"data": export_data, **export_data})
+
+
+class AdminCustomerListView(generics.ListAPIView):
+    permission_classes = [IsStaffOrAdminUser]
+    serializer_class = UserMeSerializer
+
+    def get_queryset(self):
+        return User.objects.select_related("profile").filter(role=UserRole.CUSTOMER, is_deleted=False)
+
+
+class AdminAuditLogListView(generics.ListAPIView):
+    permission_classes = [IsAdminOrSuperAdminUser]
+    serializer_class = AuditLogSerializer
+
+    def get_queryset(self):
+        qs = AuditLog.objects.select_related("actor").all()
+        action = self.request.query_params.get("action")
+        correlation_id = self.request.query_params.get("correlation_id") or self.request.query_params.get("correlationId")
+        if action:
+            qs = qs.filter(action=action)
+        if correlation_id:
+            qs = qs.filter(correlation_id=correlation_id)
+        return qs

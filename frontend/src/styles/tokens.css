@@ -1,0 +1,118 @@
+/* ==========================================================================
+   HEALING TOURISM — UNIFIED DESIGN SYSTEM TOKENS (FRONTEND BUILD-TIME)
+   Traceability: SRS Section 3.2, 3.3, 3.4, NFR-04 (WCAG 2.2 AA)
+   ========================================================================== */
+
+:root {
+  --ht-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ht-font-sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ht-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --ht-text-xs: 0.75rem;
+  --ht-text-sm: 0.875rem;
+  --ht-text-base: 1rem;
+  --ht-text-lg: 1.125rem;
+  --ht-text-xl: 1.25rem;
+  --ht-text-2xl: 1.5rem;
+  --ht-text-3xl: clamp(1.75rem, 2.5vw, 2.25rem);
+  --ht-text-4xl: clamp(2.125rem, 3.4vw, 3rem);
+  --ht-text-hero: clamp(2.25rem, 5.2vw, 4.75rem);
+
+  --ht-deep-night: #101C24;
+  --ht-mountain-blue: #192C36;
+  --ht-adventure-green: #B9F77A;
+  --ht-soft-lime: #D9F9AD;
+  --ht-cloud-white: #F5F7F2;
+  --ht-muted-gray: #91A2AA;
+
+  --ht-canvas-alabaster: #FAFBF8;
+  --ht-surface-meadow: #F1F5EC;
+  --ht-surface-white: #FFFFFF;
+  --ht-border-crisp: #DCE5D8;
+  --ht-border-subtle: rgba(15, 36, 25, 0.08);
+
+  --ht-pine-950: #0C1D14;
+  --ht-pine-900: #0F2419;
+  --ht-pine-850: #10261B;
+  --ht-pine-800: #163324;
+  --ht-pine-700: #173525;
+
+  --ht-ink-primary: #0F2419;
+  --ht-ink-body: #465B4E;
+  --ht-ink-muted: #586E60;
+
+  --ht-brand-lime: #B8F255;
+  --ht-brand-lime-hover: #C9FA73;
+  --ht-botanical: #1F6E43;
+  --ht-botanical-soft: #E5F3EA;
+  --ht-botanical-ink: #145331;
+
+  --ht-lake-teal: #157A74;
+  --ht-lake-teal-soft: #E4F5F3;
+  --ht-lake-teal-ink: #0E5854;
+
+  --ht-sunrise-amber: #E59524;
+  --ht-sunrise-dark: #9A5B06;
+  --ht-sunrise-soft: #FFF5E4;
+  --ht-sunrise-gold: #F4B852;
+
+  --ht-status-success-bg: #E5F3EA;
+  --ht-status-success-text: #145331;
+  --ht-status-success-border: #A3D9B6;
+
+  --ht-status-warning-bg: #FFF5E4;
+  --ht-status-warning-text: #8F5305;
+  --ht-status-warning-border: #F4C87A;
+
+  --ht-status-danger-bg: #FCECEB;
+  --ht-status-danger-text: #A8201A;
+  --ht-status-danger-border: #F5B5B2;
+
+  --ht-status-info-bg: #E4F5F3;
+  --ht-status-info-text: #0E5854;
+  --ht-status-info-border: #9ED8D3;
+
+  --ht-glass-hero-nav: linear-gradient(180deg, rgba(95, 140, 195, 0.18) 0%, rgba(135, 175, 220, 0.28) 100%);
+  --ht-glass-hero-card: linear-gradient(160deg, rgba(22, 38, 52, 0.68) 0%, rgba(14, 25, 35, 0.78) 100%);
+  --ht-glass-hero-stats: linear-gradient(135deg, rgba(14, 24, 28, 0.68) 0%, rgba(10, 18, 22, 0.62) 100%);
+  --ht-gradient-lime-pill: linear-gradient(100deg, #C7F86E 0%, #B8F255 58%, #A6E842 100%);
+  --ht-gradient-hero-pill: linear-gradient(90deg, #DCFAB9 0%, #AEE96C 55%, #9DE255 100%);
+
+  --ht-radius-xs: 4px;
+  --ht-radius-sm: 6px;
+  --ht-radius-md: 8px;
+  --ht-radius-lg: 10px;
+  --ht-radius-xl: 12px;
+  --ht-radius-2xl: 16px;
+  --ht-radius-pill: 999px;
+
+  --ht-shadow-card-soft: 0 18px 40px -14px rgba(15, 36, 25, 0.09);
+  --ht-shadow-card-hover: 0 26px 56px -16px rgba(15, 36, 25, 0.16);
+  --ht-shadow-pine-deep: 0 28px 64px -18px rgba(12, 29, 20, 0.34);
+  --ht-shadow-lime-pill: 0 12px 28px -8px rgba(184, 242, 85, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --ht-focus-ring: 0 0 0 3px rgba(31, 110, 67, 0.35);
+  --ht-focus-ring-dark: 0 0 0 3px rgba(185, 247, 122, 0.65);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ht-botanical);
+  outline-offset: 2px;
+  box-shadow: var(--ht-focus-ring);
+}
+
+.dark-surface :focus-visible {
+  outline: 2px solid var(--ht-adventure-green);
+  outline-offset: 2px;
+  box-shadow: var(--ht-focus-ring-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
