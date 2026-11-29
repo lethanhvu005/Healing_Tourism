@@ -37,3 +37,26 @@ Mọi đợt kiểm thử tích hợp của `qa-security-reviewer` phải ghi nh
 14. `TC-14`: Tour bị tạm dừng hoặc hủy do điều kiện an toàn / cảnh báo thời tiết không bảo đảm (chặn mở bán mới, kích hoạt luồng thông báo & hoàn tiền/đổi lịch cho khách đã đặt).
 15. `TC-15`: Khách không đáp ứng điều kiện độ tuổi / sức khỏe hoặc thiếu xác nhận của người giám hộ hợp pháp (chặn tạo đơn tại server).
 16. `TC-16`: Quản trị viên chỉnh sửa giá tour hoặc chính sách hoàn hủy sau khi khách đã đặt (đơn hàng cũ giữ nguyên 100% giá và chính sách trong snapshot).
+
+---
+
+## 3. Trạng Thái Đánh Giá Cơ Sở Của `qa-security-devops` (Baseline Audit — Commit `9c3cf16`)
+
+- **Ngày kiểm định**: `2026-11-29`
+- **Branch / Commit SHA**: `main` / `9c3cf16cadaae77e864b1505640acd766a0448a7`
+- **Lệnh kiểm thử đã chạy**: `python tests/qa_baseline_runner.py` (Exit Code: `1` — `3 PASS`, `6 FAIL` phát hiện các lỗi trên prototype tĩnh)
+- **Tài liệu bằng chứng**:
+  - `docs/qa/TEST_STRATEGY_AND_SRS_TRACEABILITY.md`
+  - `docs/security/SECURITY_CODE_REVIEW_AND_ASVS_AUDIT.md`
+  - `docs/devops/DEVOPS_OBSERVABILITY_DR_AND_PERFORMANCE_PLAN.md`
+  - `.agents/context/QA_SECURITY_DEVOPS_CHECKPOINT.md`
+  - `scripts/load-test/healing-tourism-staging.k6.js`
+
+| Gate ID | Trạng thái trên `9c3cf16` | Bằng chứng & Điều kiện chặn hiện tại |
+| :--- | :--- | :--- |
+| **QG-A (Spec & Contract)** | **`PASS` (Phase 0)** | Đặc tả kiến trúc (`REPOSITORY_AUDIT_AND_ROADMAP.md`), `ADR-001`..`ADR-004`, 10 Rules, 24 Skills, 8 Agents và 11/11 file Golden Prototype đều toàn vẹn (`QA-GOV-01`, `QA-GOV-02` PASS). |
+| **QG-B (Code & Build)** | **`BLOCKED`** | Chưa khởi tạo `package.json`, `prisma/schema.prisma`, `.gitignore`, `.github/workflows/ci.yml` (`BUG-ARCH-003`, `BUG-DEVOPS-009`). Chờ thực thi `T1-01`. |
+| **QG-C (Functional & Concurrency)** | **`FAIL / BLOCKED`** | Prototype `index_bottom.html` đang tính giá bằng USD ở client và giả lập xác nhận đặt tour (`BUG-BIZ-002`); 16 kịch bản `TC-01`..`TC-16` chưa có Backend/DB để vượt qua. |
+| **QG-D (Security & Privacy — ASVS L2)** | **`FAIL`** | Không có secret rò rỉ trong Git (`QA-SEC-01` PASS), nhưng phát hiện lỗ hổng **DOM-based XSS** mức High trong `showToast()` tại `index_bottom.html:2856-2880` (`BUG-SEC-001`) và nạp script `cdn.tailwindcss.com` lúc runtime không có SRI (`BUG-SEC-004`). |
+| **QG-E (UI/UX, Accessibility & SEO)** | **`FAIL`** | Thiếu `<label>` cho 2 input trong `#planner-form`, thiếu Focus Trap modal, thiếu `prefers-reduced-motion`, navbar Hero `min-width: 480px` tràn trên màn hình `360px`/`390px` (`BUG-A11Y-007`), còn nút rỗng & số liệu cứng chưa gắn nhãn Demo (`BUG-BIZ-005`, `BUG-UI-006`). |
+| **QG-F (Performance, Observability & DR)** | **`NOT_TESTED / BLOCKED`** | Đã chuẩn bị kịch bản k6 (`scripts/load-test/healing-tourism-staging.k6.js`) và kế hoạch DR (`RPO <= 15m`, `RTO <= 60m`), nhưng chưa có môi trường staging để chạy benchmark thực tế; phát hiện ảnh JPEG `2.02 MB`–`3.35 MB` chưa nén AVIF/WebP (`BUG-PERF-008`). |

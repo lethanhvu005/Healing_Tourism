@@ -1,0 +1,176 @@
+/* ==========================================================================
+   HEALING TOURISM — UNIFIED DESIGN SYSTEM TOKENS
+   File: src/styles/tokens.css
+   Traceability: SRS Section 3.2, 3.3, 3.4, NFR-04 (WCAG 2.2 AA)
+   Sources unified:
+   - Homepage Top (Hero Glassmorphic Dark Stage): index.html + styles.css
+   - Homepage Bottom (Sunlit Editorial Nature & Deep Pine): index_bottom.html
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. TYPOGRAPHY TOKENS (Vietnamese Diacritics & Editorial Hierarchy)
+     ------------------------------------------------------------------------ */
+  --ht-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ht-font-sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ht-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Fluid Type Scale */
+  --ht-text-xs: 0.75rem;      /* 12px */
+  --ht-text-sm: 0.875rem;     /* 14px */
+  --ht-text-base: 1rem;       /* 16px */
+  --ht-text-lg: 1.125rem;     /* 18px */
+  --ht-text-xl: 1.25rem;      /* 20px */
+  --ht-text-2xl: 1.5rem;      /* 24px */
+  --ht-text-3xl: clamp(1.75rem, 2.5vw, 2.25rem);   /* 28px - 36px */
+  --ht-text-4xl: clamp(2.125rem, 3.4vw, 3rem);     /* 34px - 48px */
+  --ht-text-hero: clamp(2.5rem, min(5.9cqw, 9.4cqh), 5.75rem); /* 40px - 92px */
+
+  /* ------------------------------------------------------------------------
+     2. CORE BRAND PALETTE — SRS SECTION 3.2 & HERO CINEMATIC DARK STAGE
+     ------------------------------------------------------------------------ */
+  --ht-deep-night: #101C24;       /* SRS Primary Dark Background (Contrast w/ #F5F7F2: 15.8:1) */
+  --ht-mountain-blue: #192C36;    /* SRS Secondary Dark Surface (Contrast w/ #F5F7F2: 12.6:1) */
+  --ht-adventure-green: #B9F77A;  /* SRS Primary Brand Accent (Use #0F2419 / #101C24 text on top -> 12.1:1) */
+  --ht-soft-lime: #D9F9AD;        /* SRS Soft Accent Highlight (Use #0F2419 / #101C24 text on top -> 14.2:1) */
+  --ht-cloud-white: #F5F7F2;      /* SRS Primary Text on Dark Surfaces */
+  --ht-muted-gray: #91A2AA;       /* SRS Secondary Text on Dark Surfaces (Contrast on #101C24: 6.4:1 AA Pass) */
+
+  /* ------------------------------------------------------------------------
+     3. SUNLIT EDITORIAL NATURE PALETTE — HOMEPAGE BOTTOM & transactional UI
+     ------------------------------------------------------------------------ */
+  --ht-canvas-alabaster: #FAFBF8; /* Primary Light Page Background */
+  --ht-surface-meadow: #F1F5EC;   /* Secondary Botanical Band & Table Header Background */
+  --ht-surface-white: #FFFFFF;    /* Card & Input Background */
+  --ht-border-crisp: #DCE5D8;     /* Architectural 1px Border */
+  --ht-border-subtle: rgba(15, 36, 25, 0.08);
+
+  /* Deep Pine Focal Anchors (Interactive Map, Hero Wave Bridge & Footer) */
+  --ht-pine-950: #0C1D14;         /* Global Footer & Deepest Scrim */
+  --ht-pine-900: #0F2419;         /* Primary Heading & Body Ink on Light Canvas (Contrast on #FAFBF8: 15.4:1) */
+  --ht-pine-850: #10261B;         /* Interactive Trail Map Stage Container */
+  --ht-pine-800: #163324;         /* Elevated Dark Pine Card */
+  --ht-pine-700: #173525;         /* Gradient Stop Dark Pine */
+
+  /* High-Contrast Accessible Text Hierarchy on Light Surfaces (WCAG 2.2 AA Verified) */
+  --ht-ink-primary: #0F2419;      /* 15.4:1 on #FAFBF8 (AAA) */
+  --ht-ink-body: #465B4E;         /* 6.95:1 on #FAFBF8 (AA Pass) */
+  --ht-ink-muted: #586E60;        /* Adjusted from #6F8477 to guarantee >= 5.1:1 on #FAFBF8 & >= 4.7:1 on #F1F5EC */
+
+  /* Semantic & Biome Accent Tokens (WCAG 2.2 AA Verified) */
+  --ht-brand-lime: #B8F255;       /* Signature CTA Fill (Text must be --ht-pine-900: 11.8:1) */
+  --ht-brand-lime-hover: #C9FA73;
+  --ht-botanical: #1F6E43;        /* Primary Brand Green on Light Surfaces (6.1:1 on #FFFFFF) */
+  --ht-botanical-soft: #E5F3EA;   /* Soft Botanical Badge Surface (Text: #145331 -> 7.4:1) */
+  --ht-botanical-ink: #145331;
+
+  --ht-lake-teal: #157A74;        /* Water / Lake Biome & Info Token (5.2:1 on #FFFFFF) */
+  --ht-lake-teal-soft: #E4F5F3;   /* Soft Teal Badge Surface (Text: #0E5854 -> 6.8:1) */
+  --ht-lake-teal-ink: #0E5854;
+
+  --ht-sunrise-amber: #E59524;    /* Decorative Star / Icon Accent */
+  --ht-sunrise-dark: #9A5B06;     /* Accessible Warning / Sunrise Text on #FFF5E4 (5.4:1 AA Pass) */
+  --ht-sunrise-soft: #FFF5E4;
+  --ht-sunrise-gold: #F4B852;
+
+  /* Transactional Status Tokens (Booking, Payment, Refund, Safety & Hold TTL) */
+  --ht-status-success-bg: #E5F3EA;
+  --ht-status-success-text: #145331;   /* 7.4:1 */
+  --ht-status-success-border: #A3D9B6;
+
+  --ht-status-warning-bg: #FFF5E4;
+  --ht-status-warning-text: #8F5305;   /* 5.8:1 (Pending Payment / Hold TTL Countdown / Weather Advisory) */
+  --ht-status-warning-border: #F4C87A;
+
+  --ht-status-danger-bg: #FCECEB;
+  --ht-status-danger-text: #A8201A;    /* 6.6:1 (Sold Out / Expired Hold / Payment Failed / Exception Reconcile) */
+  --ht-status-danger-border: #F5B5B2;
+
+  --ht-status-info-bg: #E4F5F3;
+  --ht-status-info-text: #0E5854;      /* 6.8:1 (Pending Confirmation / Refund Under Review) */
+  --ht-status-info-border: #9ED8D3;
+
+  /* ------------------------------------------------------------------------
+     4. GLASSMORPHISM & SURFACE GRADIENTS
+     ------------------------------------------------------------------------ */
+  --ht-glass-hero-nav: linear-gradient(180deg, rgba(95, 140, 195, 0.18) 0%, rgba(135, 175, 220, 0.28) 100%);
+  --ht-glass-hero-card: linear-gradient(160deg, rgba(22, 38, 52, 0.58) 0%, rgba(14, 25, 35, 0.64) 100%);
+  --ht-glass-hero-stats: linear-gradient(135deg, rgba(14, 24, 28, 0.54) 0%, rgba(10, 18, 22, 0.48) 100%);
+  --ht-glass-light-nav: rgba(255, 255, 255, 0.88);
+  --ht-glass-forest-dark: rgba(12, 29, 20, 0.88);
+  --ht-gradient-lime-pill: linear-gradient(100deg, #C7F86E 0%, #B8F255 58%, #A6E842 100%);
+  --ht-gradient-hero-pill: linear-gradient(90deg, #DCFAB9 0%, #AEE96C 55%, #9DE255 100%);
+
+  /* ------------------------------------------------------------------------
+     5. ARCHITECTURAL BORDER RADIUS & SPACING SYSTEM
+     ------------------------------------------------------------------------ */
+  --ht-radius-xs: 4px;     /* Progress bars & indicators */
+  --ht-radius-sm: 6px;     /* Category tags, status badges, active filter pills */
+  --ht-radius-md: 8px;     /* Inputs, selects, outline buttons, square icon buttons, inner photo frames */
+  --ht-radius-lg: 10px;    /* Floating stat badges & toast notifications */
+  --ht-radius-xl: 12px;    /* Tour cards, destination cards, bento cards, sticky navbar */
+  --ht-radius-2xl: 16px;   /* Modals, interactive map stage, CTA banner container */
+  --ht-radius-pill: 999px; /* Primary magnetic CTA buttons & hero hotspot pills */
+
+  /* Layout Container & Grid Tokens */
+  --ht-container-max: 1280px; /* max-w-7xl */
+  --ht-gutter-mobile: 16px;
+  --ht-gutter-tablet: 24px;
+  --ht-gutter-desktop: 32px;
+
+  /* ------------------------------------------------------------------------
+     6. ELEVATION & SHADOWS
+     ------------------------------------------------------------------------ */
+  --ht-shadow-card-soft: 0 18px 40px -14px rgba(15, 36, 25, 0.09);
+  --ht-shadow-card-hover: 0 26px 56px -16px rgba(15, 36, 25, 0.16);
+  --ht-shadow-pine-deep: 0 28px 64px -18px rgba(12, 29, 20, 0.34);
+  --ht-shadow-lime-pill: 0 12px 28px -8px rgba(184, 242, 85, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --ht-focus-ring: 0 0 0 3px rgba(31, 110, 67, 0.35);
+  --ht-focus-ring-dark: 0 0 0 3px rgba(185, 247, 122, 0.65);
+
+  /* ------------------------------------------------------------------------
+     7. MOTION & EASING
+     ------------------------------------------------------------------------ */
+  --ht-ease-organic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ht-duration-fast: 180ms;
+  --ht-duration-normal: 280ms;
+  --ht-duration-slow: 460ms;
+}
+
+/* ==========================================================================
+   WCAG 2.2 AA — KEYBOARD FOCUS & REDUCED MOTION SAFEGUARDS
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--ht-botanical);
+  outline-offset: 2px;
+  box-shadow: var(--ht-focus-ring);
+}
+
+.dark-surface :focus-visible {
+  outline: 2px solid var(--ht-adventure-green);
+  outline-offset: 2px;
+  box-shadow: var(--ht-focus-ring-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .marquee-ribbon,
+  .balloon-float,
+  .trail-path-flow,
+  .hotspot-dot::before {
+    animation: none !important;
+  }
+
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

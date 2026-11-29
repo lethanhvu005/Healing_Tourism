@@ -13,10 +13,10 @@
   6. `Super Admin`: Cấu hình hệ thống, quản lý tài khoản quản trị, phân quyền Role/Permission, nhật ký kiểm toán (`audit_logs`) và các thao tác nhạy cảm.
 
 ## 2. Hiện trạng Repository (Baseline Snapshot)
-- **Giao diện mẫu hiện có (Bắt buộc bảo toàn, không xóa)**:
-  - `index.html` + `styles.css`: Bản mẫu Hero Banner toàn màn hình (`100vw x 100vh`) theo phong cách *Cinematic Nature + Glassmorphism*, sử dụng ảnh nền 4K `background.jpg` (`3840 x 2160`) và ảnh thẻ `assets/card-thumb.jpg`.
-  - `index_bottom.html`: Bản mẫu phần thân trang chủ (`2.894` dòng) gồm thanh tìm kiếm/lọc điểm đến (`#destinations`), bản đồ hotspot tương tác (`#explore`), danh mục trải nghiệm (`#experiences`), giới thiệu (`#about`), câu chuyện khách hàng (`#stories`), lập kế hoạch (`#plan`), footer (`#contact`) và 2 modal tương tác.
-  - `assets/`: Chứa các tài nguyên hình ảnh (`alpine-bg.jpg`, `alpine-inner.jpg`, `card-thumb.jpg`, `hero-bg.jpg`, `reference-ui.jpg`, `tea-hills-bg.jpg`).
+- **Giao diện mẫu hiện có (Bắt buộc bảo toàn, không xóa — Hợp thành Trang chủ `PAGE-01: /`)**:
+  - **Phần trên Trang chủ (`index.html` + `styles.css`)**: Bản mẫu Hero Banner toàn màn hình (`100vw x 100vh`, Above-the-Fold) theo phong cách *Cinematic Nature + Glassmorphism*, gồm thanh điều hướng kính mờ S-Curve Notch, khối tiêu đề & CTA viên thuốc xanh lime, 3 điểm hotspot nổi trên ảnh nền 4K `background.jpg` (`3840 x 2160`), thanh thống kê kính mờ góc trái dưới và thẻ điểm đến nổi góc phải dưới (`assets/card-thumb.jpg`).
+  - **Phần dưới Trang chủ (`index_bottom.html`)**: Bản mẫu phần thân và chân trang chủ (`2.894` dòng, Below-the-Fold) nối tiếp trực tiếp phía dưới `index.html` thông qua khối chuyển tiếp `HERO-TO-LIGHT SEAMLESS TRANSITION BRIDGE` (sóng núi/đồi chè nhiều lớp chuyển từ `#13291A` sang nền sáng `#FAFBF8`), bao gồm: thanh điều hướng dính nổi (`.glass-nav`), dải băng chữ chạy (`.marquee-ribbon`), điểm đến nổi bật kèm bộ lọc trượt & thẻ nghiêng 3D (`#destinations`), bản đồ hành trình tương tác 2 cột & bộ đếm thống kê (`#explore`), danh mục trải nghiệm Bento Grid bất đối xứng (`#experiences`), giới thiệu thương hiệu parallax (`#about`), carousel câu chuyện khách hàng (`#stories`), banner CTA (`#plan`), footer (`#contact`) cùng 2 modal (`#destination-modal`, `#planner-modal`) và hệ thống toast (`#toast-root`).
+  - `assets/`: Chứa các tài nguyên hình ảnh gốc của dự án (`alpine-bg.jpg`, `alpine-inner.jpg`, `card-thumb.jpg`, `hero-bg.jpg`, `reference-ui.jpg`, `tea-hills-bg.jpg`).
 - **Tài liệu yêu cầu**: `SRS.docx` (22 chương, 42 nhóm yêu cầu chức năng `FR-01`..`FR-42`, 8 nhóm yêu cầu phi chức năng `NFR-01`..`NFR-08`, 26 trang độc lập `PAGE-01`..`PAGE-26`).
 - **Hệ thống AI Agent**:
   - 10 Workspace Rules trong `.agents/rules/00-agent-contract.md` .. `09-skill-routing.md`.
