@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrailNest — Explore Sunlit Trails, Glacial Lakes &amp; Cozy Campsites</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans (Display & UI matching Hero) + Inter (Clean Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"Inter"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            alabaster: '#FAFBF8',
+            meadow: '#F1F5EC',
+            crispborder: '#DCE5D8',
+            pine: {
+              950: '#0C1D14',
+              900: '#0F2419',
+              850: '#10261B',
+              800: '#163324',
+              700: '#173525',
+            },
+            slateink: '#465B4E',
+            mutedink: '#6F8477',
+            botanical: {
+              DEFAULT: '#1F6E43',
+              soft: '#E5F3EA',
+            },
+            laketeal: {
+              DEFAULT: '#157A74',
+              soft: '#E4F5F3',
+            },
+            sunrise: {
+              DEFAULT: '#E59524',
+              dark: '#B86E0B',
+              soft: '#FFF5E4',
+              gold: '#F4B852',
+            },
+            brandlime: {
+              DEFAULT: '#B8F255',
+              hover: '#C9FA73',
+            },
+          },
+          boxShadow: {
+            'card-soft': '0 18px 40px -14px rgba(15, 36, 25, 0.09)',
+            'card-hover': '0 26px 56px -16px rgba(15, 36, 25, 0.16)',
+            'pine-deep': '0 28px 64px -18px rgba(12, 29, 20, 0.34)',
+            'lime-pill': '0 12px 28px -8px rgba(184, 242, 85, 0.58)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Upgraded TrailNest Sunlit Editorial Nature Color System & Animations -->
+  <style>
+    :root {
+      /* Refined Crisp Light & Botanical Surfaces */
+      --tn-canvas: #FAFBF8;
+      --tn-meadow: #F1F5EC;
+      --tn-white: #FFFFFF;
+      --tn-border: rgba(15, 36, 25, 0.08);
+      --tn-shadow: 0 18px 40px -14px rgba(15, 36, 25, 0.09);
+
+      /* Rich Alpine Typography Hierarchy */
+      --tn-ink: #0F2419;
+      --tn-body: #465B4E;
+      --tn-muted: #6F8477;
+
+      /* Harmonized Hero-Derived Accents */
+      --tn-lime: #B8F255;
+      --tn-lime-hover: #C9FA73;
+      --tn-botanical: #1F6E43;
+      --tn-botanical-tint: #E5F3EA;
+      --tn-sunrise: #E59524;
+      --tn-sunrise-tint: #FFF5E4;
+      --tn-sunrise-glow: rgba(246, 197, 122, 0.22);
+      --tn-teal: #157A74;
+      --tn-teal-tint: #E4F5F3;
+
+      /* Deep Pine Focal Anchors */
+      --tn-pine-deep: #0F2419;
+      --tn-pine-mid: #173525;
+      --tn-footer: #0C1D14;
+
+      --ease-organic: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      background-color: var(--tn-canvas);
+      color: var(--tn-ink);
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    /* 1. Fixed 3px Top Scroll Progress Bar (#1F6E43 -> #B8F255 -> #F4B852) */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, #1F6E43 0%, #B8F255 55%, #F4B852 100%);
+      box-shadow: 0 0 12px rgba(184, 242, 85, 0.55);
+      transition: width 0.06s linear;
+    }
+
+    /* Ultra-Subtle Topographic Contours on #F1F5EC Meadow Bands (0.045 opacity in #1D422C) */
+    .topo-meadow {
+      background-color: var(--tn-meadow);
+      background-image: url("data:image/svg+xml,%3Csvg width='560' height='560' viewBox='0 0 560 560' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231D422C' stroke-opacity='0.045' stroke-width='1.25'%3E%3Cpath d='M-40 95 C 70 35, 160 170, 290 115 C 400 70, 470 145, 600 95'/%3E%3Cpath d='M-40 190 C 90 130, 180 260, 315 205 C 425 160, 490 230, 600 190'/%3E%3Cpath d='M-40 295 C 105 235, 210 355, 340 295 C 450 245, 505 335, 600 295'/%3E%3Cpath d='M-40 400 C 120 345, 225 460, 365 405 C 475 362, 515 440, 600 400'/%3E%3Cpath d='M-40 495 C 135 440, 255 540, 390 490 C 495 450, 525 520, 600 495'/%3E%3Cellipse cx='150' cy='185' rx='90' ry='44' transform='rotate(-14 150 185)'/%3E%3Cellipse cx='150' cy='185' rx='54' ry='24' transform='rotate(-14 150 185)'/%3E%3Cellipse cx='420' cy='365' rx='102' ry='48' transform='rotate(16 420 365)'/%3E%3Cellipse cx='420' cy='365' rx='58' ry='26' transform='rotate(16 420 365)'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 560px 560px;
+    }
+
+    /* Warm Sunrise Ambient Glow (from Hero Sunrise Sky) */
+    .sunrise-orb {
+      background: radial-gradient(circle, rgba(246, 197, 122, 0.24) 0%, rgba(229, 149, 36, 0.08) 42%, rgba(250, 251, 248, 0) 72%);
+      pointer-events: none;
+    }
+
+    .emerald-orb {
+      background: radial-gradient(circle, rgba(31, 110, 67, 0.1) 0%, rgba(21, 122, 116, 0.05) 45%, rgba(250, 251, 248, 0) 74%);
+      pointer-events: none;
+    }
+
+    /* Frosted Light Glass Surfaces */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid #DCE5D8;
+      box-shadow: 0 14px 36px -14px rgba(15, 36, 25, 0.14);
+    }
+
+    .glass-pill-light {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 6px 16px -6px rgba(15, 36, 25, 0.16);
+    }
+
+    /* Frosted Dark Forest Panel (Structured Right Column of Interactive Map) */
+    .glass-forest-dark {
+      background: rgba(12, 29, 20, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Signature Hero Brand Lime Pill Button (#B8F255 fill + #0F2419 ink + dark arrow circle) */
+    .btn-magnetic {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 6px 6px 6px 22px;
+      border-radius: 999px;
+      background: linear-gradient(100deg, #C7F86E 0%, #B8F255 58%, #A6E842 100%);
+      color: var(--tn-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.94rem;
+      letter-spacing: -0.01em;
+      box-shadow: 0 12px 28px -8px rgba(184, 242, 85, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.22s var(--ease-organic), box-shadow 0.28s ease, background 0.28s ease;
+      cursor: pointer;
+      will-change: transform;
+    }
+
+    .btn-magnetic:hover {
+      background: linear-gradient(100deg, #D2FB86 0%, #C9FA73 60%, #B8F255 100%);
+      box-shadow: 0 16px 34px -8px rgba(184, 242, 85, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .btn-magnetic-sm {
+      padding: 5px 5px 5px 18px;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-magnetic .arrow-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background-color: var(--tn-ink);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .btn-magnetic-sm .arrow-circle {
+      width: 30px;
+      height: 30px;
+    }
+
+    /* Dual-Arrow Slide Micro-Animation */
+    .btn-magnetic .arrow-primary,
+    .btn-magnetic .arrow-secondary {
+      position: absolute;
+      transition: transform 0.34s var(--ease-organic);
+    }
+    .btn-magnetic .arrow-secondary {
+      transform: translateX(-28px);
+    }
+    .btn-magnetic:hover .arrow-primary {
+      transform: translateX(28px);
+    }
+    .btn-magnetic:hover .arrow-secondary {
+      transform: translateX(0);
+    }
+
+    /* Secondary Crisp Outline Button (Architectural 8px radius) */
+    .btn-outline-crisp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 22px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #DCE5D8;
+      color: var(--tn-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 18px -8px rgba(15, 36, 25, 0.1);
+      transition: all 0.28s var(--ease-organic);
+      cursor: pointer;
+    }
+
+    .btn-outline-crisp:hover {
+      border-color: var(--tn-botanical);
+      color: var(--tn-botanical);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -10px rgba(31, 110, 67, 0.22);
+    }
+
+    /* Crisp White Sliding Filter Track (8px radius) with #0F2419 Active Tab (6px radius) */
+    .filter-track {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 4px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #DCE5D8;
+      box-shadow: 0 10px 26px -12px rgba(15, 36, 25, 0.1);
+    }
+
+    #filter-slider-pill {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: 6px;
+      background: #0F2419;
+      box-shadow: 0 6px 16px -6px rgba(15, 36, 25, 0.36);
+      transition: transform 0.38s var(--ease-organic), width 0.38s var(--ease-organic), height 0.38s var(--ease-organic);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .filter-tab-btn {
+      position: relative;
+      z-index: 1;
+      border-radius: 6px;
+      transition: color 0.25s ease;
+    }
+
+    /* 3D Tilt + Sunlit Glare Destination Card (Crisp 12px architectural radius) */
+    .tilt-card {
+      position: relative;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #DCE5D8;
+      box-shadow: var(--tn-shadow);
+      transform-style: preserve-3d;
+      transition: transform 0.24s var(--ease-organic), box-shadow 0.32s var(--ease-organic), border-color 0.3s ease;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .tilt-card:hover {
+      border-color: rgba(31, 110, 67, 0.34);
+      box-shadow: 0 24px 50px -16px rgba(15, 36, 25, 0.16);
+    }
+
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 15;
+      background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 50%), rgba(255, 245, 228, 0.42), rgba(184, 242, 85, 0.1) 46%, transparent 72%);
+    }
+
+    .tilt-card:hover .tilt-glare {
+      opacity: 1;
+    }
+
+    /* Image Soft Zoom */
+    .photo-zoom {
+      transition: transform 0.8s var(--ease-organic);
+    }
+    .tilt-card:hover .photo-zoom,
+    .bento-card:hover .photo-zoom {
+      transform: scale(1.07);
+    }
+
+    /* Crisp Architectural Map Hotspots (8px radius, zero scale shift so SVG lines stay dead-center) */
+    .map-hotspot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 13px 6px 8px;
+      border-radius: 8px;
+      background: rgba(12, 29, 20, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+      transition: background-color 0.28s var(--ease-organic), color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .map-hotspot:hover {
+      background: rgba(18, 44, 30, 0.92);
+      border-color: rgba(184, 242, 85, 0.65);
+      z-index: 15;
+    }
+
+    .map-hotspot.active {
+      background: #B8F255;
+      color: #0F2419;
+      border-color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(184, 242, 85, 0.28);
+      z-index: 20;
+    }
+
+    .hotspot-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .hotspot-dot::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #0F2419;
+    }
+
+    .hotspot-dot::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 999px;
+      border: 1.6px solid rgba(184, 242, 85, 0.85);
+      animation: hotspotPulse 2.3s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    .map-hotspot.active .hotspot-dot {
+      background: #0F2419;
+    }
+    .map-hotspot.active .hotspot-dot::after {
+      background: #B8F255;
+    }
+
+    @keyframes hotspotPulse {
+      0% { transform: scale(0.85); opacity: 0.95; }
+      72% { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    /* Smooth Crossfade Background Layers for Interactive Map */
+    .map-bg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.65s var(--ease-organic);
+      pointer-events: none;
+    }
+
+    /* Animated Dashed SVG Route Line */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -44; }
+    }
+    .trail-path-flow {
+      stroke-dasharray: 7 7;
+      animation: dashFlow 3.2s linear infinite;
+    }
+
+    /* Bento Editorial Card (Crisp 12px radius) + Tuned Multi-Stop Botanical Scrims */
+    .bento-card {
+      border-radius: 12px;
+      border: 1px solid #DCE5D8;
+      box-shadow: var(--tn-shadow);
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.38s var(--ease-organic), box-shadow 0.38s var(--ease-organic);
+    }
+
+    .bento-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 26px 54px -16px rgba(15, 36, 25, 0.22);
+    }
+
+    /* Carefully tuned bottom scrims: vibrant bright top, legible deep botanical bottom */
+    .scrim-emerald {
+      background: linear-gradient(180deg, rgba(15, 36, 25, 0.04) 0%, rgba(15, 36, 25, 0.16) 44%, rgba(12, 31, 21, 0.86) 80%, rgba(10, 25, 17, 0.95) 100%);
+    }
+    .scrim-sunrise {
+      background: linear-gradient(180deg, rgba(229, 149, 36, 0.06) 0%, rgba(28, 22, 12, 0.16) 42%, rgba(22, 26, 17, 0.84) 78%, rgba(15, 30, 21, 0.94) 100%);
+    }
+    .scrim-teal {
+      background: linear-gradient(180deg, rgba(21, 122, 116, 0.05) 0%, rgba(13, 38, 36, 0.18) 44%, rgba(11, 36, 33, 0.86) 80%, rgba(10, 27, 25, 0.95) 100%);
+    }
+    .scrim-twilight {
+      background: linear-gradient(95deg, rgba(10, 24, 17, 0.94) 0%, rgba(14, 34, 23, 0.78) 48%, rgba(15, 36, 25, 0.26) 100%);
+    }
+
+    .bento-perks {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.42s var(--ease-organic), opacity 0.35s ease, margin-top 0.35s ease;
+    }
+
+    .bento-card:hover .bento-perks,
+    .bento-card:focus-within .bento-perks {
+      max-height: 110px;
+      opacity: 1;
+      margin-top: 12px;
+    }
+
+    @media (hover: none) {
+      .bento-perks {
+        max-height: 110px;
+        opacity: 1;
+        margin-top: 10px;
+      }
+    }
+
+    /* Subtle Floating Balloon Animation */
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-9px) rotate(2deg); }
+    }
+    .balloon-float {
+      animation: floatBalloon 5.2s ease-in-out infinite;
+    }
+
+    /* Botanical Marquee Ribbon */
+    @keyframes marqueeRun {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-ribbon {
+      display: flex;
+      width: max-content;
+      animation: marqueeRun 34s linear infinite;
+    }
+    .marquee-ribbon:hover {
+      animation-play-state: paused;
+    }
+
+    /* Staggered Scroll Reveals */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(26px) scale(0.985);
+      transition: opacity 0.72s var(--ease-organic), transform 0.72s var(--ease-organic);
+    }
+    .reveal-item.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Card Filtering Entrance */
+    @keyframes cardPopIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-enter {
+      animation: cardPopIn 0.46s var(--ease-organic) both;
+    }
+
+    /* Hotspot Preview Card Smooth Switch */
+    .hotspot-card-fade {
+      transition: opacity 0.24s ease, transform 0.28s var(--ease-organic);
+    }
+    .hotspot-card-fade.switching {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-box {
+      transform: translateY(20px) scale(0.96);
+      transition: transform 0.34s var(--ease-organic);
+    }
+    .modal-backdrop.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Range Slider for Trip Planner */
+    input[type="range"].trail-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #DCE7D9;
+      outline: none;
+    }
+    input[type="range"].trail-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #0F2419;
+      border: 3px solid #B8F255;
+      box-shadow: 0 4px 12px rgba(15, 36, 25, 0.26);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    input[type="range"].trail-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    /* Subtle Scrollbar */
+    ::-webkit-scrollbar { width: 9px; }
+    ::-webkit-scrollbar-track { background: #F1F5EC; }
+    ::-webkit-scrollbar-thumb { background: #B8CBB9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #1F6E43; }
+  </style>
+</head>
+<body class="bg-alabaster text-pine-900 selection:bg-brandlime selection:text-pine-900">
+
+  <!-- =========================================================================
+       TOP SCROLL PROGRESS BAR (#1F6E43 -> #B8F255 -> #F4B852)
+  ========================================================================== -->
+  <div id="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- =========================================================================
+       HERO-TO-LIGHT SEAMLESS TRANSITION BRIDGE
+       Layered multi-tone SVG mountain/tea-hill waves:
+       #13291A (Hero bottom edge) -> #22482B -> #DCE9D5 -> #FAFBF8
+  ========================================================================== -->
+  <div class="relative overflow-hidden bg-gradient-to-b from-[#13291A] via-[#1B3923] to-[#22482B] pt-5 pb-20 sm:pb-24">
+    <!-- Subtle warm sunrise + lime horizon aura bridging from Hero sky -->
+    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[820px] h-[220px] rounded-full bg-gradient-to-r from-brandlime/15 via-sunrise-gold/20 to-laketeal/15 blur-[95px] pointer-events-none"></div>
+
+    <!-- Compact Hero Continuity Strip -->
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-white/85">
+      <div class="inline-flex items-center gap-2.5 bg-white/10 backdrop-blur-md border border-white/15 rounded-[6px] px-3.5 py-1.5">
+        <span class="w-2 h-2 rounded-full bg-brandlime animate-pulse"></span>
+        <span class="font-display font-semibold tracking-[0.18em] uppercase text-[11px] sm:text-xs">EXPLORE • HIKE • DISCOVER</span>
+      </div>
+      <div class="flex items-center gap-5 text-white/85 font-medium">
+        <span class="flex items-center gap-1.5"><span class="text-brandlime font-bold">300+</span> Destinations</span>
+        <span class="hidden sm:inline text-white/25">|</span>
+        <span class="hidden sm:flex items-center gap-1.5"><span class="text-sunrise-gold font-bold">★ 4.8</span> Average Rating</span>
+        <a href="#destinations" class="inline-flex items-center gap-1.5 text-brandlime hover:text-brandlime-hover font-semibold transition-colors">
+          <span>Explore Destinations</span>
+          <svg class="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-6-6 6 6 6-6"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Layered Multi-Tone Tea-Hill / Mountain Wave Divider -->
+    <div class="absolute bottom-0 left-0 right-0 leading-none pointer-events-none">
+      <svg viewBox="0 0 1440 128" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-16 sm:h-24 lg:h-28" preserveAspectRatio="none">
+        <!-- Back lush tea-hill ridge (#22482B) -->
+        <path d="M0 64C220 18 420 26 670 62C930 100 1180 18 1440 46V128H0V64Z" fill="#22482B"/>
+        <!-- Mid misty sage contour (#DCE9D5) -->
+        <path d="M0 84C290 36 530 98 830 62C1100 30 1290 74 1440 54V128H0V84Z" fill="#DCE9D5" fill-opacity="0.88"/>
+        <!-- Foreground crisp morning alabaster canvas (#FAFBF8) -->
+        <path d="M0 100C270 58 510 114 810 82C1090 52 1285 96 1440 76V128H0V100Z" fill="#FAFBF8"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Floating Frosted-White Quick Anchor Navigation Bar (Architectural 12px radius) -->
+  <header class="sticky top-3 z-40 px-4 sm:px-6 lg:px-8 -mt-7">
+    <nav aria-label="TrailNest quick navigation" class="max-w-7xl mx-auto glass-nav rounded-[12px] px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+      <!-- TrailNest Mountain-Peaks Logo (Hero Match) -->
+      <a href="#destinations" class="flex items-center gap-2.5 pl-1 group shrink-0">
+        <svg class="w-8 h-6 text-pine-900 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 46 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M2 27L13.5 6.5L21 19L28 4L43 27H36.2L28 13.8L22.6 22.8L19.4 27H14.5L18.2 21.3L13.5 13.6L6.6 27H2Z" fill="currentColor"/>
+          <path d="M28 4L32.2 11.4L28.5 13.8L25.8 9.2L28 4Z" fill="#1F6E43"/>
+        </svg>
+        <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-pine-900">TrailNest</span>
+      </a>
+
+      <!-- Center Quick Anchor Links -->
+      <div class="hidden lg:flex items-center gap-1 text-sm font-semibold text-slateink">
+        <a href="#destinations" class="px-3.5 py-2 rounded-[8px] hover:text-botanical hover:bg-botanical-soft/75 transition-colors">Destinations</a>
+        <a href="#explore" class="px-3.5 py-2 rounded-[8px] hover:text-botanical hover:bg-botanical-soft/75 transition-colors">Trail Map</a>
+        <a href="#experiences" class="px-3.5 py-2 rounded-[8px] hover:text-botanical hover:bg-botanical-soft/75 transition-colors">Experiences</a>
+        <a href="#about" class="px-3.5 py-2 rounded-[8px] hover:text-botanical hover:bg-botanical-soft/75 transition-colors">About</a>
+        <a href="#stories" class="px-3.5 py-2 rounded-[8px] hover:text-botanical hover:bg-botanical-soft/75 transition-colors">Stories</a>
+      </div>
+
+      <!-- Right Magnetic Plan Your Trip CTA + Mobile Menu Button -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openPlannerModal()" class="btn-magnetic btn-magnetic-sm magnetic-target">
+          <span>Plan Your Trip</span>
+          <span class="arrow-circle" aria-hidden="true">
+            <svg class="w-3.5 h-3.5 arrow-primary" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+            </svg>
+            <svg class="w-3.5 h-3.5 arrow-secondary" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+            </svg>
+          </span>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" class="lg:hidden w-10 h-10 rounded-[8px] bg-meadow hover:bg-botanical-soft text-pine-900 flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden max-w-7xl mx-auto mt-2 glass-nav rounded-[12px] p-3">
+      <div class="grid grid-cols-2 gap-2 text-sm font-semibold text-pine-900">
+        <a href="#destinations" onclick="toggleMobileMenu(false)" class="px-4 py-2.5 rounded-[8px] bg-meadow hover:bg-botanical-soft hover:text-botanical transition-colors">Destinations</a>
+        <a href="#explore" onclick="toggleMobileMenu(false)" class="px-4 py-2.5 rounded-[8px] bg-meadow hover:bg-botanical-soft hover:text-botanical transition-colors">Trail Map</a>
+        <a href="#experiences" onclick="toggleMobileMenu(false)" class="px-4 py-2.5 rounded-[8px] bg-meadow hover:bg-botanical-soft hover:text-botanical transition-colors">Experiences</a>
+        <a href="#about" onclick="toggleMobileMenu(false)" class="px-4 py-2.5 rounded-[8px] bg-meadow hover:bg-botanical-soft hover:text-botanical transition-colors">About</a>
+        <a href="#stories" onclick="toggleMobileMenu(false)" class="px-4 py-2.5 rounded-[8px] bg-meadow hover:bg-botanical-soft hover:text-botanical transition-colors col-span-2 text-center">Traveler Stories</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clean Botanical Marquee Strip -->
+  <div class="relative mt-6 py-3.5 border-y border-pine-900/[0.07] bg-meadow/80 overflow-hidden">
+    <div class="marquee-ribbon items-center gap-8 text-xs font-display font-bold tracking-[0.2em] uppercase text-pine-900/80">
+      <!-- Set 1 -->
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-botanical"></span>
+        MOUNTAIN TRAILS
+      </span>
+      <span class="text-pine-900/20">•</span>
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-laketeal"></span>
+        CRYSTAL CLEAR LAKES
+      </span>
+      <span class="text-pine-900/20">•</span>
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-sunrise"></span>
+        SUNRISE BALLOON VALLEYS
+      </span>
+      <span class="text-pine-900/20">•</span>
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-botanical"></span>
+        COZY CAMPSITES
+      </span>
+      <span class="text-pine-900/20">•</span>
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-laketeal"></span>
+        EMERALD LAKE TREK
+      </span>
+      <span class="text-pine-900/20">•</span>
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-sunrise"></span>
+        100% CARBON-OFFSET TRAILS
+      </span>
+      <span class="text-pine-900/20">•</span>
+
+      <!-- Set 2 (Seamless Loop) -->
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-botanical"></span>
+        MOUNTAIN TRAILS
+      </span>
+      <span class="text-pine-900/20">•</span>
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-laketeal"></span>
+        CRYSTAL CLEAR LAKES
+      </span>
+      <span class="text-pine-900/20">•</span>
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-sunrise"></span>
+        SUNRISE BALLOON VALLEYS
+      </span>
+      <span class="text-pine-900/20">•</span>
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-botanical"></span>
+        COZY CAMPSITES
+      </span>
+      <span class="text-pine-900/20">•</span>
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-laketeal"></span>
+        EMERALD LAKE TREK
+      </span>
+      <span class="text-pine-900/20">•</span>
+      <span class="inline-flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-sunrise"></span>
+        100% CARBON-OFFSET TRAILS
+      </span>
+      <span class="text-pine-900/20">•</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- =========================================================================
+         SECTION 1: POPULAR DESTINATIONS (#destinations)
+         Crisp #FAFBF8 canvas, high-contrast #0F2419 sliding pill filter & 6 cards
+    ========================================================================== -->
+    <section id="destinations" class="relative py-20 sm:py-24 lg:py-28 px-4 sm:px-6 lg:px-8 bg-alabaster overflow-hidden">
+      <!-- Tasteful ambient glows (warm sunrise right, subtle emerald left) -->
+      <div class="sunrise-orb absolute -top-24 -right-24 w-[520px] h-[520px] rounded-full"></div>
+      <div class="emerald-orb absolute bottom-0 -left-24 w-[460px] h-[460px] rounded-full"></div>
+
+      <div class="relative max-w-7xl mx-auto">
+        <!-- Section Heading & High-Contrast Sliding Filter Tabs -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12 reveal-item">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-botanical-soft text-botanical text-xs font-display font-bold uppercase tracking-[0.2em] mb-4">
+              <span class="w-2 h-2 rounded-full bg-botanical"></span>
+              POPULAR DESTINATIONS
+            </span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-pine-900 leading-[1.1]">
+              Explore Sunlit Trails &amp; <span class="text-botanical">Iconic Peaks</span>
+            </h2>
+            <p class="mt-4 text-slateink text-base sm:text-lg leading-relaxed">
+              Hand-vetted mountain ridges, glacier-fed turquoise lakes, and tranquil cedar campsites built for unforgettable outdoor escapes.
+            </p>
+          </div>
+
+          <!-- Sliding Category Filter (8px Track + 6px Dark Pine Active Indicator) -->
+          <div id="filter-track" class="filter-track self-start lg:self-end" role="tablist" aria-label="Filter destinations by biome">
+            <div id="filter-slider-pill" aria-hidden="true"></div>
+            <button type="button" data-filter="all" class="filter-tab-btn px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-display font-bold text-white cursor-pointer flex items-center gap-2">
+              <span class="filter-dot w-1.5 h-1.5 rounded-full bg-brandlime transition-opacity duration-200 opacity-100"></span>
+              <span>All</span>
+            </button>
+            <button type="button" data-filter="Mountain Trails" class="filter-tab-btn px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-display font-semibold text-slateink hover:text-pine-900 cursor-pointer flex items-center gap-2">
+              <span class="filter-dot w-1.5 h-1.5 rounded-full bg-brandlime transition-opacity duration-200 opacity-0"></span>
+              <span>Mountain Trails</span>
+            </button>
+            <button type="button" data-filter="Crystal Clear Lakes" class="filter-tab-btn px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-display font-semibold text-slateink hover:text-pine-900 cursor-pointer flex items-center gap-2">
+              <span class="filter-dot w-1.5 h-1.5 rounded-full bg-brandlime transition-opacity duration-200 opacity-0"></span>
+              <span>Crystal Clear Lakes</span>
+            </button>
+            <button type="button" data-filter="Cozy Campsites" class="filter-tab-btn px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-display font-semibold text-slateink hover:text-pine-900 cursor-pointer flex items-center gap-2">
+              <span class="filter-dot w-1.5 h-1.5 rounded-full bg-brandlime transition-opacity duration-200 opacity-0"></span>
+              <span>Cozy Campsites</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 6-Card 3D Tilt + Sunlit Glare Grid -->
+        <div id="destinations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          <!-- Injected by JavaScript -->
+        </div>
+
+        <!-- Bottom Route Index Bar -->
+        <div class="mt-12 pt-7 border-t border-pine-900/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 reveal-item">
+          <p class="text-sm text-slateink flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-botanical ring-4 ring-botanical-soft"></span>
+            Showing <strong id="visible-dest-count" class="text-pine-900 font-bold">6</strong> curated routes from our 300+ global trail index.
+          </p>
+          <button type="button" onclick="openPlannerModal()" class="btn-outline-crisp text-sm py-2.5 px-5">
+            <span>Customize a Private Route</span>
+            <svg class="w-4 h-4 text-botanical" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 2: INTERACTIVE NATURE TRAIL MAP & LIVE STATS (#explore)
+         Structured 2-column stage inside #10261B (16px radius):
+         Left: Full-bleed interactive map canvas + exact JS-calculated SVG trail path + GPS telemetry
+         Right: Full-height Trail Detail Panel (16:10 photo, 1 badge + 1 expand button, 2-col metadata)
+    ========================================================================== -->
+    <section id="explore" class="relative py-20 sm:py-24 lg:py-28 px-4 sm:px-6 lg:px-8 topo-meadow border-y border-crispborder overflow-hidden">
+      <div class="sunrise-orb absolute -top-20 -left-24 w-[460px] h-[460px] rounded-full"></div>
+
+      <div class="relative max-w-7xl mx-auto">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal-item">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-white border border-crispborder text-botanical text-xs font-display font-bold uppercase tracking-[0.2em] mb-4 shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-sunrise"></span>
+              INTERACTIVE TRAIL MAP
+            </span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-pine-900 leading-[1.1]">
+              Discover Every <span class="text-botanical">Wild Corridor</span>
+            </h2>
+          </div>
+          <p class="text-slateink text-sm sm:text-base max-w-md leading-relaxed">
+            Select any beacon along the alpine valley route to inspect live coordinates, elevation, trail difficulty, and curated departure details.
+          </p>
+        </div>
+
+        <!-- Structured 2-Column Deep Alpine Forest Interactive Stage (16px container radius) -->
+        <div class="relative rounded-[16px] overflow-hidden bg-[#10261B] border border-white/12 shadow-pine-deep reveal-item">
+          <div class="grid grid-cols-1 lg:grid-cols-[1fr_380px]">
+
+            <!-- LEFT COLUMN: Full-Bleed Interactive Map Canvas (Zero overlap with detail panel) -->
+            <div id="map-canvas" class="relative min-h-[380px] lg:min-h-[520px] overflow-hidden bg-pine-950 select-none">
+              <!-- Smooth Crossfade Dual Landscape Photo Layers -->
+              <img
+                id="map-bg-a"
+                src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=85"
+                onerror="this.onerror=null;this.style.opacity='0';"
+                alt="Selected alpine biome terrain panorama"
+                class="map-bg-layer opacity-60"
+              />
+              <img
+                id="map-bg-b"
+                src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=85"
+                onerror="this.onerror=null;this.style.opacity='0';"
+                alt="Selected alpine biome terrain panorama"
+                class="map-bg-layer opacity-0"
+              />
+
+              <!-- Deep Forest Atmospheric Gradient Scrim & Subtle Warm Ambient Lighting -->
+              <div class="absolute inset-0 bg-gradient-to-tr from-[#0B1C13]/92 via-[#10261B]/62 to-[#173525]/40 pointer-events-none"></div>
+              <div class="absolute -top-20 right-1/4 w-[360px] h-[260px] rounded-full bg-sunrise-gold/15 blur-[95px] pointer-events-none"></div>
+
+              <!-- Subtle Static Topographic Contours -->
+              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M-20 390 Q 180 260 390 320 T 760 240 T 940 285" fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1.2"/>
+                <path d="M-20 445 Q 210 315 430 375 T 800 295 T 940 340" fill="none" stroke="#B8F255" stroke-opacity="0.12" stroke-width="1.2"/>
+                <path d="M-20 225 Q 230 120 460 185 T 820 115 T 940 160" fill="none" stroke="#F4B852" stroke-opacity="0.12" stroke-width="1.2"/>
+              </svg>
+
+              <!-- Pixel-Perfect Dynamically Computed SVG Trail Path connecting exact .hotspot-dot centers -->
+              <svg id="map-route-svg" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true">
+                <path id="map-route-glow" d="" fill="none" stroke="#B8F255" stroke-width="6" stroke-opacity="0.16" stroke-linecap="round"/>
+                <path id="map-route-path" class="trail-path-flow" d="" fill="none" stroke="#B8F255" stroke-width="2.2" stroke-opacity="0.92" stroke-linecap="round"/>
+              </svg>
+
+              <!-- Top-Left Live Status Tag (Crisp 6px radius) -->
+              <div class="absolute top-4 left-4 sm:top-5 sm:left-5 z-20 inline-flex items-center gap-2 bg-[#0C1D14]/80 backdrop-blur-md border border-white/15 rounded-[6px] px-3 py-1.5 text-[11px] sm:text-xs font-medium text-white/90">
+                <span class="w-2 h-2 rounded-full bg-brandlime animate-pulse"></span>
+                <span>4 Active Biomes • Live Trail Conditions</span>
+              </div>
+
+              <!-- 4 Interactive Hotspots cleanly distributed across the Left Canvas ONLY -->
+              <button type="button" data-hotspot="mountains" class="map-hotspot active absolute top-[24%] left-[5%] sm:top-[26%] sm:left-[10%]" aria-label="Inspect Mountain Trails">
+                <span class="hotspot-dot"></span>
+                <span>Mountain Trails</span>
+              </button>
+
+              <button type="button" data-hotspot="sunrise" class="map-hotspot absolute top-[18%] right-[5%] sm:right-auto sm:top-[19%] sm:left-[50%]" aria-label="Inspect Sunrise Valleys">
+                <span class="hotspot-dot"></span>
+                <span>Sunrise Valleys</span>
+              </button>
+
+              <button type="button" data-hotspot="lakes" class="map-hotspot absolute top-[48%] right-[5%] sm:right-auto sm:top-[49%] sm:left-[47%]" aria-label="Inspect Crystal Clear Lakes">
+                <span class="hotspot-dot"></span>
+                <span>Crystal Clear Lakes</span>
+              </button>
+
+              <button type="button" data-hotspot="campsites" class="map-hotspot absolute top-[65%] left-[5%] sm:top-[68%] sm:left-[13%]" aria-label="Inspect Cozy Campsites">
+                <span class="hotspot-dot"></span>
+                <span>Cozy Campsites</span>
+              </button>
+
+              <!-- Bottom-Left Live Telemetry Bar (Dynamic GPS, Temp & Status) -->
+              <div class="absolute bottom-4 left-4 right-4 sm:right-auto sm:bottom-5 sm:left-5 z-20 inline-flex flex-wrap items-center gap-x-4 gap-y-1.5 bg-[#0C1D14]/82 backdrop-blur-md border border-white/12 rounded-[8px] px-3.5 py-2 text-[11px] sm:text-xs text-white/85">
+                <span class="inline-flex items-center gap-1.5 font-mono text-white/90">
+                  <svg class="w-3.5 h-3.5 text-brandlime shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
+                    <circle cx="12" cy="11" r="2.2"/>
+                  </svg>
+                  <span id="telemetry-gps">46.5405° N, 12.1357° E</span>
+                </span>
+                <span class="hidden sm:inline text-white/20">|</span>
+                <span class="inline-flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-sunrise-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2"/>
+                  </svg>
+                  <span id="telemetry-temp">14°C • Crisp Alpine Sun</span>
+                </span>
+                <span class="hidden sm:inline text-white/20">|</span>
+                <span class="inline-flex items-center gap-1.5 text-brandlime font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-brandlime"></span>
+                  <span id="telemetry-status">Trails Open • Optimal</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Full-Height Structured Trail Detail Panel (380px on desktop) -->
+            <aside id="hotspot-detail-card" class="hotspot-card-fade glass-forest-dark border-t lg:border-t-0 lg:border-l border-white/12 p-5 sm:p-6 flex flex-col justify-between text-white">
+              <div>
+                <!-- Clean 16:10 Landscape Photo (8px radius) with ONLY ONE badge top-left + ONE expand button top-right -->
+                <div class="relative aspect-[16/10] w-full rounded-[8px] overflow-hidden bg-pine-800 border border-white/10">
+                  <img
+                    id="hotspot-card-img"
+                    src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85"
+                    onerror="this.onerror=null;this.style.opacity='0';"
+                    alt="Selected trail highlight"
+                    class="w-full h-full object-cover"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-pine-950/50 via-transparent to-black/20"></div>
+
+                  <!-- Single Top-Left Badge (6px radius) -->
+                  <span id="hotspot-card-badge" class="absolute top-2.5 left-2.5 rounded-[6px] bg-[#0C1D14]/82 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[11px] font-display font-semibold text-white">
+                    120+ Alpine Routes
+                  </span>
+
+                  <!-- Single Top-Right Expand Button (8px square-rounded) -->
+                  <button id="hotspot-expand-icon" type="button" aria-label="Quick inspect route" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-[8px] bg-[#0C1D14]/78 hover:bg-brandlime hover:text-pine-900 border border-white/20 text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Title + Elevation Tag cleanly aligned on one row -->
+                <div class="mt-4 flex items-center justify-between gap-3">
+                  <h3 id="hotspot-card-title" class="text-xl font-extrabold text-white tracking-tight truncate">Mountain Trails</h3>
+                  <span id="hotspot-card-elevation" class="rounded-[6px] bg-brandlime/15 border border-brandlime/30 px-2.5 py-1 text-xs font-display font-bold text-brandlime shrink-0">
+                    2,750m
+                  </span>
+                </div>
+
+                <!-- Concise 2-Line Description -->
+                <p id="hotspot-card-desc" class="mt-2 text-xs sm:text-sm text-white/75 leading-relaxed line-clamp-2">
+                  Ascend sunlit alpine ridges, wildflower passes, and jagged limestone spires guided by local mountain stewards.
+                </p>
+
+                <!-- Clean 2-Column Metadata Grid (8px dark tinted boxes) + Best Season -->
+                <div class="mt-4 grid grid-cols-2 gap-2.5">
+                  <div class="rounded-[8px] bg-white/[0.05] border border-white/10 p-3">
+                    <div class="text-[10px] uppercase tracking-[0.16em] text-white/50 font-semibold">Difficulty</div>
+                    <div class="mt-1 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white">
+                      <span id="hotspot-difficulty-dot" class="w-2 h-2 rounded-full bg-sunrise shrink-0"></span>
+                      <span id="hotspot-card-difficulty">Moderate</span>
+                    </div>
+                  </div>
+                  <div class="rounded-[8px] bg-white/[0.05] border border-white/10 p-3">
+                    <div class="text-[10px] uppercase tracking-[0.16em] text-white/50 font-semibold">Duration</div>
+                    <div id="hotspot-card-duration" class="mt-1 text-xs sm:text-sm font-bold text-white">4 – 6 Days</div>
+                  </div>
+                  <div class="col-span-2 rounded-[8px] bg-white/[0.04] border border-white/10 px-3 py-2 flex items-center justify-between text-xs">
+                    <span class="uppercase tracking-[0.14em] text-[10px] font-semibold text-white/50">Best Season</span>
+                    <span id="hotspot-card-season" class="font-display font-bold text-brandlime">Jun – Oct</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel Footer Row: Prev/Next Biome Switcher (8px square buttons) + Lime Inspect Trail CTA -->
+              <div class="mt-5 pt-4 border-t border-white/12 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <button id="hotspot-prev-btn" type="button" aria-label="Previous biome" class="w-9 h-9 rounded-[8px] bg-white/[0.07] hover:bg-white/16 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                  </button>
+                  <button id="hotspot-next-btn" type="button" aria-label="Next biome" class="w-9 h-9 rounded-[8px] bg-white/[0.07] hover:bg-white/16 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <button id="hotspot-card-btn" type="button" class="btn-magnetic btn-magnetic-sm magnetic-target">
+                  <span>Inspect Trail</span>
+                  <span class="arrow-circle" aria-hidden="true">
+                    <svg class="w-3.5 h-3.5 arrow-primary" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                    </svg>
+                    <svg class="w-3.5 h-3.5 arrow-secondary" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                    </svg>
+                  </span>
+                </button>
+              </div>
+            </aside>
+
+          </div>
+        </div>
+
+        <!-- 4 Crisp White Animated Stat Counter Cards (12px radius + 8px icon badges) -->
+        <div class="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 reveal-item">
+          <!-- Stat 1: Botanical Emerald -->
+          <div class="bg-white border border-crispborder rounded-[12px] p-5 shadow-card-soft flex items-center gap-4">
+            <div class="w-11 h-11 rounded-[8px] bg-botanical-soft text-botanical flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-pine-900 font-display leading-none">
+                <span class="stat-counter" data-target="300" data-suffix="+">0</span>
+              </div>
+              <div class="text-xs sm:text-sm font-medium text-mutedink mt-1">Destinations</div>
+            </div>
+          </div>
+
+          <!-- Stat 2: Lake Teal -->
+          <div class="bg-white border border-crispborder rounded-[12px] p-5 shadow-card-soft flex items-center gap-4">
+            <div class="w-11 h-11 rounded-[8px] bg-laketeal-soft text-laketeal flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-pine-900 font-display leading-none">
+                <span class="stat-counter" data-target="50" data-suffix="K+">0</span>
+              </div>
+              <div class="text-xs sm:text-sm font-medium text-mutedink mt-1">Happy Travelers</div>
+            </div>
+          </div>
+
+          <!-- Stat 3: Sunrise Amber -->
+          <div class="bg-white border border-crispborder rounded-[12px] p-5 shadow-card-soft flex items-center gap-4">
+            <div class="w-11 h-11 rounded-[8px] bg-sunrise-soft text-sunrise flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-pine-900 font-display leading-none">
+                <span class="stat-counter" data-target="4.8" data-decimals="1">0</span>
+              </div>
+              <div class="text-xs sm:text-sm font-medium text-mutedink mt-1">Average Rating</div>
+            </div>
+          </div>
+
+          <!-- Stat 4: Deep Pine + Lime Accent -->
+          <div class="bg-white border border-crispborder rounded-[12px] p-5 shadow-card-soft flex items-center gap-4">
+            <div class="w-11 h-11 rounded-[8px] bg-pine-900 text-brandlime flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-pine-900 font-display leading-none">
+                <span class="stat-counter" data-target="100" data-suffix="%">0</span>
+              </div>
+              <div class="text-xs sm:text-sm font-medium text-mutedink mt-1">Carbon-Offset Trails</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 3: SIGNATURE EXPERIENCES BENTO GRID (#experiences)
+         Asymmetric 4-card editorial Bento grid (12px cards, 6px tags, 8px buttons)
+    ========================================================================== -->
+    <section id="experiences" class="relative py-20 sm:py-24 lg:py-28 px-4 sm:px-6 lg:px-8 bg-alabaster overflow-hidden">
+      <div class="relative max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal-item">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-botanical-soft text-botanical text-xs font-display font-bold uppercase tracking-[0.2em] mb-4">
+              <span class="w-2 h-2 rounded-full bg-botanical"></span>
+              SIGNATURE EXPERIENCES
+            </span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-pine-900 leading-[1.1]">
+              Curated Ways to <span class="text-botanical">Feel Alive</span>
+            </h2>
+          </div>
+          <p class="text-slateink text-sm sm:text-base max-w-md leading-relaxed">
+            From high-ridge alpine treks and dawn hot air balloons to turquoise lake kayaking and starry cedar glamping.
+          </p>
+        </div>
+
+        <!-- Asymmetric 4-Card Editorial Bento Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          <!-- Bento 1: Guided Alpine Treks (Large Emerald Featured 7 cols x 2 rows) -->
+          <article tabindex="0" onclick="openPlannerModal('Hiking')" class="bento-card lg:col-span-7 lg:row-span-2 min-h-[440px] lg:min-h-[560px] group cursor-pointer bg-pine-900 reveal-item">
+            <img
+              src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1200&q=85"
+              onerror="this.onerror=null;this.style.opacity='0';"
+              alt="Hikers walking along a bright green alpine mountain ridge"
+              class="photo-zoom absolute inset-0 w-full h-full object-cover"
+            />
+            <div class="scrim-emerald absolute inset-0"></div>
+
+            <!-- Top Floating Badges (6px tag + 8px icon button) -->
+            <div class="absolute top-5 left-5 right-5 flex items-center justify-between gap-3">
+              <span class="glass-pill-light rounded-[6px] px-3 py-1.5 text-xs font-display font-bold text-pine-900 inline-flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-botanical"></span>
+                Mountain Trails • Guided
+              </span>
+              <span class="w-10 h-10 rounded-[8px] glass-pill-light flex items-center justify-center text-pine-900 group-hover:bg-brandlime transition-colors">
+                <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/>
+                </svg>
+              </span>
+            </div>
+
+            <!-- Bottom High-Contrast Editorial Content -->
+            <div class="absolute bottom-6 left-6 right-6 text-white">
+              <span class="text-[11px] font-display font-bold uppercase tracking-[0.22em] text-brandlime">01 / Alpine Expeditions</span>
+              <h3 class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Guided Alpine Treks</h3>
+              <p class="mt-2 text-sm sm:text-base text-white/82 max-w-xl leading-relaxed">
+                Cross sunlit granite ridges and wildflower passes with certified regional leaders, seamless luggage transport, and boutique mountain lodges.
+              </p>
+              <div class="bento-perks">
+                <div class="flex flex-wrap gap-2 pt-3 border-t border-white/15">
+                  <span class="px-2.5 py-1 rounded-[6px] bg-white/12 backdrop-blur-md text-xs font-semibold text-white">✓ Small Groups (Max 8)</span>
+                  <span class="px-2.5 py-1 rounded-[6px] bg-white/12 backdrop-blur-md text-xs font-semibold text-white">✓ Certified Guides</span>
+                  <span class="px-2.5 py-1 rounded-[6px] bg-brandlime text-xs font-bold text-pine-900">✓ Technical Gear Included</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bento 2: Sunrise Balloon Rides -->
+          <article tabindex="0" onclick="openPlannerModal('Balloon')" class="bento-card lg:col-span-5 min-h-[268px] group cursor-pointer bg-pine-900 reveal-item">
+            <img
+              src="https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=1000&q=85"
+              onerror="this.onerror=null;this.style.opacity='0';"
+              alt="Hot air balloons soaring across a warm golden sunrise sky"
+              class="photo-zoom absolute inset-0 w-full h-full object-cover"
+            />
+            <div class="scrim-sunrise absolute inset-0"></div>
+
+            <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+              <span class="rounded-[6px] bg-sunrise-soft/95 backdrop-blur-md px-3 py-1.5 text-xs font-display font-bold text-sunrise-dark inline-flex items-center gap-2 shadow-sm">
+                <svg class="w-4 h-4 text-sunrise balloon-float" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2C7.8 2 5 5.2 5 9.2c0 3.5 3.1 6.8 5.2 8.8h3.6c2.1-2 5.2-5.3 5.2-8.8C19 5.2 16.2 2 12 2zm-2 17.5V21a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-1.5h-4z"/>
+                </svg>
+                Golden Hour Flight
+              </span>
+              <span class="w-9 h-9 rounded-[8px] glass-pill-light flex items-center justify-center text-pine-900 group-hover:bg-brandlime transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/>
+                </svg>
+              </span>
+            </div>
+
+            <div class="absolute bottom-5 left-5 right-5 text-white">
+              <span class="text-[11px] font-display font-bold uppercase tracking-[0.2em] text-sunrise-gold">02 / Dawn Horizons</span>
+              <h3 class="mt-1 text-xl sm:text-2xl font-extrabold text-white tracking-tight">Sunrise Balloon Rides</h3>
+              <p class="mt-1 text-xs sm:text-sm text-white/82">Drift silently above emerald tea-leaf valleys as golden sunrise fills the sky.</p>
+              <div class="bento-perks">
+                <div class="flex flex-wrap gap-2 pt-2.5 border-t border-white/15">
+                  <span class="px-2.5 py-1 rounded-[6px] bg-white/12 text-xs font-medium text-white">✓ First-Light Launch</span>
+                  <span class="px-2.5 py-1 rounded-[6px] bg-sunrise-gold text-xs font-bold text-pine-900">✓ Valley Breakfast</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bento 3: Lakeside Kayaking & Stays -->
+          <article tabindex="0" onclick="openPlannerModal('Lakes')" class="bento-card lg:col-span-5 min-h-[268px] group cursor-pointer bg-pine-900 reveal-item">
+            <img
+              src="https://images.unsplash.com/photo-1472745942893-4b9f730c7668?auto=format&fit=crop&w=1000&q=85"
+              onerror="this.onerror=null;this.style.opacity='0';"
+              alt="Kayaking on a crystal clear turquoise alpine lake"
+              class="photo-zoom absolute inset-0 w-full h-full object-cover"
+            />
+            <div class="scrim-teal absolute inset-0"></div>
+
+            <div class="absolute top-4 left-4 right-4 flex items-center justify-between">
+              <span class="rounded-[6px] bg-laketeal-soft/95 backdrop-blur-md px-3 py-1.5 text-xs font-display font-bold text-laketeal inline-flex items-center gap-1.5 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-laketeal"></span>
+                Crystal Clear Lakes
+              </span>
+              <span class="w-9 h-9 rounded-[8px] glass-pill-light flex items-center justify-center text-pine-900 group-hover:bg-brandlime transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/>
+                </svg>
+              </span>
+            </div>
+
+            <div class="absolute bottom-5 left-5 right-5 text-white">
+              <span class="text-[11px] font-display font-bold uppercase tracking-[0.2em] text-brandlime">03 / Glacier Waters</span>
+              <h3 class="mt-1 text-xl sm:text-2xl font-extrabold text-white tracking-tight">Lakeside Kayaking &amp; Stays</h3>
+              <p class="mt-1 text-xs sm:text-sm text-white/82">Glide across mirror-still glacial coves and unwind in timber waterfront cabins.</p>
+              <div class="bento-perks">
+                <div class="flex flex-wrap gap-2 pt-2.5 border-t border-white/15">
+                  <span class="px-2.5 py-1 rounded-[6px] bg-white/12 text-xs font-medium text-white">✓ Sunrise Paddle</span>
+                  <span class="px-2.5 py-1 rounded-[6px] bg-brandlime text-xs font-bold text-pine-900">✓ Cedar Sauna Access</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bento 4: Stargazing Cozy Campsites -->
+          <article tabindex="0" onclick="openPlannerModal('Camping')" class="bento-card lg:col-span-12 min-h-[280px] group cursor-pointer bg-pine-950 reveal-item">
+            <img
+              src="https://images.unsplash.com/photo-1517824806704-9040b037703b?auto=format&fit=crop&w=1600&q=85"
+              onerror="this.onerror=null;this.style.opacity='0';"
+              alt="Glowing tent pitched under a clear starry twilight sky in the mountains"
+              class="photo-zoom absolute inset-0 w-full h-full object-cover object-center"
+            />
+            <div class="scrim-twilight absolute inset-0"></div>
+
+            <div class="relative h-full p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6 text-white">
+              <div class="max-w-xl">
+                <span class="inline-flex items-center gap-2 rounded-[6px] bg-white/12 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[11px] font-display font-bold uppercase tracking-[0.18em] text-brandlime mb-4">
+                  <span>✦</span> Cozy Campsites • Dark-Sky Certified
+                </span>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Stargazing Cozy Campsites</h3>
+                <p class="mt-2.5 text-sm sm:text-base text-white/80 leading-relaxed">
+                  Fall asleep beneath crisp Milky Way constellations inside insulated alpine domes and cedar glamping tents—paired with crackling firepits and chef-crafted trail dinners.
+                </p>
+                <div class="flex flex-wrap gap-2 mt-5">
+                  <span class="px-2.5 py-1 rounded-[6px] bg-white/12 text-xs font-semibold text-white">✦ Heated Forest Domes</span>
+                  <span class="px-2.5 py-1 rounded-[6px] bg-white/12 text-xs font-semibold text-white">✦ Astro Telescope Nights</span>
+                  <span class="px-2.5 py-1 rounded-[6px] bg-brandlime text-xs font-bold text-pine-900">✦ Campfire Dinners Included</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-4 shrink-0">
+                <div class="hidden sm:block rounded-[8px] bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3">
+                  <div class="text-[11px] uppercase tracking-wider text-white/65 font-semibold">Verified Camps</div>
+                  <div class="text-xl font-extrabold text-brandlime font-display mt-0.5">45+ Cozy Sites</div>
+                </div>
+                <span class="w-12 h-12 rounded-[8px] bg-brandlime text-pine-900 flex items-center justify-center shadow-lime-pill group-hover:scale-105 transition-transform">
+                  <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 4: ABOUT TRAILNEST — PARALLAX BOTANICAL COLLAGE (#about)
+         12px photo frames, 2 crisp 10px floating stat badges & 3 value cards
+    ========================================================================== -->
+    <section id="about" class="relative py-20 sm:py-24 lg:py-28 px-4 sm:px-6 lg:px-8 topo-meadow border-y border-crispborder overflow-hidden">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+
+        <!-- Left Column: Parallax Botanical Photo Collage + Warm Sunrise Ambient Orb -->
+        <div class="lg:col-span-6 relative reveal-item">
+          <div class="sunrise-orb absolute -inset-10 rounded-full"></div>
+
+          <div class="relative max-w-lg mx-auto lg:mx-0">
+            <!-- Primary Sunlit Forest Vertical Photo (12px radius) -->
+            <div class="parallax-el relative rounded-[12px] overflow-hidden border-4 border-white shadow-card-hover aspect-[4/4.8] bg-pine-800" data-speed="0.055">
+              <img
+                src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=85"
+                onerror="this.onerror=null;this.style.opacity='0';"
+                alt="Golden morning sunlight streaming through tall evergreen forest"
+                class="w-full h-full object-cover"
+              />
+              <!-- Crisp Top-Left Badge (6px radius) -->
+              <div class="absolute top-4 left-4 inline-flex items-center gap-2 bg-pine-900/82 backdrop-blur-md border border-white/20 rounded-[6px] px-3 py-1.5 shadow-lg">
+                <span class="w-3.5 h-3.5 rounded-full bg-white flex items-center justify-center">
+                  <span class="w-1.5 h-1.5 rounded-full bg-pine-900"></span>
+                </span>
+                <span class="text-xs font-display font-semibold text-white">Leave-No-Trace Certified</span>
+              </div>
+            </div>
+
+            <!-- Secondary Overlapping Lake/Valley Photo (12px radius) -->
+            <div class="parallax-el hidden sm:block absolute -bottom-8 -right-6 lg:-right-10 w-56 md:w-64 rounded-[12px] overflow-hidden border-4 border-white shadow-card-hover aspect-[4/3] bg-pine-800" data-speed="-0.075">
+              <img
+                src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=85"
+                onerror="this.onerror=null;this.style.opacity='0';"
+                alt="Sunlit alpine valley and winding glacial stream"
+                class="w-full h-full object-cover"
+              />
+            </div>
+
+            <!-- Floating Stat Badge 1: Crisp White 10px radius (Trees Planted) -->
+            <div class="mt-4 sm:mt-0 sm:absolute sm:bottom-8 sm:-left-6 bg-white border border-crispborder rounded-[10px] p-4 shadow-card-hover max-w-[260px]">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-[8px] bg-botanical-soft text-botanical flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-lg font-extrabold text-pine-900 font-display leading-tight">124,000+</div>
+                  <div class="text-xs font-semibold text-botanical mt-0.5">Trees Planted Worldwide</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating Stat Badge 2: Crisp White 10px radius (24/7 Local Guides) -->
+            <div class="hidden md:flex items-center gap-3 absolute top-10 -right-8 bg-white border border-crispborder rounded-[10px] px-4 py-3 shadow-card-hover">
+              <div class="w-10 h-10 rounded-[8px] bg-sunrise-soft text-sunrise flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-pine-900 font-display leading-tight">24/7 Guides</div>
+                <div class="text-[11px] font-medium text-mutedink mt-0.5">28 Active Countries</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Editorial Storytelling & 3 Color-Coded Pillars -->
+        <div class="lg:col-span-6 lg:pl-4 reveal-item">
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-white border border-crispborder text-botanical text-xs font-display font-bold uppercase tracking-[0.2em] mb-4 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-botanical"></span>
+            ABOUT TRAILNEST
+          </span>
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-pine-900 leading-[1.1]">
+            Crafted for Curious <span class="text-botanical">Nature Seekers</span>
+          </h2>
+          <p class="mt-5 text-slateink text-base sm:text-lg leading-relaxed">
+            We design luminous, low-impact outdoor journeys that trade crowded tour buses for misty ridge sunrises, turquoise alpine paddles, and authentic connections with mountain communities.
+          </p>
+
+          <!-- 3 Structured Pillars (12px cards + 8px icon tiles) -->
+          <div class="mt-8 space-y-4">
+            <div class="flex items-start gap-4 p-4 sm:p-5 rounded-[12px] bg-white border border-crispborder shadow-card-soft hover:border-botanical/35 transition-all">
+              <div class="w-11 h-11 rounded-[8px] bg-botanical-soft text-botanical flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-pine-900">Hidden Botanical Corridors</h3>
+                <p class="mt-1 text-sm text-slateink leading-relaxed">
+                  Every route blends iconic panoramic viewpoints with quiet local valleys scouted firsthand by our trail naturalists.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4 p-4 sm:p-5 rounded-[12px] bg-white border border-crispborder shadow-card-soft hover:border-laketeal/35 transition-all">
+              <div class="w-11 h-11 rounded-[8px] bg-laketeal-soft text-laketeal flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9"/>
+                  <polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-pine-900">Wilderness-Certified Local Guides</h3>
+                <p class="mt-1 text-sm text-slateink leading-relaxed">
+                  Hike confidently with regional experts trained in mountain safety, native ecology, and Leave-No-Trace stewardship.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4 p-4 sm:p-5 rounded-[12px] bg-white border border-crispborder shadow-card-soft hover:border-sunrise/40 transition-all">
+              <div class="w-11 h-11 rounded-[8px] bg-sunrise-soft text-sunrise flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-pine-900">Carbon-Offset &amp; Flexible Booking</h3>
+                <p class="mt-1 text-sm text-slateink leading-relaxed">
+                  Every booking plants 5 native trees, offsets 100% of trail transit emissions, and allows free rescheduling up to 14 days prior.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <button type="button" onclick="openPlannerModal()" class="btn-magnetic magnetic-target">
+              <span>Plan Your Eco-Trip</span>
+              <span class="arrow-circle" aria-hidden="true">
+                <svg class="w-4 h-4 arrow-primary" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                </svg>
+                <svg class="w-4 h-4 arrow-secondary" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 5: TRAVELER STORIES CAROUSEL (#stories)
+         Clean #FAFBF8 canvas, crisp 12px cards & 8px square-rounded controls
+    ========================================================================== -->
+    <section id="stories" class="relative py-20 sm:py-24 lg:py-28 px-4 sm:px-6 lg:px-8 bg-alabaster overflow-hidden">
+      <div class="max-w-7xl mx-auto">
+        <!-- Header & Prev/Next Square-Rounded Buttons (8px) -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal-item">
+          <div>
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-sunrise-soft text-sunrise-dark text-xs font-display font-bold uppercase tracking-[0.2em] mb-4">
+              <span class="text-sunrise">★</span>
+              50K+ HAPPY TRAVELERS
+            </span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-pine-900 leading-[1.1]">
+              Stories From <span class="text-botanical">the Trail</span>
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2.5 self-start md:self-auto">
+            <div class="hidden sm:flex items-center gap-2 bg-white border border-crispborder rounded-[8px] px-3.5 py-2 text-xs font-bold text-pine-900 shadow-sm mr-1">
+              <span class="text-sunrise text-sm">★</span>
+              <span>4.8 / 5.0</span>
+              <span class="text-mutedink font-medium">(12,400+ reviews)</span>
+            </div>
+            <button id="prev-story-btn" type="button" aria-label="Previous stories" class="magnetic-target w-10 h-10 rounded-[8px] bg-white border border-crispborder hover:bg-pine-900 hover:text-white hover:border-pine-900 text-pine-900 flex items-center justify-center shadow-sm transition-all cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <button id="next-story-btn" type="button" aria-label="Next stories" class="magnetic-target w-10 h-10 rounded-[8px] bg-pine-900 hover:bg-botanical text-white flex items-center justify-center shadow-sm transition-all cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Auto-Advancing Progress Bar -->
+        <div class="w-full h-1 rounded-[4px] bg-pine-900/[0.08] overflow-hidden mb-8 reveal-item">
+          <div id="testimonial-progress" class="h-full bg-gradient-to-r from-botanical to-brandlime rounded-[4px] w-0"></div>
+        </div>
+
+        <!-- Carousel Track -->
+        <div class="overflow-hidden reveal-item" id="stories-viewport">
+          <div id="stories-track" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Dynamically injected -->
+          </div>
+        </div>
+
+        <!-- Slide Indicator Bars -->
+        <div id="stories-dots" class="mt-9 flex items-center justify-center gap-2" role="tablist" aria-label="Testimonial slides"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 6: SUNLIT CTA BANNER (#plan)
+         Crisp 16px architectural container radius + parallax golden-hour backdrop
+    ========================================================================== -->
+    <section id="plan" class="relative py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 bg-alabaster">
+      <div class="max-w-7xl mx-auto reveal-item">
+        <div class="relative rounded-[16px] overflow-hidden border border-pine-900/12 shadow-pine-deep bg-pine-900">
+          <!-- Sunlit Mountain-Valley Backdrop with Subtle Parallax -->
+          <img
+            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1700&q=85"
+            onerror="this.onerror=null;this.style.opacity='0';"
+            alt="Sunlit golden-hour mountain peaks above misty valleys"
+            class="parallax-el absolute inset-0 w-full h-[118%] -top-[9%] object-cover"
+            data-speed="0.05"
+          />
+          <div class="absolute inset-0 bg-gradient-to-br from-[#0F2419]/88 via-[#173D29]/72 to-[#8C5B1A]/58"></div>
+          <div class="absolute -bottom-24 left-1/2 -translate-x-1/2 w-[560px] h-[220px] rounded-full bg-brandlime/15 blur-[95px] pointer-events-none"></div>
+
+          <!-- Centered Banner Content -->
+          <div class="relative px-6 py-16 sm:px-12 sm:py-20 lg:py-24 text-center max-w-3xl mx-auto">
+            <div class="inline-flex items-center gap-2.5 bg-white/12 backdrop-blur-md border border-white/20 rounded-[6px] px-3.5 py-1.5 text-xs font-display font-bold uppercase tracking-[0.2em] text-white mb-6">
+              <span class="w-2 h-2 rounded-full bg-brandlime"></span>
+              EXPLORE • HIKE • DISCOVER
+            </div>
+
+            <h2 class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-white leading-[1.08]">
+              Ready for Your Next <span class="text-brandlime">Adventure?</span>
+            </h2>
+            <p class="mt-5 text-base sm:text-lg text-white/85 leading-relaxed max-w-2xl mx-auto">
+              Choose your dream trail, set your pace, and let TrailNest craft a custom carbon-offset itinerary with local guides and cozy alpine stays.
+            </p>
+
+            <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button type="button" onclick="openPlannerModal()" class="btn-magnetic magnetic-target w-full sm:w-auto justify-center sm:justify-between">
+                <span>Plan Your Trip</span>
+                <span class="arrow-circle" aria-hidden="true">
+                  <svg class="w-4 h-4 arrow-primary" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                  </svg>
+                  <svg class="w-4 h-4 arrow-secondary" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                  </svg>
+                </span>
+              </button>
+
+              <a href="#destinations" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-[8px] bg-white/14 hover:bg-white/24 backdrop-blur-md border border-white/30 text-white font-display font-bold text-sm transition-all w-full sm:w-auto">
+                <span>Explore Destinations</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       FOOTER (#contact)
+       Deep Alpine Pine (#0C1D14) with 8px social buttons & 8px newsletter input
+  ========================================================================== -->
+  <footer id="contact" class="relative mt-10 bg-pine-950 text-white pt-16 pb-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <!-- Subtle Warm Glow Top Accent Line -->
+    <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brandlime/70 to-sunrise-gold/60"></div>
+    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[180px] rounded-full bg-gradient-to-r from-brandlime/10 via-sunrise-gold/12 to-laketeal/10 blur-[90px] pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+
+        <!-- Column 1: Brand & Social Links -->
+        <div class="lg:col-span-4">
+          <a href="#" class="inline-flex items-center gap-2.5">
+            <svg class="w-9 h-7 text-white" viewBox="0 0 46 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M2 27L13.5 6.5L21 19L28 4L43 27H36.2L28 13.8L22.6 22.8L19.4 27H14.5L18.2 21.3L13.5 13.6L6.6 27H2Z" fill="currentColor"/>
+              <path d="M28 4L32.2 11.4L28.5 13.8L25.8 9.2L28 4Z" fill="#B8F255"/>
+            </svg>
+            <span class="font-display font-extrabold text-xl tracking-tight text-white">TrailNest</span>
+          </a>
+          <p class="mt-4 text-sm text-white/70 leading-relaxed max-w-sm">
+            Discover breathtaking destinations, hike pristine mountain trails, and create carbon-offset memories that last a lifetime.
+          </p>
+          <div class="mt-6 flex items-center gap-2.5">
+            <button type="button" onclick="showToast('Follow @trailnest.official on Instagram!')" aria-label="Instagram" class="w-10 h-10 rounded-[8px] bg-white/10 hover:bg-brandlime hover:text-pine-900 flex items-center justify-center transition-all cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </button>
+            <button type="button" onclick="showToast('Watch trail stories on TrailNest YouTube!')" aria-label="YouTube" class="w-10 h-10 rounded-[8px] bg-white/10 hover:bg-brandlime hover:text-pine-900 flex items-center justify-center transition-all cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="currentColor"/></svg>
+            </button>
+            <button type="button" onclick="showToast('Connected with TrailNest Community!')" aria-label="X" class="w-10 h-10 rounded-[8px] bg-white/10 hover:bg-brandlime hover:text-pine-900 flex items-center justify-center transition-all cursor-pointer">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Column 2: Explore -->
+        <div class="lg:col-span-2">
+          <h3 class="text-xs font-display font-bold uppercase tracking-[0.2em] text-brandlime mb-4">Explore</h3>
+          <ul class="space-y-2.5 text-sm text-white/75">
+            <li><a href="#destinations" class="hover:text-brandlime transition-colors">Destinations</a></li>
+            <li><a href="#explore" class="hover:text-brandlime transition-colors">Trail Map</a></li>
+            <li><a href="#experiences" class="hover:text-brandlime transition-colors">Experiences</a></li>
+            <li><a href="#about" class="hover:text-brandlime transition-colors">About</a></li>
+            <li><a href="#stories" class="hover:text-brandlime transition-colors">Stories</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Popular Trails -->
+        <div class="lg:col-span-2">
+          <h3 class="text-xs font-display font-bold uppercase tracking-[0.2em] text-brandlime mb-4">Popular Trails</h3>
+          <ul class="space-y-2.5 text-sm text-white/75">
+            <li><button type="button" onclick="openDestinationModal(0)" class="hover:text-brandlime transition-colors text-left cursor-pointer">Emerald Lake Trek</button></li>
+            <li><button type="button" onclick="openDestinationModal(1)" class="hover:text-brandlime transition-colors text-left cursor-pointer">Dolomites Ridge</button></li>
+            <li><button type="button" onclick="openDestinationModal(2)" class="hover:text-brandlime transition-colors text-left cursor-pointer">Patagonia Pines</button></li>
+            <li><button type="button" onclick="openDestinationModal(3)" class="hover:text-brandlime transition-colors text-left cursor-pointer">Lake Bled Morning</button></li>
+            <li><button type="button" onclick="openDestinationModal(5)" class="hover:text-brandlime transition-colors text-left cursor-pointer">Swiss Alpine Meadow</button></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Newsletter Form -->
+        <div class="lg:col-span-4">
+          <h3 class="text-xs font-display font-bold uppercase tracking-[0.2em] text-brandlime mb-4">Trail Dispatch</h3>
+          <p class="text-sm text-white/70 leading-relaxed mb-4">
+            Get seasonal wildflower trail guides, sunrise balloon windows, and secret camp openings delivered monthly.
+          </p>
+          <form id="newsletter-form" class="flex items-center bg-white/10 border border-white/15 rounded-[8px] p-1.5 focus-within:border-brandlime transition-colors">
+            <label for="newsletter-input" class="sr-only">Email address</label>
+            <input
+              id="newsletter-input"
+              type="email"
+              required
+              placeholder="Enter your email..."
+              class="w-full bg-transparent pl-3 pr-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none"
+            />
+            <button type="submit" class="px-4 py-2 rounded-[6px] bg-brandlime hover:bg-brandlime-hover text-pine-900 font-display font-bold text-xs sm:text-sm shrink-0 transition-colors cursor-pointer">
+              Subscribe
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright Row -->
+      <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/55">
+        <p>© 2026 TrailNest Outdoor Adventures. All rights reserved.</p>
+        <div class="flex items-center gap-5">
+          <button type="button" onclick="showToast('Privacy Policy: Your trail preferences stay 100% private.')" class="hover:text-brandlime transition-colors cursor-pointer">Privacy Policy</button>
+          <button type="button" onclick="showToast('Terms: Free date changes up to 14 days prior to departure.')" class="hover:text-brandlime transition-colors cursor-pointer">Terms of Service</button>
+          <a href="#about" class="hover:text-brandlime transition-colors">Carbon-Offset Pledge</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       MODAL 1: DESTINATION DETAIL MODAL (16px modal radius, 8px inner boxes)
+  ========================================================================== -->
+  <div id="destination-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-pine-950/60 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="dest-modal-title">
+    <div class="modal-box relative w-full max-w-2xl bg-alabaster border border-white rounded-[16px] overflow-hidden shadow-pine-deep max-h-[90vh] flex flex-col">
+      <!-- Close Button (8px) -->
+      <button type="button" onclick="closeModal('destination-modal')" aria-label="Close destination modal" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-[8px] glass-pill-light text-pine-900 hover:bg-pine-900 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Hero Photo -->
+      <div class="relative h-56 sm:h-64 shrink-0 overflow-hidden bg-pine-800">
+        <img id="dest-modal-img" src="" alt="" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-pine-950/55 via-transparent to-transparent"></div>
+        <div class="absolute top-4 left-4 flex items-center gap-2">
+          <span id="dest-modal-category" class="rounded-[6px] px-3 py-1 text-xs font-display font-bold shadow-sm"></span>
+          <span id="dest-modal-rating" class="rounded-[6px] bg-white/95 px-2.5 py-1 text-xs font-display font-extrabold text-pine-900 shadow-sm"></span>
+        </div>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-6 sm:p-7 overflow-y-auto">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h3 id="dest-modal-title" class="text-2xl sm:text-3xl font-extrabold text-pine-900 tracking-tight"></h3>
+            <p id="dest-modal-location" class="mt-1 text-sm font-medium text-slateink flex items-center gap-1.5"></p>
+          </div>
+          <div class="text-left sm:text-right">
+            <div id="dest-modal-price" class="text-2xl sm:text-3xl font-extrabold text-botanical font-display"></div>
+            <div class="text-xs text-mutedink">per traveler • carbon-offset</div>
+          </div>
+        </div>
+
+        <p id="dest-modal-desc" class="mt-4 text-sm sm:text-base text-slateink leading-relaxed"></p>
+
+        <!-- 4 Clean Route Metric Cards (8px radius) -->
+        <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-[8px] bg-white border border-crispborder p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-mutedink">Duration</div>
+            <div id="dest-modal-duration" class="text-sm font-extrabold text-pine-900 mt-1"></div>
+          </div>
+          <div class="rounded-[8px] bg-white border border-crispborder p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-mutedink">Difficulty</div>
+            <div id="dest-modal-difficulty" class="text-sm font-extrabold text-botanical mt-1"></div>
+          </div>
+          <div class="rounded-[8px] bg-white border border-crispborder p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-mutedink">Elevation</div>
+            <div id="dest-modal-elevation" class="text-sm font-extrabold text-pine-900 mt-1"></div>
+          </div>
+          <div class="rounded-[8px] bg-white border border-crispborder p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-mutedink">Best Season</div>
+            <div id="dest-modal-season" class="text-sm font-extrabold text-laketeal mt-1"></div>
+          </div>
+        </div>
+
+        <!-- Highlights -->
+        <div class="mt-6 rounded-[10px] bg-meadow border border-crispborder p-4 sm:p-5">
+          <h4 class="text-xs font-display font-extrabold uppercase tracking-[0.18em] text-botanical mb-3">Route Highlights</h4>
+          <ul id="dest-modal-highlights" class="space-y-2.5 text-sm text-pine-900 font-medium"></ul>
+        </div>
+
+        <!-- Direct Handoff to Trip Planner -->
+        <div class="mt-6 pt-5 border-t border-crispborder flex flex-col sm:flex-row items-center justify-between gap-4">
+          <span class="text-xs font-semibold text-slateink flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-botanical"></span>
+            5 native trees planted • 14-day flexible dates
+          </span>
+          <button id="dest-modal-plan-btn" type="button" class="btn-magnetic magnetic-target w-full sm:w-auto justify-center sm:justify-between">
+            <span>Add to Trip Planner</span>
+            <span class="arrow-circle" aria-hidden="true">
+              <svg class="w-4 h-4 arrow-primary" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+              </svg>
+              <svg class="w-4 h-4 arrow-secondary" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: INTERACTIVE TRIP PLANNER MODAL (16px radius, 8px inputs & chips)
+  ========================================================================== -->
+  <div id="planner-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-pine-950/60 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="planner-modal-title">
+    <div class="modal-box relative w-full max-w-2xl bg-alabaster border border-white rounded-[16px] overflow-hidden shadow-pine-deep max-h-[92vh] flex flex-col">
+      <!-- Header -->
+      <div class="px-6 sm:px-7 py-5 bg-white border-b border-crispborder flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-display font-extrabold uppercase tracking-[0.22em] text-botanical">INTERACTIVE TRIP PLANNER</span>
+          <h3 id="planner-modal-title" class="text-xl sm:text-2xl font-extrabold text-pine-900 mt-0.5">Plan Your TrailNest Trip</h3>
+        </div>
+        <button type="button" onclick="closeModal('planner-modal')" aria-label="Close trip planner" class="w-9 h-9 rounded-[8px] bg-meadow hover:bg-pine-900 hover:text-white text-pine-900 flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 sm:p-7 overflow-y-auto space-y-6">
+        <!-- 1. Destination Selector -->
+        <div>
+          <label for="planner-destination-select" class="block text-xs font-display font-extrabold uppercase tracking-[0.16em] text-slateink mb-2.5">1. Choose Destination</label>
+          <select id="planner-destination-select" class="w-full rounded-[8px] bg-white border border-crispborder px-4 py-3 text-sm font-bold text-pine-900 focus:outline-none focus:border-botanical cursor-pointer">
+            <option value="Emerald Lake Trek">Emerald Lake Trek — Banff, Canada ($225/day)</option>
+            <option value="Dolomites Ridge">Dolomites Ridge — South Tyrol, Italy ($245/day)</option>
+            <option value="Patagonia Pines">Patagonia Pines — El Chaltén, Argentina ($255/day)</option>
+            <option value="Lake Bled Morning">Lake Bled Morning — Julian Alps, Slovenia ($195/day)</option>
+            <option value="Banff Cedar Camp">Banff Cedar Camp — Alberta, Canada ($210/day)</option>
+            <option value="Swiss Alpine Meadow">Swiss Alpine Meadow — Lauterbrunnen, Switzerland ($240/day)</option>
+          </select>
+        </div>
+
+        <!-- 2. Travel Style Chips (8px radius) -->
+        <div>
+          <span class="block text-xs font-display font-extrabold uppercase tracking-[0.16em] text-slateink mb-2.5">2. Travel Style</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" data-style="Hiking" class="style-chip active px-3.5 py-2.5 rounded-[8px] text-xs sm:text-sm font-display font-bold border border-pine-900 bg-pine-900 text-brandlime transition-all cursor-pointer">
+              🏔️ Hiking
+            </button>
+            <button type="button" data-style="Lakes" class="style-chip px-3.5 py-2.5 rounded-[8px] text-xs sm:text-sm font-display font-semibold border border-crispborder bg-white text-slateink hover:text-pine-900 transition-all cursor-pointer">
+              💧 Lakes
+            </button>
+            <button type="button" data-style="Camping" class="style-chip px-3.5 py-2.5 rounded-[8px] text-xs sm:text-sm font-display font-semibold border border-crispborder bg-white text-slateink hover:text-pine-900 transition-all cursor-pointer">
+              ⛺ Camping
+            </button>
+            <button type="button" data-style="Balloon" class="style-chip px-3.5 py-2.5 rounded-[8px] text-xs sm:text-sm font-display font-semibold border border-crispborder bg-white text-slateink hover:text-pine-900 transition-all cursor-pointer">
+              🎈 Balloon
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Duration Slider (2–10 Days) + Traveler +/- Counter -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
+          <div class="rounded-[10px] bg-white border border-crispborder p-4">
+            <div class="flex items-center justify-between mb-3">
+              <label for="planner-days-slider" class="text-xs font-display font-extrabold uppercase tracking-[0.14em] text-slateink">3. Duration</label>
+              <span id="planner-days-display" class="px-2.5 py-0.5 rounded-[6px] bg-pine-900 text-xs font-display font-bold text-brandlime">5 Days</span>
+            </div>
+            <input id="planner-days-slider" type="range" min="2" max="10" value="5" class="trail-slider" />
+            <div class="flex justify-between text-[11px] font-semibold text-mutedink mt-2">
+              <span>2 days</span>
+              <span>6 days</span>
+              <span>10 days</span>
+            </div>
+          </div>
+
+          <div class="rounded-[10px] bg-white border border-crispborder p-4">
+            <span class="block text-xs font-display font-extrabold uppercase tracking-[0.14em] text-slateink mb-2.5">4. Travelers</span>
+            <div class="flex items-center justify-between bg-meadow rounded-[8px] border border-crispborder px-2.5 py-1.5">
+              <button type="button" onclick="stepTravelers(-1)" aria-label="Decrease travelers" class="w-9 h-9 rounded-[6px] bg-white hover:bg-pine-900 hover:text-white border border-crispborder text-pine-900 font-bold text-lg flex items-center justify-center transition-colors cursor-pointer">−</button>
+              <div class="text-center">
+                <span id="planner-traveler-num" class="text-lg font-extrabold text-pine-900 font-display">2</span>
+                <span class="text-xs font-semibold text-slateink ml-1">Explorer(s)</span>
+              </div>
+              <button type="button" onclick="stepTravelers(1)" aria-label="Increase travelers" class="w-9 h-9 rounded-[6px] bg-white hover:bg-pine-900 hover:text-white border border-crispborder text-pine-900 font-bold text-lg flex items-center justify-center transition-colors cursor-pointer">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Deep-Pine Estimate Summary Card (12px radius) -->
+        <div class="rounded-[12px] bg-gradient-to-br from-pine-900 to-pine-700 text-white p-5 sm:p-6 shadow-pine-deep">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-[11px] font-display font-bold uppercase tracking-[0.2em] text-brandlime flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-brandlime animate-pulse"></span>
+              Real-Time Estimate
+            </span>
+            <span id="planner-eco-badge" class="px-2.5 py-1 rounded-[6px] bg-white/12 text-xs font-semibold text-white">🌱 10 Native Trees Planted</span>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h4 id="planner-summary-title" class="text-lg sm:text-xl font-extrabold text-white">Emerald Lake Trek</h4>
+              <p id="planner-summary-meta" class="text-xs sm:text-sm text-white/75 mt-0.5">Hiking Style • 5 Days • Guided Eco-Stays &amp; Gear</p>
+            </div>
+            <div class="sm:text-right shrink-0">
+              <div id="planner-total-price" class="text-3xl font-extrabold text-brandlime font-display leading-none">$2,250</div>
+              <div id="planner-per-person" class="text-xs text-white/75 mt-1">$1,125 per traveler</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instant Confirmation Form -->
+        <form id="planner-form" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="planner-user-name" type="text" required placeholder="Your full name" class="w-full rounded-[8px] bg-white border border-crispborder px-4 py-3 text-sm text-pine-900 placeholder-mutedink focus:outline-none focus:border-botanical" />
+            <input id="planner-user-email" type="email" required placeholder="Email for custom itinerary" class="w-full rounded-[8px] bg-white border border-crispborder px-4 py-3 text-sm text-pine-900 placeholder-mutedink focus:outline-none focus:border-botanical" />
+          </div>
+          <button type="submit" class="btn-magnetic magnetic-target w-full justify-center sm:justify-between">
+            <span>Confirm &amp; Send Itinerary</span>
+            <span class="arrow-circle" aria-hidden="true">
+              <svg class="w-4 h-4 arrow-primary" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+              </svg>
+              <svg class="w-4 h-4 arrow-secondary" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+              </svg>
+            </span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION ROOT (Non-blocking feedback, zero alert())
+  ========================================================================== -->
+  <div id="toast-root" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
+
+  <!-- =========================================================================
+       INTERACTIVE JAVASCRIPT ENGINE
+       Scroll bar, parallax, reveals, counters, 3D tilt, sliding filter,
+       deep-pine trail map hotspots, carousel, magnetic buttons & trip planner
+  ========================================================================== -->
+  <script>
+    /* -----------------------------------------------------------------------
+       CATEGORY COLOR HELPER (Emerald Mountains, Teal Lakes, Warm Amber Camps)
+    ----------------------------------------------------------------------- */
+    function getCategoryPillStyle(category) {
+      if (category === 'Crystal Clear Lakes') {
+        return {
+          bg: 'bg-laketeal-soft/95',
+          text: 'text-laketeal',
+          dot: 'bg-laketeal'
+        };
+      }
+      if (category === 'Cozy Campsites') {
+        return {
+          bg: 'bg-sunrise-soft/95',
+          text: 'text-sunrise-dark',
+          dot: 'bg-sunrise'
+        };
+      }
+      return {
+        bg: 'bg-botanical-soft/95',
+        text: 'text-botanical',
+        dot: 'bg-botanical'
+      };
+    }
+
+    /* -----------------------------------------------------------------------
+       DATA: 6 CURATED DESTINATIONS
+    ----------------------------------------------------------------------- */
+    const destinations = [
+      {
+        id: 0,
+        title: 'Emerald Lake Trek',
+        location: 'Banff National Park, Canada',
+        primaryCategory: 'Crystal Clear Lakes',
+        categories: ['Crystal Clear Lakes', 'Mountain Trails'],
+        difficulty: 'Moderate',
+        duration: '4 Days',
+        elevation: '2,140m',
+        season: 'Jun – Sep',
+        rating: '4.9',
+        price: 890,
+        dayRate: 225,
+        defaultStyle: 'Lakes',
+        image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=85',
+        fallbackGrad: 'linear-gradient(135deg, #157A74, #0F2419)',
+        description: 'Hike through alpine spruce forests to reach breathtaking emerald waters and peaceful wooden lakeside lodges.',
+        highlights: [
+          'Sunrise canoe paddle across mirror-calm Emerald Lake',
+          'Guided ridge trail to panoramic Yoho Valley glacial overlooks',
+          '3 nights in handcrafted timber waterfront eco-cabins'
+        ]
+      },
+      {
+        id: 1,
+        title: 'Dolomites Ridge',
+        location: 'South Tyrol, Italy',
+        primaryCategory: 'Mountain Trails',
+        categories: ['Mountain Trails'],
+        difficulty: 'Challenging',
+        duration: '6 Days',
+        elevation: '2,750m',
+        season: 'Jun – Oct',
+        rating: '4.9',
+        price: 1380,
+        dayRate: 245,
+        defaultStyle: 'Hiking',
+        image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85',
+        fallbackGrad: 'linear-gradient(135deg, #1F6E43, #0F2419)',
+        description: 'Traverse jagged limestone spires, wildflower-dotted high meadows, and welcoming Italian mountain rifugios.',
+        highlights: [
+          'Seceda & Tre Cime high-altitude sunlit ridge traverses',
+          'Authentic South Tyrolean mountain dinners at historic huts',
+          'Seamless luggage transfer between alpine lodges'
+        ]
+      },
+      {
+        id: 2,
+        title: 'Patagonia Pines',
+        location: 'El Chaltén, Argentina',
+        primaryCategory: 'Mountain Trails',
+        categories: ['Mountain Trails', 'Cozy Campsites'],
+        difficulty: 'Challenging',
+        duration: '7 Days',
+        elevation: '1,950m',
+        season: 'Nov – Mar',
+        rating: '5.0',
+        price: 1580,
+        dayRate: 255,
+        defaultStyle: 'Hiking',
+        image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=85',
+        fallbackGrad: 'linear-gradient(135deg, #173525, #0C1D14)',
+        description: 'Trek through wind-sculpted lenga pine forests toward granite towers and milky-blue glacial lagoons.',
+        highlights: [
+          'Golden sunrise ascent to Laguna de los Tres facing Fitz Roy',
+          'Heated Patagonian pine basecamps with warm gourmet trail meals',
+          'Led by certified southern-Andes wilderness specialists'
+        ]
+      },
+      {
+        id: 3,
+        title: 'Lake Bled Morning',
+        location: 'Julian Alps, Slovenia',
+        primaryCategory: 'Crystal Clear Lakes',
+        categories: ['Crystal Clear Lakes'],
+        difficulty: 'Easy',
+        duration: '3 Days',
+        elevation: '1,240m',
+        season: 'May – Oct',
+        rating: '4.9',
+        price: 620,
+        dayRate: 195,
+        defaultStyle: 'Lakes',
+        image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85',
+        fallbackGrad: 'linear-gradient(135deg, #157A74, #1F6E43)',
+        description: 'Watch golden morning mist lift across turquoise glacial waters ringed by emerald forest hills.',
+        highlights: [
+          'First-light hike to Ojstrica ridge overlooking Lake Bled',
+          'Guided turquoise cove kayaking & Vintgar Gorge boardwalk trail',
+          'Lakeside wooden eco-suites with cedar wellness sauna'
+        ]
+      },
+      {
+        id: 4,
+        title: 'Banff Cedar Camp',
+        location: 'Alberta Rockies, Canada',
+        primaryCategory: 'Cozy Campsites',
+        categories: ['Cozy Campsites'],
+        difficulty: 'Easy',
+        duration: '4 Days',
+        elevation: '1,580m',
+        season: 'May – Oct',
+        rating: '4.8',
+        price: 840,
+        dayRate: 210,
+        defaultStyle: 'Camping',
+        image: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1000&q=85',
+        fallbackGrad: 'linear-gradient(135deg, #B86E0B, #0F2419)',
+        description: 'Sleep in heated cedar-framed canvas glamping domes tucked inside quiet pine clearings under starry skies.',
+        highlights: [
+          'Private lantern-lit cedar dome with skylight stargazing roof',
+          'Chef-prepared wood-fire dinners & guided twilight wildlife walk',
+          'Day-hike access to hidden turquoise Bow Valley lakes'
+        ]
+      },
+      {
+        id: 5,
+        title: 'Swiss Alpine Meadow',
+        location: 'Lauterbrunnen, Switzerland',
+        primaryCategory: 'Cozy Campsites',
+        categories: ['Mountain Trails', 'Cozy Campsites'],
+        difficulty: 'Moderate',
+        duration: '5 Days',
+        elevation: '2,280m',
+        season: 'Jun – Sep',
+        rating: '4.9',
+        price: 1190,
+        dayRate: 240,
+        defaultStyle: 'Hiking',
+        image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1000&q=85',
+        fallbackGrad: 'linear-gradient(135deg, #1F6E43, #E59524)',
+        description: 'Wander flower-filled sunlit valleys beneath cascading glacier waterfalls and cozy timber chalets.',
+        highlights: [
+          'Panoramic Eiger & Jungfrau meadow ridge walks at golden hour',
+          'Stay in family-run eco chalets with mountain breakfast spreads',
+          'Includes scenic cableway passes & local alpine naturalist guide'
+        ]
+      }
+    ];
+
+    /* -----------------------------------------------------------------------
+       DATA: 4 DEEP-PINE TRAIL MAP HOTSPOTS (with Telemetry & Season)
+    ----------------------------------------------------------------------- */
+    const hotspotOrder = ['mountains', 'sunrise', 'lakes', 'campsites'];
+
+    const hotspotData = {
+      mountains: {
+        title: 'Mountain Trails',
+        badge: '120+ Alpine Routes',
+        difficulty: 'Moderate',
+        diffColor: 'bg-sunrise',
+        elevation: '2,750m',
+        duration: '4 – 6 Days',
+        season: 'Jun – Oct',
+        gps: '46.5405° N, 12.1357° E',
+        temp: '14°C • Crisp Alpine Sun',
+        status: 'Trails Open • Optimal',
+        desc: 'Ascend sunlit alpine ridges, wildflower passes, and jagged limestone spires guided by local mountain stewards.',
+        cardImg: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85',
+        bgImg: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=85',
+        destIndex: 1
+      },
+      sunrise: {
+        title: 'Sunrise Valleys',
+        badge: '18 Balloon Ridges',
+        difficulty: 'Relaxed',
+        diffColor: 'bg-brandlime',
+        elevation: '1,320m',
+        duration: '3 – 4 Days',
+        season: 'Apr – Nov',
+        gps: '38.6431° N, 34.8289° E',
+        temp: '17°C • Calm Dawn Wind',
+        status: 'Flights Active • Clear',
+        desc: 'Rise above emerald valleys and glowing golden cloud seas in hot air balloons paired with ridge breakfasts.',
+        cardImg: 'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=900&q=85',
+        bgImg: 'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=1600&q=85',
+        destIndex: 5
+      },
+      lakes: {
+        title: 'Crystal Clear Lakes',
+        badge: '85+ Glacial Waters',
+        difficulty: 'Easy – Moderate',
+        diffColor: 'bg-laketeal',
+        elevation: '2,140m',
+        duration: '3 – 4 Days',
+        season: 'Jun – Sep',
+        gps: '51.4432° N, 116.5414° W',
+        temp: '15°C • Mirror Water',
+        status: 'Coves Open • Glassy',
+        desc: 'Paddle mirror-still turquoise alpine lakes framed by spruce forests and snow-dusted glacial peaks.',
+        cardImg: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=85',
+        bgImg: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=85',
+        destIndex: 0
+      },
+      campsites: {
+        title: 'Cozy Campsites',
+        badge: '45+ Eco Domes',
+        difficulty: 'All Levels',
+        diffColor: 'bg-brandlime',
+        elevation: '1,580m',
+        duration: '3 – 5 Days',
+        season: 'May – Oct',
+        gps: '51.1784° N, 115.5708° W',
+        temp: '11°C • Clear Starlight',
+        status: 'Dark-Sky • Prime',
+        desc: 'Unwind under clear starry skies in heated cedar domes and canvas tents with crackling firepits and dinners.',
+        cardImg: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=85',
+        bgImg: 'https://images.unsplash.com/photo-1517824806704-9040b037703b?auto=format&fit=crop&w=1600&q=85',
+        destIndex: 4
+      }
+    };
+
+    /* -----------------------------------------------------------------------
+       DATA: 6 TRAVELER STORIES
+    ----------------------------------------------------------------------- */
+    const travelerStories = [
+      {
+        name: 'Elena Lindqvist',
+        city: 'Stockholm, Sweden',
+        initials: 'EL',
+        avatarBg: 'bg-botanical-soft text-botanical',
+        trail: 'Emerald Lake Trek',
+        destId: 0,
+        quote: 'Reaching Emerald Lake as golden light broke over the pines was pure serenity. Our TrailNest guide led us to a quiet shoreline we had completely to ourselves.'
+      },
+      {
+        name: 'Marcus Thorne',
+        city: 'Seattle, USA',
+        initials: 'MT',
+        avatarBg: 'bg-laketeal-soft text-laketeal',
+        trail: 'Dolomites Ridge',
+        destId: 1,
+        quote: 'Every ridge climb was thoughtfully paced, the luggage transfers were invisible, and warm mountain hut dinners made each evening unforgettable.'
+      },
+      {
+        name: 'Minh Nguyen',
+        city: 'Ho Chi Minh City, Vietnam',
+        initials: 'MN',
+        avatarBg: 'bg-sunrise-soft text-sunrise-dark',
+        trail: 'Swiss Alpine Meadow',
+        destId: 5,
+        quote: 'Waking up to misty waterfalls and sunlit wildflower slopes—then realizing our whole journey was carbon-offset—completely raised the bar for how we travel.'
+      },
+      {
+        name: 'Sofia Morales',
+        city: 'Madrid, Spain',
+        initials: 'SM',
+        avatarBg: 'bg-laketeal-soft text-laketeal',
+        trail: 'Lake Bled Morning',
+        destId: 3,
+        quote: 'Gentle morning hikes, crystal-clear kayaking coves, and a cedar sauna overlooking the pines. Effortlessly curated from the very first day.'
+      },
+      {
+        name: 'Daniel Brooks',
+        city: 'Denver, USA',
+        initials: 'DB',
+        avatarBg: 'bg-sunrise-soft text-sunrise-dark',
+        trail: 'Banff Cedar Camp',
+        destId: 4,
+        quote: 'Our heated cedar dome was cozy even on crisp alpine nights, and watching shooting stars with the camp telescope was magical.'
+      },
+      {
+        name: 'Hana Sato',
+        city: 'Kyoto, Japan',
+        initials: 'HS',
+        avatarBg: 'bg-botanical-soft text-botanical',
+        trail: 'Patagonia Pines',
+        destId: 2,
+        quote: 'Standing beneath Fitz Roy at sunrise after hiking through ancient lenga forests was the most inspiring moment of my life.'
+      }
+    ];
+
+    /* -----------------------------------------------------------------------
+       1. SCROLL PROGRESS BAR & SMOOTH PARALLAX
+    ----------------------------------------------------------------------- */
+    const progressBar = document.getElementById('scroll-progress-bar');
+    const parallaxNodes = document.querySelectorAll('.parallax-el');
+
+    function handleScroll() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+      if (window.innerWidth >= 768) {
+        parallaxNodes.forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            const speed = parseFloat(el.dataset.speed || '0.05');
+            const centerOffset = (rect.top + rect.height / 2) - (window.innerHeight / 2);
+            el.style.transform = `translate3d(0, ${centerOffset * speed}px, 0)`;
+          }
+        });
+      }
+    }
+
+    let scrollRaf = false;
+    window.addEventListener('scroll', () => {
+      if (!scrollRaf) {
+        requestAnimationFrame(() => {
+          handleScroll();
+          scrollRaf = false;
+        });
+        scrollRaf = true;
+      }
+    }, { passive: true });
+    handleScroll();
+
+    /* -----------------------------------------------------------------------
+       2. MOBILE NAVIGATION DRAWER
+    ----------------------------------------------------------------------- */
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+    function toggleMobileMenu(force = null) {
+      const hidden = mobileMenu.classList.contains('hidden');
+      const show = force !== null ? force : hidden;
+      mobileMenu.classList.toggle('hidden', !show);
+    }
+
+    if (mobileMenuBtn) {
+      mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+    }
+
+    /* -----------------------------------------------------------------------
+       3. STAGGERED SCROLL REVEALS & ANIMATED STAT COUNTERS
+    ----------------------------------------------------------------------- */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+
+    document.querySelectorAll('.reveal-item').forEach(el => revealObserver.observe(el));
+
+    function animateCounter(el) {
+      const target = parseFloat(el.dataset.target);
+      const decimals = parseInt(el.dataset.decimals || '0', 10);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1450;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+        const val = target * eased;
+        el.textContent = `${decimals > 0 ? val.toFixed(decimals) : Math.round(val)}${suffix}`;
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+
+    document.querySelectorAll('.stat-counter').forEach(el => counterObserver.observe(el));
+
+    /* -----------------------------------------------------------------------
+       4. MAGNETIC PILL BUTTON MICRO-INTERACTION
+    ----------------------------------------------------------------------- */
+    function bindMagneticButtons() {
+      if (window.matchMedia('(hover: none)').matches) return;
+      document.querySelectorAll('.magnetic-target').forEach(btn => {
+        if (btn.dataset.magneticBound) return;
+        btn.dataset.magneticBound = 'true';
+
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.17;
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.21;
+          btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transform = 'translate3d(0, 0, 0)';
+        });
+      });
+    }
+    bindMagneticButtons();
+
+    /* -----------------------------------------------------------------------
+       5. DESTINATIONS GRID + DARK-PINE SLIDING FILTER + 3D TILT & SUNLIT GLARE
+    ----------------------------------------------------------------------- */
+    const destGrid = document.getElementById('destinations-grid');
+    const visibleCountEl = document.getElementById('visible-dest-count');
+    const filterTrack = document.getElementById('filter-track');
+    const filterSliderPill = document.getElementById('filter-slider-pill');
+    const filterButtons = document.querySelectorAll('.filter-tab-btn');
+    let currentFilterBtn = filterButtons[0];
+
+    function moveFilterPill(btn) {
+      if (!btn || !filterSliderPill || !filterTrack) return;
+      const trackRect = filterTrack.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      const x = btnRect.left - trackRect.left - 4;
+      const y = btnRect.top - trackRect.top - 4;
+      filterSliderPill.style.width = `${btnRect.width}px`;
+      filterSliderPill.style.height = `${btnRect.height}px`;
+      filterSliderPill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
+
+    function attachCardTilt() {
+      if (window.matchMedia('(hover: none)').matches) return;
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rY = ((x / rect.width) - 0.5) * 8.5;
+          const rX = ((y / rect.height) - 0.5) * -8.5;
+          card.style.transform = `perspective(900px) rotateX(${rX}deg) rotateY(${rY}deg) translateY(-6px)`;
+          card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+          card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+    }
+
+    function renderDestinations(filter = 'all') {
+      const items = filter === 'all'
+        ? destinations
+        : destinations.filter(d => d.categories.includes(filter));
+
+      visibleCountEl.textContent = items.length;
+
+      destGrid.innerHTML = items.map((d, idx) => {
+        const catStyle = getCategoryPillStyle(d.primaryCategory);
+        return `
+          <article
+            onclick="openDestinationModal(${d.id})"
+            tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDestinationModal(${d.id});}"
+            class="tilt-card card-enter p-3.5 flex flex-col justify-between cursor-pointer group"
+            style="animation-delay: ${idx * 55}ms;"
+          >
+            <div class="tilt-glare" aria-hidden="true"></div>
+
+            <div>
+              <!-- Vibrant Nature Photo Frame (8px radius) -->
+              <div class="relative h-56 sm:h-60 rounded-[8px] overflow-hidden" style="background: ${d.fallbackGrad};">
+                <img
+                  src="${d.image}"
+                  onerror="this.onerror=null;this.style.opacity='0';"
+                  alt="${d.title} in ${d.location}"
+                  loading="lazy"
+                  class="photo-zoom w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-pine-950/42 via-transparent to-transparent"></div>
+
+                <!-- Top Row: 6px Rating Chip + 8px Square-Rounded Expand Button -->
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span class="glass-pill-light rounded-[6px] px-2.5 py-1 text-xs font-display font-extrabold text-pine-900 inline-flex items-center gap-1">
+                    <span class="text-sunrise">★</span> ${d.rating}
+                  </span>
+
+                  <button
+                    type="button"
+                    aria-label="Inspect ${d.title}"
+                    class="w-8 h-8 rounded-[8px] glass-pill-light text-pine-900 flex items-center justify-center group-hover:bg-brandlime transition-all duration-300 shrink-0"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Bottom Category-Coded Translucent Tag (6px radius) -->
+                <div class="absolute bottom-3 left-3">
+                  <span class="${catStyle.bg} ${catStyle.text} backdrop-blur-md rounded-[6px] px-2.5 py-1 text-[11px] font-display font-bold inline-flex items-center gap-1.5 shadow-sm">
+                    <span class="w-1.5 h-1.5 rounded-full ${catStyle.dot}"></span>
+                    ${d.primaryCategory}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Card Details -->
+              <div class="px-1.5 pt-4">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="text-xl font-extrabold text-pine-900 tracking-tight group-hover:text-botanical transition-colors">
+                    ${d.title}
+                  </h3>
+                  <span class="text-[11px] font-display font-bold text-mutedink bg-meadow px-2.5 py-1 rounded-[6px] shrink-0 mt-0.5">
+                    ${d.difficulty}
+                  </span>
+                </div>
+
+                <p class="mt-1.5 text-xs sm:text-sm font-medium text-slateink flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-botanical shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
+                    <circle cx="12" cy="11" r="2.2"/>
+                  </svg>
+                  <span>${d.location}</span>
+                </p>
+
+                <p class="mt-2.5 text-sm text-slateink leading-relaxed line-clamp-2">
+                  ${d.description}
+                </p>
+              </div>
+            </div>
+
+            <!-- Footer Row -->
+            <div class="mt-5 mx-1.5 pt-3.5 border-t border-crispborder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-semibold text-mutedink">
+                <span class="px-2.5 py-1 rounded-[6px] bg-meadow text-pine-900 font-bold">${d.duration}</span>
+                <span>•</span>
+                <span>${d.elevation}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-lg font-extrabold text-pine-900 font-display">$${d.price.toLocaleString()}</span>
+                <span class="text-[11px] font-medium text-mutedink"> / guest</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attachCardTilt();
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilterBtn = btn;
+        filterButtons.forEach(b => {
+          const isActive = b === btn;
+          b.classList.toggle('text-white', isActive);
+          b.classList.toggle('font-bold', isActive);
+          b.classList.toggle('text-slateink', !isActive);
+          b.classList.toggle('font-semibold', !isActive);
+          const dot = b.querySelector('.filter-dot');
+          if (dot) {
+            dot.classList.toggle('opacity-100', isActive);
+            dot.classList.toggle('opacity-0', !isActive);
+          }
+        });
+        moveFilterPill(btn);
+        renderDestinations(btn.dataset.filter);
+      });
+    });
+
+    renderDestinations('all');
+    window.addEventListener('load', () => moveFilterPill(currentFilterBtn));
+    window.addEventListener('resize', () => moveFilterPill(currentFilterBtn));
+    setTimeout(() => moveFilterPill(currentFilterBtn), 120);
+
+    /* -----------------------------------------------------------------------
+       6. DEEP ALPINE INTERACTIVE TRAIL MAP HOTSPOTS + PIXEL-PERFECT SVG PATH
+    ----------------------------------------------------------------------- */
+    const mapCanvas = document.getElementById('map-canvas');
+    const mapRouteSvg = document.getElementById('map-route-svg');
+    const mapRoutePath = document.getElementById('map-route-path');
+    const mapRouteGlow = document.getElementById('map-route-glow');
+    const hotspotPins = document.querySelectorAll('#map-canvas .map-hotspot');
+    const hotspotCard = document.getElementById('hotspot-detail-card');
+    const mapBgA = document.getElementById('map-bg-a');
+    const mapBgB = document.getElementById('map-bg-b');
+    let activeBgSlot = 'a';
+    let activeHotspotKey = 'mountains';
+
+    /**
+     * Generates a smooth Catmull-Rom-to-Cubic-Bézier SVG path passing
+     * dead-center through each hotspot dot's exact pixel coordinate.
+     */
+    function buildSmoothTrailPath(pts) {
+      if (pts.length < 2) return '';
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[i + 2] || p2;
+        const tension = 0.24;
+        const cp1x = p1.x + (p2.x - p0.x) * tension;
+        const cp1y = p1.y + (p2.y - p0.y) * tension;
+        const cp2x = p2.x - (p3.x - p1.x) * tension;
+        const cp2y = p2.y - (p3.y - p1.y) * tension;
+        d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    /**
+     * Reads exact bounding rects of the 4 .hotspot-dot elements relative to #map-canvas
+     * and synchronizes the SVG viewBox & path automatically on resize / load.
+     */
+    function updateMapTrailPath() {
+      if (!mapCanvas || !mapRouteSvg || !mapRoutePath) return;
+      const canvasRect = mapCanvas.getBoundingClientRect();
+      if (canvasRect.width === 0 || canvasRect.height === 0) return;
+
+      const points = hotspotOrder.map(key => {
+        const dot = mapCanvas.querySelector(`.map-hotspot[data-hotspot="${key}"] .hotspot-dot`);
+        if (!dot) return null;
+        const r = dot.getBoundingClientRect();
+        return {
+          x: r.left - canvasRect.left + r.width / 2,
+          y: r.top - canvasRect.top + r.height / 2
+        };
+      }).filter(Boolean);
+
+      if (points.length < 2) return;
+      mapRouteSvg.setAttribute('viewBox', `0 0 ${canvasRect.width} ${canvasRect.height}`);
+      const pathD = buildSmoothTrailPath(points);
+      mapRoutePath.setAttribute('d', pathD);
+      if (mapRouteGlow) mapRouteGlow.setAttribute('d', pathD);
+    }
+
+    // Auto-update SVG trail path on load, fonts ready, ResizeObserver & window resize
+    if (window.ResizeObserver && mapCanvas) {
+      const mapResizeObserver = new ResizeObserver(() => requestAnimationFrame(updateMapTrailPath));
+      mapResizeObserver.observe(mapCanvas);
+    }
+    window.addEventListener('load', updateMapTrailPath);
+    window.addEventListener('resize', updateMapTrailPath);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => requestAnimationFrame(updateMapTrailPath));
+    }
+    requestAnimationFrame(updateMapTrailPath);
+
+    function crossfadeMapBg(nextUrl) {
+      const incoming = activeBgSlot === 'a' ? mapBgB : mapBgA;
+      const outgoing = activeBgSlot === 'a' ? mapBgA : mapBgB;
+      if (!incoming || !outgoing) return;
+
+      const finishSwap = () => {
+        incoming.classList.remove('opacity-0');
+        incoming.classList.add('opacity-60');
+        outgoing.classList.remove('opacity-60');
+        outgoing.classList.add('opacity-0');
+        activeBgSlot = activeBgSlot === 'a' ? 'b' : 'a';
+      };
+
+      incoming.onload = finishSwap;
+      incoming.src = nextUrl;
+      if (incoming.complete) finishSwap();
+    }
+
+    function bindHotspotActions(destIdx) {
+      document.getElementById('hotspot-card-btn').onclick = () => openDestinationModal(destIdx);
+      document.getElementById('hotspot-expand-icon').onclick = () => openDestinationModal(destIdx);
+    }
+
+    function selectHotspot(key) {
+      if (!hotspotData[key] || key === activeHotspotKey) return;
+      activeHotspotKey = key;
+      const data = hotspotData[key];
+
+      hotspotPins.forEach(pin => {
+        pin.classList.toggle('active', pin.dataset.hotspot === key);
+      });
+
+      // Update live GPS telemetry immediately
+      document.getElementById('telemetry-gps').textContent = data.gps;
+      document.getElementById('telemetry-temp').textContent = data.temp;
+      document.getElementById('telemetry-status').textContent = data.status;
+
+      // Crossfade left map photo
+      crossfadeMapBg(data.bgImg);
+
+      // Smoothly swap right detail panel content
+      hotspotCard.classList.add('switching');
+      setTimeout(() => {
+        document.getElementById('hotspot-card-img').src = data.cardImg;
+        document.getElementById('hotspot-card-badge').textContent = data.badge;
+        document.getElementById('hotspot-card-title').textContent = data.title;
+        document.getElementById('hotspot-card-elevation').textContent = data.elevation;
+        document.getElementById('hotspot-card-desc').textContent = data.desc;
+        document.getElementById('hotspot-card-difficulty').textContent = data.difficulty;
+        document.getElementById('hotspot-difficulty-dot').className = `w-2 h-2 rounded-full ${data.diffColor} shrink-0`;
+        document.getElementById('hotspot-card-duration').textContent = data.duration;
+        document.getElementById('hotspot-card-season').textContent = data.season;
+        bindHotspotActions(data.destIndex);
+        hotspotCard.classList.remove('switching');
+      }, 190);
+    }
+
+    function stepHotspot(delta) {
+      const idx = hotspotOrder.indexOf(activeHotspotKey);
+      const nextIdx = (idx + delta + hotspotOrder.length) % hotspotOrder.length;
+      selectHotspot(hotspotOrder[nextIdx]);
+    }
+
+    document.getElementById('hotspot-prev-btn').addEventListener('click', () => stepHotspot(-1));
+    document.getElementById('hotspot-next-btn').addEventListener('click', () => stepHotspot(1));
+
+    bindHotspotActions(hotspotData.mountains.destIndex);
+    hotspotPins.forEach(pin => {
+      pin.addEventListener('click', () => selectHotspot(pin.dataset.hotspot));
+      pin.addEventListener('mouseenter', () => {
+        if (window.innerWidth >= 1024) selectHotspot(pin.dataset.hotspot);
+      });
+    });
+
+    /* -----------------------------------------------------------------------
+       7. TRAVELER STORIES AUTO-ADVANCING CAROUSEL (12px cards, 6px tags)
+    ----------------------------------------------------------------------- */
+    const storiesTrack = document.getElementById('stories-track');
+    const storiesDots = document.getElementById('stories-dots');
+    const storyProgress = document.getElementById('testimonial-progress');
+    let storyPage = 0;
+    let progressVal = 0;
+    let sliderPaused = false;
+
+    function getStoriesPerPage() {
+      if (window.innerWidth >= 1024) return 3;
+      if (window.innerWidth >= 768) return 2;
+      return 1;
+    }
+
+    function getTotalStoryPages() {
+      return Math.ceil(travelerStories.length / getStoriesPerPage());
+    }
+
+    function renderStories() {
+      const perPage = getStoriesPerPage();
+      const totalPages = getTotalStoryPages();
+      if (storyPage >= totalPages) storyPage = 0;
+
+      const slice = travelerStories.slice(storyPage * perPage, storyPage * perPage + perPage);
+
+      storiesTrack.innerHTML = slice.map((story, idx) => `
+        <article class="card-enter bg-white border border-crispborder rounded-[12px] p-6 sm:p-7 shadow-card-soft hover:shadow-card-hover transition-all flex flex-col justify-between" style="animation-delay: ${idx * 70}ms;">
+          <div>
+            <!-- 5 Warm Sunrise Golden Stars (#E59524) + 6px Verified Badge -->
+            <div class="flex items-center justify-between mb-5">
+              <div class="flex items-center gap-1 text-sunrise" aria-label="5 out of 5 stars">
+                ${Array(5).fill('<svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>').join('')}
+              </div>
+              <span class="px-2.5 py-0.5 rounded-[6px] bg-botanical-soft text-[11px] font-display font-bold text-botanical">Verified Trail</span>
+            </div>
+
+            <p class="text-pine-900 text-sm sm:text-base leading-relaxed">
+              "${story.quote}"
+            </p>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-crispborder">
+            <div class="flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-[8px] ${story.avatarBg} border border-crispborder flex items-center justify-center font-display font-extrabold text-sm shrink-0">
+                ${story.initials}
+              </div>
+              <div>
+                <div class="font-display font-extrabold text-pine-900 text-sm">${story.name}</div>
+                <div class="text-xs text-mutedink">${story.city}</div>
+              </div>
+            </div>
+
+            <button type="button" onclick="openDestinationModal(${story.destId})" class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-meadow hover:bg-botanical-soft text-xs font-display font-bold text-pine-900 hover:text-botanical transition-colors cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-botanical"></span>
+              Completed: ${story.trail}
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      storiesDots.innerHTML = Array.from({ length: totalPages }, (_, i) => `
+        <button
+          type="button"
+          onclick="goToStoryPage(${i})"
+          aria-label="Go to slide ${i + 1}"
+          class="h-1.5 rounded-[4px] transition-all duration-300 cursor-pointer ${i === storyPage ? 'w-8 bg-pine-900' : 'w-2.5 bg-pine-900/20 hover:bg-botanical'}"
+        ></button>
+      `).join('');
+    }
+
+    function goToStoryPage(idx) {
+      const total = getTotalStoryPages();
+      storyPage = ((idx % total) + total) % total;
+      progressVal = 0;
+      renderStories();
+    }
+
+    document.getElementById('prev-story-btn').addEventListener('click', () => goToStoryPage(storyPage - 1));
+    document.getElementById('next-story-btn').addEventListener('click', () => goToStoryPage(storyPage + 1));
+
+    const storiesViewport = document.getElementById('stories-viewport');
+    storiesViewport.addEventListener('mouseenter', () => { sliderPaused = true; });
+    storiesViewport.addEventListener('mouseleave', () => { sliderPaused = false; });
+
+    setInterval(() => {
+      if (sliderPaused) return;
+      progressVal += 1.6;
+      if (progressVal >= 100) {
+        goToStoryPage(storyPage + 1);
+      }
+      storyProgress.style.width = `${progressVal}%`;
+    }, 100);
+
+    window.addEventListener('resize', renderStories);
+    renderStories();
+
+    /* -----------------------------------------------------------------------
+       8. MODALS (DESTINATION DETAIL & INTERACTIVE TRIP PLANNER)
+    ----------------------------------------------------------------------- */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      bindMagneticButtons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('open');
+      if (!document.querySelector('.modal-backdrop.open')) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    document.querySelectorAll('.modal-backdrop').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal(modal.id);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m.id));
+      }
+    });
+
+    function openDestinationModal(destId) {
+      const d = destinations.find(item => item.id === destId);
+      if (!d) return;
+
+      const catStyle = getCategoryPillStyle(d.primaryCategory);
+      const img = document.getElementById('dest-modal-img');
+      img.style.opacity = '1';
+      img.src = d.image;
+      img.alt = d.title;
+
+      const catBadge = document.getElementById('dest-modal-category');
+      catBadge.className = `rounded-[6px] px-3 py-1 text-xs font-display font-bold shadow-sm ${catStyle.bg} ${catStyle.text}`;
+      catBadge.textContent = d.primaryCategory;
+
+      document.getElementById('dest-modal-rating').innerHTML = `<span class="text-sunrise">★</span> ${d.rating}`;
+      document.getElementById('dest-modal-title').textContent = d.title;
+      document.getElementById('dest-modal-location').innerHTML = `
+        <svg class="w-4 h-4 text-botanical shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
+          <circle cx="12" cy="11" r="2.2"/>
+        </svg>
+        <span>${d.location}</span>
+      `;
+      document.getElementById('dest-modal-price').textContent = `$${d.price.toLocaleString()}`;
+      document.getElementById('dest-modal-desc').textContent = d.description;
+      document.getElementById('dest-modal-duration').textContent = d.duration;
+      document.getElementById('dest-modal-difficulty').textContent = d.difficulty;
+      document.getElementById('dest-modal-elevation').textContent = d.elevation;
+      document.getElementById('dest-modal-season').textContent = d.season;
+      document.getElementById('dest-modal-highlights').innerHTML = d.highlights
+        .map(h => `<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-[6px] bg-botanical text-white flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">✓</span><span>${h}</span></li>`)
+        .join('');
+
+      document.getElementById('dest-modal-plan-btn').onclick = () => {
+        closeModal('destination-modal');
+        openPlannerModal(d.defaultStyle, d.title);
+      };
+
+      openModal('destination-modal');
+    }
+
+    // Trip Planner Real-Time Pricing & Eco Impact
+    const styleMultipliers = {
+      Hiking: 1.0,
+      Lakes: 1.06,
+      Camping: 0.96,
+      Balloon: 1.18
+    };
+
+    const destRates = {
+      'Emerald Lake Trek': 225,
+      'Dolomites Ridge': 245,
+      'Patagonia Pines': 255,
+      'Lake Bled Morning': 195,
+      'Banff Cedar Camp': 210,
+      'Swiss Alpine Meadow': 240
+    };
+
+    const planner = {
+      destination: 'Emerald Lake Trek',
+      style: 'Hiking',
+      days: 5,
+      travelers: 2
+    };
+
+    const destSelect = document.getElementById('planner-destination-select');
+    const daysSlider = document.getElementById('planner-days-slider');
+    const styleChips = document.querySelectorAll('.style-chip');
+
+    function updatePlannerSummary() {
+      const rate = destRates[planner.destination] || 225;
+      const mult = styleMultipliers[planner.style] || 1;
+      const perPerson = Math.round(rate * planner.days * mult);
+      const total = perPerson * planner.travelers;
+      const trees = planner.travelers * 5;
+
+      document.getElementById('planner-days-display').textContent = `${planner.days} Days`;
+      document.getElementById('planner-traveler-num').textContent = planner.travelers;
+      document.getElementById('planner-summary-title').textContent = planner.destination;
+      document.getElementById('planner-summary-meta').textContent = `${planner.style} Style • ${planner.days} Days • Guided Eco-Stays & Gear`;
+      document.getElementById('planner-total-price').textContent = `$${total.toLocaleString()}`;
+      document.getElementById('planner-per-person').textContent = `$${perPerson.toLocaleString()} per traveler`;
+      document.getElementById('planner-eco-badge').textContent = `🌱 ${trees} Native Trees Planted`;
+    }
+
+    function setActiveStyleChip(styleName) {
+      planner.style = styleName;
+      styleChips.forEach(chip => {
+        const active = chip.dataset.style === styleName;
+        chip.classList.toggle('active', active);
+        chip.classList.toggle('border-pine-900', active);
+        chip.classList.toggle('bg-pine-900', active);
+        chip.classList.toggle('text-brandlime', active);
+        chip.classList.toggle('font-bold', active);
+        chip.classList.toggle('border-crispborder', !active);
+        chip.classList.toggle('bg-white', !active);
+        chip.classList.toggle('text-slateink', !active);
+        chip.classList.toggle('font-semibold', !active);
+      });
+      updatePlannerSummary();
+    }
+
+    function openPlannerModal(presetStyle = null, presetDestination = null) {
+      if (presetDestination && destRates[presetDestination]) {
+        planner.destination = presetDestination;
+        destSelect.value = presetDestination;
+      }
+      if (presetStyle && styleMultipliers[presetStyle]) {
+        setActiveStyleChip(presetStyle);
+      } else {
+        updatePlannerSummary();
+      }
+      openModal('planner-modal');
+    }
+
+    function stepTravelers(delta) {
+      planner.travelers = Math.min(12, Math.max(1, planner.travelers + delta));
+      updatePlannerSummary();
+    }
+
+    destSelect.addEventListener('change', (e) => {
+      planner.destination = e.target.value;
+      updatePlannerSummary();
+    });
+
+    daysSlider.addEventListener('input', (e) => {
+      planner.days = parseInt(e.target.value, 10);
+      updatePlannerSummary();
+    });
+
+    styleChips.forEach(chip => {
+      chip.addEventListener('click', () => setActiveStyleChip(chip.dataset.style));
+    });
+
+    document.getElementById('planner-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('planner-user-name').value.trim();
+      closeModal('planner-modal');
+      e.target.reset();
+      showToast(`Custom itinerary for ${planner.destination} (${planner.days} days) sent to ${name}!`);
+    });
+
+    document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('newsletter-input');
+      if (!input.value.trim()) return;
+      input.value = '';
+      showToast('Subscribed to Trail Dispatch! Your first trail guide is on its way.');
+    });
+
+    /* -----------------------------------------------------------------------
+       9. CLEAN TOAST NOTIFICATIONS
+    ----------------------------------------------------------------------- */
+    function showToast(message) {
+      const root = document.getElementById('toast-root');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-pine-900 text-white border border-brandlime/45 rounded-[10px] px-4 py-3.5 shadow-pine-deep flex items-center gap-3 text-sm transform translate-y-5 opacity-0 transition-all duration-300';
+      toast.innerHTML = `
+        <span class="w-6 h-6 rounded-[6px] bg-brandlime text-pine-900 flex items-center justify-center font-extrabold text-xs shrink-0">✓</span>
+        <span class="leading-snug font-medium">${message}</span>
+      `;
+      root.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-5', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-5', 'opacity-0');
+        setTimeout(() => toast.remove(), 320);
+      }, 4200);
+    }
+  </script>
+</body>
+</html>
