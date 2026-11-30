@@ -1,3 +1,4 @@
+from tests.safety_fixtures import create_test_tour, verify_test_tour
 from datetime import date, timedelta
 from decimal import Decimal
 from unittest.mock import patch
@@ -55,7 +56,7 @@ class TestDatabaseReadinessAndConstraints:
 
         with pytest.raises(IntegrityError):
             with transaction.atomic():
-                Tour.objects.create(
+                create_test_tour(
                     partner=partner,
                     destination=dest,
                     title="Invalid Negative Price",
@@ -65,7 +66,7 @@ class TestDatabaseReadinessAndConstraints:
 
         with pytest.raises(IntegrityError):
             with transaction.atomic():
-                Tour.objects.create(
+                create_test_tour(
                     partner=partner,
                     destination=dest,
                     title="Invalid Age Bounds",
@@ -109,7 +110,7 @@ class TestSeedDemoAndProductionGuard:
         prod_dest = Destination.objects.create(
             name="Quảng Bình", slug="quang-binh", province="Quảng Bình", is_demo_data=False
         )
-        Tour.objects.create(
+        create_test_tour(
             partner=partner,
             destination=demo_dest,
             title="[DEMO] Demo Tour",
@@ -118,7 +119,7 @@ class TestSeedDemoAndProductionGuard:
             status=TourStatus.PUBLISHED,
             is_demo_data=True,
         )
-        Tour.objects.create(
+        create_test_tour(
             partner=partner,
             destination=prod_dest,
             title="Khám phá Hang Sơn Đoòng",
@@ -196,6 +197,7 @@ class TestCatalogDatabaseDrivenAcceptance:
                 "latitude": "13.351900",
                 "longitude": "109.293900",
                 "is_verified_safe": "on",
+                "verification_evidence": "Synthetic admin destination inspection",
                 "is_featured": "on",
             },
         )
@@ -227,7 +229,7 @@ class TestCatalogDatabaseDrivenAcceptance:
                 "cancellation_policy": "Hủy trước 7 ngày hoàn 100%",
                 "weather_policy": "Dời lịch khi có bão",
                 "insurance_info": "Có bảo hiểm",
-                "status": TourStatus.PUBLISHED,
+                "status": TourStatus.DRAFT,
                 "is_featured": "on",
                 "rating_avg": "0.00",
                 "review_count": "0",
@@ -250,6 +252,8 @@ class TestCatalogDatabaseDrivenAcceptance:
         assert tour.base_price_vnd == 2950000
         assert tour.rating_avg == Decimal("0.00")
         assert tour.review_count == 0
+        assert tour.status == TourStatus.DRAFT
+        verify_test_tour(tour)
 
         # 4. Verify Django API returns the persisted Tour
         public_client = APIClient()
@@ -304,7 +308,7 @@ class TestCatalogDatabaseDrivenAcceptance:
         dest = Destination.objects.create(name="Tây Bắc", slug="tay-bac", province="Lào Cai")
         act = Activity.objects.create(name="Trekking", slug="trekking")
 
-        t_draft = Tour.objects.create(
+        t_draft = create_test_tour(
             partner=partner,
             destination=dest,
             title="Draft Tour Secret",
@@ -312,7 +316,7 @@ class TestCatalogDatabaseDrivenAcceptance:
             base_price_vnd=1000000,
             status=TourStatus.DRAFT,
         )
-        t_low = Tour.objects.create(
+        t_low = create_test_tour(
             partner=partner,
             destination=dest,
             title="Tour A Giá Thấp",
@@ -321,7 +325,7 @@ class TestCatalogDatabaseDrivenAcceptance:
             fitness_level=FitnessLevel.EASY,
             status=TourStatus.PUBLISHED,
         )
-        t_high = Tour.objects.create(
+        t_high = create_test_tour(
             partner=partner,
             destination=dest,
             title="Tour B Giá Cao",

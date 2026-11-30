@@ -6,7 +6,7 @@ export function toCard(t){return {
  difficulty:t.fitness_level||'Chưa cập nhật',duration:t.durationDays+' ngày',days:t.durationDays,
  elevation:'Chưa cập nhật',season:t.nextOpenDeparture?.startDate||'Chưa có lịch mở bán',
  departure:t.nextOpenDeparture?`${t.nextOpenDeparture.remainingSeats} chỗ trống`:'Chưa có lịch mở bán',
- gps:t.destination.latitude&&t.destination.longitude?`${t.destination.latitude}, ${t.destination.longitude}`:'Chưa cập nhật tọa độ',
+ gps:t.destination.isVerifiedSafe&&t.destination.latitude!=null&&t.destination.longitude!=null?`${t.destination.latitude}, ${t.destination.longitude}`:'Chưa cập nhật tọa độ',
  rating:t.verifiedReviewCount>0?String(t.verifiedRatingAvg):'Chưa có đánh giá',price:Number(t.basePriceVnd),defaultStyle:t.activities?.[0]?.name||'',
  image:safeImageUrl(t.coverImage?.url||t.destination.heroImageUrl),fallbackGrad:'linear-gradient(135deg,#157A74,#0F2419)',
  description:t.summary,highlights:(t.packages?.[0]?.benefits||[])

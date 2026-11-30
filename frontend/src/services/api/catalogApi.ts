@@ -1,6 +1,6 @@
 export interface Destination {
-  latitude?: string;
-  longitude?: string;
+  latitude?: string | null;
+  longitude?: string | null;
   id: string;
   name: string;
   slug: string;
@@ -63,7 +63,7 @@ export interface Tour {
   coverImage?: { url: string; altText: string };
   itineraries?: TourItinerary[];
   packages?: TourPackage[];
-  safetyRequirement?: {
+  safetyRequirements?: {
     verifiedOrganizer?: boolean;
     supervisorRatio?: string;
     insuranceIncluded?: boolean;

@@ -1,3 +1,4 @@
+from tests.safety_fixtures import create_test_tour
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
@@ -50,7 +51,7 @@ class TestSlice2AuthProfileAndFavorites:
             verification_status=PartnerVerificationStatus.VERIFIED,
         )
         dest = Destination.objects.create(name="Sa Pa", slug="sa-pa", province="Lào Cai")
-        tour = Tour.objects.create(
+        tour = create_test_tour(
             partner=partner,
             destination=dest,
             title="Trekking Sa Pa",
@@ -91,7 +92,7 @@ class TestSlice3AtomicBookingHoldAndConcurrency:
             slug=f"ta-nang-{partner_user.id.hex[:6]}",
             province="Lâm Đồng",
         )
-        tour = Tour.objects.create(
+        tour = create_test_tour(
             partner=partner,
             destination=dest,
             title="Trekking Tà Năng - Phan Dũng",

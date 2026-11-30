@@ -1,3 +1,4 @@
+from apps.catalog.safety import verify_destination, verify_safety, publish_tour
 from datetime import date, timedelta
 from typing import Any
 
@@ -61,6 +62,10 @@ class Command(BaseCommand):
                 },
             )
 
+            verifier, _ = User.objects.get_or_create(email="safety.demo@demo.healingtourism.vn", defaults={"role": UserRole.ADMIN, "is_demo_data": True})
+            verifier.set_unusable_password()
+            verifier.save(update_fields=["password"])
+
             activities_seed = [
                 ("mountain-trails", "Mountain Trails", "mountain", "Đi bộ đường mòn núi cao và rừng thông có hướng dẫn viên."),
                 ("crystal-clear-lakes", "Crystal Clear Lakes", "droplet", "Thiền bình minh bên hồ nước trong xanh và suối nguồn tự nhiên."),
@@ -101,6 +106,7 @@ class Command(BaseCommand):
                         "is_demo_data": True,
                     },
                 )
+                verify_destination(dest, actor=verifier, evidence="DEMO fixture only; not a real site inspection")
                 dest_map[slug] = dest
 
             tours_seed = [
@@ -121,7 +127,7 @@ class Command(BaseCommand):
                         "code": code,
                         "title": title,
                         "summary": summary,
-                        "description": f"{summary} Bao gồm hướng dẫn viên an toàn, bảo hiểm du lịch và chính sách hoàn hủy minh bạch.",
+                        "description": f"{summary} Dữ liệu minh họa; xem hồ sơ tổ chức, điều kiện tham gia và chính sách trước khi đặt.",
                         "duration_days": days,
                         "duration_nights": nights,
                         "base_price_vnd": price,
@@ -129,7 +135,7 @@ class Command(BaseCommand):
                         "max_age": 65,
                         "require_guardian_consent": True,
                         "fitness_level": fitness,
-                        "status": TourStatus.PUBLISHED,
+                        "status": TourStatus.DRAFT,
                         "is_featured": True,
                         "is_demo_data": True,
                     },
@@ -156,7 +162,7 @@ class Command(BaseCommand):
                     defaults={
                         "name": "Gói Tiêu Chuẩn",
                         "price_delta_vnd": 0,
-                        "benefits": ["Hướng dẫn viên an toàn", "Bảo hiểm du lịch", "Bữa ăn địa phương"],
+                        "benefits": ["Hướng dẫn viên (demo)", "Bữa ăn địa phương (demo)"],
                         "is_active": True,
                     },
                 )
@@ -165,10 +171,14 @@ class Command(BaseCommand):
                     defaults={
                         "verified_organizer": True,
                         "supervisor_ratio": "1:8",
-                        "insurance_included": True,
                         "weather_alert_active": False,
+                        "emergency_contact": "DEMO contact - not for emergencies",
+                        "insurance_included": False,
                     },
                 )
+                verify_safety(tour, actor=verifier, evidence="DEMO fixture only; not a real safety certification")
+                tour.refresh_from_db()
+                publish_tour(tour, actor=verifier)
                 start = date.today() + timedelta(days=10 + idx * 3)
                 TourDeparture.objects.update_or_create(
                     tour=tour,

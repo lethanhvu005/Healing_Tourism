@@ -47,6 +47,7 @@ export default function TourDetails() {
   const tour = query.data;
   const hasReviews = (tour.verifiedReviewCount ?? 0) > 0;
   const depId = tour.nextOpenDeparture?.id || tour.nextOpenDeparture?.departureId || "";
+  const safetyReady = Boolean(tour.safetyRequirements?.verifiedOrganizer && !tour.safetyRequirements?.weatherAlertActive);
 
   return (
     <main className="content page detail">
@@ -78,6 +79,7 @@ export default function TourDetails() {
           <button
             type="button"
             className="primary-button"
+            disabled={!safetyReady}
             onClick={() => navigate(`/checkout?tour=${encodeURIComponent(tour.slug)}&departureId=${encodeURIComponent(depId)}`)}
           >
             Đặt chỗ giữ vé (15 phút)
@@ -90,16 +92,17 @@ export default function TourDetails() {
         )}
         {favMsg && <span aria-live="polite">{favMsg}</span>}
       </div>
+      {!safetyReady && <p role="status">Chưa mở đặt chỗ: hồ sơ an toàn cần được xác minh hoặc hành trình đang có cảnh báo.</p>}
       <section className="detail-meta-grid" aria-label="Thông tin an toàn và chính sách">
         <div className="detail-box">
           <h2>Điều kiện tham gia & An toàn</h2>
           <p>
-            Độ tuổi phù hợp: {tour.min_age ?? 6} – {tour.max_age ?? 70} tuổi · Mức vận động: {tour.fitness_level || "EASY"}
+            Độ tuổi phù hợp: {tour.min_age ?? "Chưa cập nhật"} – {tour.max_age ?? "Chưa cập nhật"} tuổi · Mức vận động: {tour.fitness_level || "Chưa cập nhật"}
           </p>
-          {tour.safetyRequirement && (
+          {tour.safetyRequirements && (
             <p>
-              Tỷ lệ giám sát: {tour.safetyRequirement.supervisorRatio || "1:8"} ·{" "}
-              {tour.safetyRequirement.insuranceIncluded ? "Đã bao gồm bảo hiểm" : "Chưa kèm bảo hiểm"}
+              Tỷ lệ giám sát: {tour.safetyRequirements.supervisorRatio || "Chưa cập nhật"} ·{" "}
+              {tour.safetyRequirements.insuranceIncluded && safetyReady ? "Đã bao gồm bảo hiểm theo hồ sơ được xác nhận" : "Chưa có xác nhận bảo hiểm"}
             </p>
           )}
         </div>

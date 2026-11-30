@@ -1,6 +1,8 @@
 import uuid
 from typing import Any
 
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.text import slugify
 
@@ -19,7 +21,17 @@ class TourStatus(models.TextChoices):
     SUSPENDED_SAFETY = "SUSPENDED_SAFETY", "Suspended Safety"
 
 
-class Destination(models.Model):
+class VerificationRecord(models.Model):
+    verification_evidence = models.TextField(blank=True, default="")
+    verified_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="%(class)s_verifications")
+    verified_at = models.DateTimeField(null=True, blank=True)
+    verified_snapshot = models.CharField(max_length=64, blank=True, default="", editable=False)
+
+    class Meta:
+        abstract = True
+
+
+class Destination(VerificationRecord):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=150)
     slug = models.SlugField(max_length=180, unique=True)
@@ -28,9 +40,9 @@ class Destination(models.Model):
     summary = models.TextField(default="")
     description = models.TextField(default="")
     hero_image_url = models.CharField(max_length=500, default="/assets/images/destinations/default.webp")
-    latitude = models.DecimalField(max_digits=9, decimal_places=6, default="11.940419")
-    longitude = models.DecimalField(max_digits=9, decimal_places=6, default="108.458313")
-    is_verified_safe = models.BooleanField(default=True, db_index=True)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    is_verified_safe = models.BooleanField(default=False, db_index=True)
     is_featured = models.BooleanField(default=False, db_index=True)
     is_demo_data = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -42,6 +54,15 @@ class Destination(models.Model):
 
     def __str__(self) -> str:
         return f"{self.name} ({self.province})"
+
+    def save(self, *args, **kwargs):
+        from apps.catalog.safety import destination_snapshot
+        if self.verified_snapshot and self.verified_snapshot != destination_snapshot(self):
+            self.verified_at = self.verified_by = None
+            self.verified_snapshot = ""
+            if kwargs.get("update_fields"):
+                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"verified_at", "verified_by", "verified_snapshot"}
+        super().save(*args, **kwargs)
 
 
 class Activity(models.Model):
@@ -61,7 +82,25 @@ class Activity(models.Model):
         return self.name
 
 
+class TourQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        if "status" in kwargs:
+            raise ValidationError("Thay đổi trạng thái tour phải qua service kiểm duyệt và audit.")
+        return super().update(**kwargs)
+
+    def bulk_create(self, objs, **kwargs):
+        if any(obj.status == TourStatus.PUBLISHED for obj in objs):
+            raise ValidationError("Tạo tour nháp trước khi kiểm duyệt xuất bản.")
+        return super().bulk_create(objs, **kwargs)
+
+    def bulk_update(self, objs, fields, **kwargs):
+        if "status" in fields:
+            raise ValidationError("Thay đổi trạng thái tour phải qua service kiểm duyệt và audit.")
+        return super().bulk_update(objs, fields, **kwargs)
+
+
 class Tour(models.Model):
+    objects = TourQuerySet.as_manager()
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     partner = models.ForeignKey("partner.Partner", on_delete=models.RESTRICT, related_name="tours")
     destination = models.ForeignKey(Destination, on_delete=models.RESTRICT, related_name="tours")
@@ -96,11 +135,11 @@ class Tour(models.Model):
     weather_policy = models.TextField(
         default="Khi có cảnh báo thời tiết nguy hiểm, lịch khởi hành được dời hoặc hoàn tiền 100%."
     )
-    insurance_info = models.TextField(default="Bảo hiểm du lịch trọn gói mức 100.000.000 VND/khách.")
+    insurance_info = models.TextField(default="", blank=True)
     status = models.CharField(
         max_length=32,
         choices=TourStatus.choices,
-        default=TourStatus.PUBLISHED,
+        default=TourStatus.DRAFT,
         db_index=True,
     )
     is_featured = models.BooleanField(default=False, db_index=True)
@@ -122,11 +161,33 @@ class Tour(models.Model):
         ]
 
     def save(self, *args: Any, **kwargs: Any) -> None:
+        from django.db import transaction
+        from apps.catalog.safety import validate_publication, audit_publication, require_verifier, invalidate_changed_safety
+        actor = kwargs.pop("actor", None)
         if not self.slug:
             self.slug = f"{slugify(self.title)}-{str(self.id)[:6]}"
         if not self.code:
             self.code = f"HT-{str(self.id)[:8].upper()}"
-        super().save(*args, **kwargs)
+        with transaction.atomic():
+            previous = Tour.objects.select_for_update().filter(pk=self.pk).values_list("status", flat=True).first()
+            if self.status == TourStatus.PUBLISHED:
+                validate_publication(self, lock=True)
+                if previous != TourStatus.PUBLISHED:
+                    require_verifier(actor)
+            super().save(*args, **kwargs)
+            invalidate_changed_safety(self, actor=actor)
+            if previous != self.status:
+                audit_publication(self, actor, previous)
+
+    def clean(self):
+        super().clean()
+        if self.status == TourStatus.PUBLISHED and self.partner_id and self.destination_id:
+            from apps.catalog.safety import validate_publication
+            from config.exceptions import DomainError
+            try:
+                validate_publication(self)
+            except DomainError as exc:
+                raise ValidationError({"status": str(exc.detail)}) from exc
 
     def recalculate_rating(self) -> None:
         """Recalculate rating_avg and review_count strictly from persisted Review rows."""
@@ -135,7 +196,8 @@ class Tour(models.Model):
         agg = self.reviews.aggregate(avg=Avg("rating"), cnt=Count("id"))
         self.review_count = int(agg["cnt"] or 0)
         self.rating_avg = round(float(agg["avg"] or 0.0), 2) if self.review_count > 0 else "0.00"
-        self.save(update_fields=["rating_avg", "review_count", "updated_at"])
+        # Updating an aggregate is not a publication attempt (e.g. a completed trip later suspended).
+        Tour.objects.filter(pk=self.pk).update(rating_avg=self.rating_avg, review_count=self.review_count)
 
     def __str__(self) -> str:
         return f"{self.title} ({self.base_price_vnd} VND)"
@@ -221,18 +283,27 @@ class TourPackage(models.Model):
         return f"{self.tour.title} - {self.name} (+{self.price_delta_vnd} VND)"
 
 
-class SafetyRequirement(models.Model):
+class SafetyRequirement(VerificationRecord):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     tour = models.OneToOneField(Tour, on_delete=models.CASCADE, related_name="safety_requirement")
-    verified_organizer = models.BooleanField(default=True)
-    supervisor_ratio = models.CharField(max_length=30, default="1:8")
-    insurance_included = models.BooleanField(default=True)
+    verified_organizer = models.BooleanField(default=False)
+    supervisor_ratio = models.CharField(max_length=30, default="", blank=True)
+    insurance_included = models.BooleanField(default=False)
     weather_alert_active = models.BooleanField(default=False)
-    emergency_contact = models.CharField(max_length=80, default="1900-6868 (Trực cứu hộ 24/7)")
+    emergency_contact = models.CharField(max_length=80, default="", blank=True)
     medical_disclaimer = models.TextField(
         default="Hành trình tập trung nghỉ dưỡng tinh thần và kết nối thiên nhiên, không thay thế phác đồ điều trị y khoa."
     )
     updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        from apps.catalog.safety import safety_snapshot
+        if self.verified_snapshot and self.verified_snapshot != safety_snapshot(self.tour, self):
+            self.verified_at = self.verified_by = None
+            self.verified_snapshot = ""
+            if kwargs.get("update_fields"):
+                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"verified_at", "verified_by", "verified_snapshot"}
+        super().save(*args, **kwargs)
 
     class Meta:
         db_table = "safety_requirements"

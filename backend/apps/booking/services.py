@@ -1,3 +1,4 @@
+from apps.catalog.safety import validate_sale
 import hashlib
 import json
 import uuid
@@ -140,7 +141,8 @@ def create_atomic_booking_hold(
         if not departure:
             raise DomainError(detail="Không tìm thấy lịch khởi hành.", code="RESOURCE_NOT_FOUND", status_code=404)
 
-        tour = departure.tour
+        tour = validate_sale(departure.tour)
+        departure.tour = tour
         if tour.status != TourStatus.PUBLISHED or (
             tour.is_demo_data and not getattr(settings, "ALLOW_DEMO_DATA", False)
         ):

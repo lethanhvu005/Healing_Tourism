@@ -1,3 +1,4 @@
+from apps.catalog.safety import publish_tour, destination_verified
 from django.conf import settings
 from django.db.models import F, Q
 from drf_spectacular.utils import extend_schema
@@ -55,7 +56,7 @@ class TourListSearchView(generics.ListAPIView):
     def get_queryset(self):
         qs = (
             Tour.objects.filter(status=TourStatus.PUBLISHED)
-            .select_related("destination", "partner", "safety_requirement")
+            .select_related("destination", "partner__user", "safety_requirement")
             .prefetch_related("images", "departures", "activities")
         )
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
@@ -136,7 +137,7 @@ class TourDetailView(APIView):
     @extend_schema(responses={200: TourDetailSerializer})
     def get(self, request: Request, slug_or_id: str) -> Response:
         qs = (
-            Tour.objects.select_related("destination", "partner", "safety_requirement")
+            Tour.objects.select_related("destination", "partner__user", "safety_requirement")
             .prefetch_related("images", "itineraries", "packages", "departures", "activities")
         )
         tour = qs.filter(slug=slug_or_id).first()
@@ -178,7 +179,7 @@ class TourRelatedView(APIView):
         related = (
             Tour.objects.filter(status=TourStatus.PUBLISHED, destination=tour.destination)
             .exclude(id=tour.id)
-            .select_related("destination", "partner", "safety_requirement")
+            .select_related("destination", "partner__user", "safety_requirement")
         )
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
             related = related.filter(is_demo_data=False)
@@ -217,7 +218,7 @@ class DestinationDetailView(APIView):
             )
         data = DestinationSerializer(dest).data
         tours = Tour.objects.filter(destination=dest, status=TourStatus.PUBLISHED).select_related(
-            "destination", "partner", "safety_requirement"
+            "destination", "partner__user", "safety_requirement"
         )
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
             tours = tours.filter(is_demo_data=False)
@@ -233,7 +234,7 @@ class DestinationMapPoisView(APIView):
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
             qs = qs.filter(is_demo_data=False)
         dest = qs.first()
-        if not dest:
+        if not dest or not destination_verified(dest) or dest.latitude is None or dest.longitude is None:
             return Response({"data": [], "results": []})
         poi = {
             "id": str(dest.id),
@@ -242,8 +243,8 @@ class DestinationMapPoisView(APIView):
             "province": dest.province,
             "latitude": float(dest.latitude),
             "longitude": float(dest.longitude),
-            "isVerifiedSafe": dest.is_verified_safe,
-            "isSafetyVerifiedPoi": dest.is_verified_safe,
+            "isVerifiedSafe": destination_verified(dest),
+            "isSafetyVerifiedPoi": destination_verified(dest),
         }
         return Response({"data": [poi], "results": [poi]})
 
@@ -272,7 +273,7 @@ class ActivityDetailView(APIView):
             )
         data = ActivitySerializer(act).data
         tours = Tour.objects.filter(activities=act, status=TourStatus.PUBLISHED).select_related(
-            "destination", "partner", "safety_requirement"
+            "destination", "partner__user", "safety_requirement"
         )
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
             tours = tours.filter(is_demo_data=False)
@@ -284,7 +285,7 @@ class AdminTourListCreateView(APIView):
     permission_classes = [IsAdminOrSuperAdminUser]
 
     def get(self, request: Request) -> Response:
-        tours = Tour.objects.select_related("destination", "partner", "safety_requirement").all()
+        tours = Tour.objects.select_related("destination", "partner__user", "safety_requirement").all()
         data = TourListSerializer(tours, many=True).data
         return Response({"data": data, "results": data, "count": len(data)})
 
@@ -313,8 +314,10 @@ class AdminTourDetailView(APIView):
         if "title" in request.data:
             tour.title = request.data["title"]
         if "status" in request.data:
+            if request.data["status"] not in TourStatus.values:
+                raise DomainError(detail="Invalid tour status", code="VALIDATION_ERROR", status_code=400)
             tour.status = request.data["status"]
-        tour.save()
+        tour.save(actor=request.user)
 
         record_security_audit(
             request,
@@ -338,14 +341,7 @@ class AdminTourApproveView(APIView):
                 code="RESOURCE_NOT_FOUND",
                 status_code=status.HTTP_404_NOT_FOUND,
             )
-        if tour.partner.verification_status != PartnerVerificationStatus.VERIFIED:
-            raise DomainError(
-                detail="Đối tác chưa được xác minh pháp lý (VERIFIED), không thể xuất bản tour.",
-                code="PARTNER_NOT_VERIFIED",
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            )
-        tour.status = TourStatus.PUBLISHED
-        tour.save(update_fields=["status", "updated_at"])
+        publish_tour(tour, actor=request.user)
         record_security_audit(
             request,
             action="ADMIN_TOUR_APPROVED",

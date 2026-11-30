@@ -1,3 +1,4 @@
+from apps.catalog.safety import destination_verified, safety_verified
 from typing import Any
 
 from rest_framework import serializers
@@ -15,10 +16,21 @@ from apps.catalog.models import (
 
 class DestinationSerializer(serializers.ModelSerializer):
     heroImageUrl = serializers.CharField(source="hero_image_url", read_only=True)
-    isVerifiedSafe = serializers.BooleanField(source="is_verified_safe", read_only=True)
-    isSafetyVerifiedPoi = serializers.BooleanField(source="is_verified_safe", read_only=True)
+    isVerifiedSafe = serializers.SerializerMethodField()
+    isSafetyVerifiedPoi = serializers.SerializerMethodField()
     isFeatured = serializers.BooleanField(source="is_featured", read_only=True)
     isDemoData = serializers.BooleanField(source="is_demo_data", read_only=True)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["is_verified_safe"] = destination_verified(instance)
+        return data
+
+    def get_isVerifiedSafe(self, obj):
+        return destination_verified(obj)
+
+    def get_isSafetyVerifiedPoi(self, obj):
+        return destination_verified(obj)
 
     class Meta:
         model = Destination
@@ -122,6 +134,13 @@ class SafetyRequirementSerializer(serializers.ModelSerializer):
     emergencyContact = serializers.CharField(source="emergency_contact", read_only=True)
     medicalDisclaimer = serializers.CharField(source="medical_disclaimer", read_only=True)
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        confirmed = safety_verified(instance.tour, instance)
+        for key in ("verified_organizer", "verifiedOrganizer", "insurance_included", "insuranceIncluded"):
+            data[key] = bool(data[key] and confirmed)
+        return data
+
     class Meta:
         model = SafetyRequirement
         fields = [
@@ -189,9 +208,7 @@ class TourListSerializer(serializers.ModelSerializer):
         ]
 
     def get_safetySummary(self, obj: Tour) -> dict[str, Any]:
-        verified = True
-        if hasattr(obj, "safety_requirement"):
-            verified = obj.safety_requirement.verified_organizer
+        verified = safety_verified(obj)
         return {
             "fitnessLevel": obj.fitness_level,
             "minAge": obj.min_age,
@@ -237,6 +254,13 @@ class TourDetailSerializer(TourListSerializer):
     departures = serializers.SerializerMethodField()
     partner = serializers.SerializerMethodField()
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        safety = getattr(instance, "safety_requirement", None)
+        if not safety or not safety.insurance_included or not safety_verified(instance, safety):
+            data["insurance_info"] = ""
+        return data
+
     class Meta(TourListSerializer.Meta):
         fields = TourListSerializer.Meta.fields + [
             "description",
@@ -275,11 +299,11 @@ class TourDetailSerializer(TourListSerializer):
             "minAge": obj.min_age,
             "maxAge": obj.max_age,
             "requireGuardianConsent": obj.require_guardian_consent,
-            "verifiedOrganizer": sr.verified_organizer if sr else True,
-            "supervisorRatio": sr.supervisor_ratio if sr else "1:8",
-            "insuranceIncluded": sr.insurance_included if sr else True,
+            "verifiedOrganizer": bool(sr and sr.verified_organizer and safety_verified(obj, sr)),
+            "supervisorRatio": sr.supervisor_ratio if sr else "",
+            "insuranceIncluded": bool(sr and sr.insurance_included and safety_verified(obj, sr)),
             "weatherAlertActive": sr.weather_alert_active if sr else False,
-            "emergencyContact": sr.emergency_contact if sr else "1900-6868",
+            "emergencyContact": sr.emergency_contact if sr else "",
             "weatherCancellationPolicy": obj.weather_policy,
             "medicalDisclaimer": sr.medical_disclaimer if sr else "",
         }

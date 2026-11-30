@@ -1,3 +1,4 @@
+from tests.safety_fixtures import create_test_tour
 import time
 
 import pytest
@@ -26,7 +27,7 @@ class TestCsrfAndAdminMfaSecurity:
             verification_status=PartnerVerificationStatus.VERIFIED,
         )
         dest = Destination.objects.create(name="Đà Lạt", slug="csrf-da-lat", province="Lâm Đồng")
-        tour = Tour.objects.create(
+        tour = create_test_tour(
             partner=partner,
             destination=dest,
             code="CSRF-T1",
@@ -87,7 +88,7 @@ class TestCsrfAndAdminMfaSecurity:
             verification_status=PartnerVerificationStatus.VERIFIED,
         )
         dest = Destination.objects.create(name="Sa Pa", slug="mfa-sapa", province="Lào Cai")
-        tour = Tour.objects.create(
+        tour = create_test_tour(
             partner=partner,
             destination=dest,
             code="MFA-T1",

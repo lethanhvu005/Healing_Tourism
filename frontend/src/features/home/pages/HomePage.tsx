@@ -173,7 +173,7 @@ export default function Home() {
               </svg>
               <span className="ht-stat-number">{toursQuery.isLoading ? "…" : (toursQuery.data?.meta.totalItems ?? tours.length)}</span>
             </div>
-            <div className="ht-stat-label">Verified Tours</div>
+            <div className="ht-stat-label">Hành trình</div>
           </div>
 
           <div className="ht-stat-divider" aria-hidden="true" />

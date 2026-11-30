@@ -1,3 +1,6 @@
+from django.db import transaction
+from apps.catalog.safety import validate_sale
+from apps.booking.services import _validate_guest_eligibility
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
@@ -60,6 +63,7 @@ class BookingQuoteView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(request=QuoteRequestSerializer)
+    @transaction.atomic
     def post(self, request: Request) -> Response:
         ser = QuoteRequestSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -67,6 +71,8 @@ class BookingQuoteView(APIView):
         departure = TourDeparture.objects.select_related("tour").filter(id=d["departureId"]).first()
         if not departure:
             raise DomainError(detail="Không tìm thấy lịch khởi hành.", code="RESOURCE_NOT_FOUND", status_code=404)
+        departure.tour = validate_sale(departure.tour)
+        _validate_guest_eligibility(departure.tour, d["guests"])
         package = None
         if d.get("packageId"):
             package = TourPackage.objects.filter(id=d["packageId"], tour=departure.tour, is_active=True).first()
