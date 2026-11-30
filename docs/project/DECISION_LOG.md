@@ -94,3 +94,15 @@
   - **Session & Cookie Security**: Sử dụng **Django Session Authentication** với cookie `HttpOnly=True`, `SameSite='Lax'` (`Secure=True` trên HTTPS/Production), thời gian sống phiên rõ ràng và thu hồi phiên ngay khi đổi mật khẩu/đăng xuất/khóa tài khoản.
   - **CSRF Protection**: Bật đầy đủ `CsrfViewMiddleware` của Django; Frontend đọc CSRF token qua endpoint khởi tạo `/api/v1/auth/csrf/` (hoặc cookie `csrftoken` cùng origin) và gửi kèm header `X-CSRFToken` trên mọi request `POST`/`PUT`/`PATCH`/`DELETE`. Tuyệt đối không dùng `@csrf_exempt` cho các API của trình duyệt (ngoại trừ endpoint nhận Webhook từ cổng thanh toán nơi bắt buộc xác minh chữ ký `HMAC-SHA256` trên raw body).
   - **Defense-in-Depth**: CORS giới hạn chặt theo `CORS_ALLOWED_ORIGINS`; Production bắt buộc `DEBUG=False`, `ALLOWED_HOSTS` tường minh, `SECURE_SSL_REDIRECT`, `HSTS`, `CSP`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`. Route guard ở React Router chỉ phục vụ UX, mọi quyền hạn đều kiểm tra bắt buộc tại Django DRF Permission classes (`Role + Ownership + Tenant`).
+
+---
+
+## ADR-009: Real Database-Driven Development & Zero Production Mock Fallback
+- **Ngày**: 2026-11-30
+- **Trạng thái**: `ACCEPTED`
+- **Bối cảnh**: Mọi dữ liệu nghiệp vụ (Tours, Destinations, Activities, Departures, Inventory, Bookings, Payments, Refunds, Reviews, CMS, Settings) phải được quản lý tập trung tại PostgreSQL 16 thông qua Django REST API.
+- **Quyết định**:
+  - **PostgreSQL Single Source of Truth**: Cấm hardcode dữ liệu nghiệp vụ trong Python hoặc React; cấm tự động fallback sang dữ liệu giả khi API lỗi.
+  - **Production Demo Guard**: Biến cấu hình `ALLOW_DEMO_DATA` mặc định là `False` trên `base.py` và `prod.py`; mọi API công khai lọc `is_demo_data=False` khi `ALLOW_DEMO_DATA=False`, và lệnh `python manage.py seed_demo` bị chặn hoàn toàn khi `DEBUG=False` và `ALLOW_DEMO_DATA=False`.
+  - **Real Rating Origin**: `Tour.rating_avg` mặc định là `0.00` (`review_count=0`) và chỉ được tính lại từ bảng `reviews` thực tế qua `Tour.recalculate_rating()`.
+  - **Definition of Done**: Mọi chức năng nghiệp vụ chỉ đạt `DONE` sau khi vượt qua kiểm chứng End-to-End Database-Driven trên PostgreSQL thực tế.
