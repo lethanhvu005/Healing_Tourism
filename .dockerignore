@@ -1,0 +1,36 @@
+# Git & VCS
+.git/
+.gitignore
+.github/
+
+# Environments & Secrets
+.env
+.env.*
+!.env.example
+
+# Python / Backend
+backend/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+coverage/
+
+# Databases & Logs
+pgdata/
+*.sqlite3
+*.log
+
+# Documentation & Prototypes (not needed in runtime images)
+docs/
+SRS.docx
+index.html
+index_bottom.html
+styles.css
+background.jpg
+assets/
