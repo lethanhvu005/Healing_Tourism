@@ -1,0 +1,131 @@
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers, status
+from rest_framework.permissions import AllowAny
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.booking.models import Booking
+from apps.booking.services import calculate_server_quote, create_atomic_booking_hold
+from apps.catalog.models import TourPackage
+from apps.identity.models import UserRole
+from apps.identity.permissions import IsAuthenticatedUser
+from apps.inventory.models import TourDeparture
+from config.exceptions import DomainError
+
+
+class GuestInputSerializer(serializers.Serializer):
+    fullName = serializers.CharField(max_length=150)
+    age = serializers.IntegerField(min_value=0, max_value=120)
+    guardianName = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
+    guardianConsentConfirmed = serializers.BooleanField(required=False, default=False)
+    medicalNotes = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class QuoteRequestSerializer(serializers.Serializer):
+    departureId = serializers.UUIDField()
+    packageId = serializers.UUIDField(required=False, allow_null=True)
+    guests = GuestInputSerializer(many=True)
+
+
+class CreateHoldRequestSerializer(serializers.Serializer):
+    departureId = serializers.UUIDField()
+    packageId = serializers.UUIDField(required=False, allow_null=True)
+    guests = GuestInputSerializer(many=True)
+    contactName = serializers.CharField(max_length=150)
+    contactEmail = serializers.EmailField()
+    contactPhone = serializers.CharField(max_length=30)
+
+
+def _serialize_booking(booking: Booking) -> dict:
+    return {
+        "id": str(booking.id),
+        "bookingCode": booking.booking_code,
+        "status": booking.status,
+        "guestCount": booking.guest_count,
+        "totalAmountVnd": booking.total_amount_vnd,
+        "discountAmountVnd": booking.discount_amount_vnd,
+        "finalAmountVnd": booking.final_amount_vnd,
+        "priceSnapshot": booking.price_snapshot_jsonb,
+        "policySnapshot": booking.policy_snapshot_jsonb,
+        "contactName": booking.contact_name,
+        "contactEmail": booking.contact_email,
+        "contactPhone": booking.contact_phone,
+        "holdExpiresAt": booking.hold.expires_at.isoformat() if booking.hold else None,
+        "createdAt": booking.created_at.isoformat(),
+    }
+
+
+class BookingQuoteView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=QuoteRequestSerializer)
+    def post(self, request: Request) -> Response:
+        ser = QuoteRequestSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = ser.validated_data
+        departure = TourDeparture.objects.select_related("tour").filter(id=d["departureId"]).first()
+        if not departure:
+            raise DomainError(detail="Không tìm thấy lịch khởi hành.", code="RESOURCE_NOT_FOUND", status_code=404)
+        package = None
+        if d.get("packageId"):
+            package = TourPackage.objects.filter(id=d["packageId"], tour=departure.tour, is_active=True).first()
+            if not package:
+                raise DomainError(detail="Gói dịch vụ không hợp lệ.", code="INVALID_PACKAGE", status_code=400)
+        quote = calculate_server_quote(departure=departure, package=package, guests=d["guests"])
+        return Response({"data": quote, **quote})
+
+
+class BookingHoldCreateView(APIView):
+    permission_classes = [IsAuthenticatedUser]
+
+    @extend_schema(request=CreateHoldRequestSerializer)
+    def post(self, request: Request) -> Response:
+        ser = CreateHoldRequestSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = ser.validated_data
+        idem_key = request.headers.get("Idempotency-Key") or request.headers.get("X-Idempotency-Key") or ""
+        booking, replayed = create_atomic_booking_hold(
+            user=request.user,
+            departure_id=str(d["departureId"]),
+            package_id=str(d["packageId"]) if d.get("packageId") else None,
+            guests=d["guests"],
+            contact_name=d["contactName"],
+            contact_email=d["contactEmail"],
+            contact_phone=d["contactPhone"],
+            idempotency_key=idem_key,
+            correlation_id=getattr(request, "correlation_id", None),
+        )
+        payload = _serialize_booking(booking)
+        payload["idempotentReplay"] = replayed
+        return Response({"data": payload, **payload}, status=status.HTTP_200_OK if replayed else status.HTTP_201_CREATED)
+
+
+class BookingDetailView(APIView):
+    permission_classes = [IsAuthenticatedUser]
+
+    def get(self, request: Request, booking_id: str) -> Response:
+        booking = Booking.objects.select_related("hold", "departure", "departure__tour").filter(id=booking_id).first()
+        if not booking:
+            raise DomainError(detail="Không tìm thấy đơn đặt tour.", code="RESOURCE_NOT_FOUND", status_code=404)
+        if booking.user_id != request.user.id and request.user.role not in (
+            UserRole.STAFF,
+            UserRole.ADMIN,
+            UserRole.SUPER_ADMIN,
+        ):
+            raise DomainError(
+                detail="Bạn không có quyền xem đơn đặt tour này.",
+                code="FORBIDDEN_OBJECT",
+                status_code=status.HTTP_403_FORBIDDEN,
+            )
+        payload = _serialize_booking(booking)
+        return Response({"data": payload, **payload})
+
+
+class MyBookingsListView(APIView):
+    permission_classes = [IsAuthenticatedUser]
+
+    def get(self, request: Request) -> Response:
+        bookings = Booking.objects.select_related("hold", "departure", "departure__tour").filter(user=request.user)
+        data = [_serialize_booking(b) for b in bookings]
+        return Response({"data": data, "results": data, "count": len(data)})

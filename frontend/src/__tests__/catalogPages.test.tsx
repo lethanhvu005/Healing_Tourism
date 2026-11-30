@@ -24,12 +24,20 @@ describe("Database-driven Catalog UI", () => {
   it("renders Empty State when database returns zero tours (no hardcoded fallback)", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({ results: [], meta: { page: 1, pageSize: 9, totalItems: 0, totalPages: 1 }, empty_state: true }),
-          { status: 200 },
-        ),
-      ),
+      vi.fn().mockImplementation((url: string) => {
+        if (url.includes("/auth/me/")) {
+          return Promise.resolve(new Response(JSON.stringify({ detail: "Unauthorized" }), { status: 401 }));
+        }
+        if (url.includes("/catalog/tours/")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({ results: [], meta: { page: 1, pageSize: 9, totalItems: 0, totalPages: 1 }, empty_state: true }),
+              { status: 200 },
+            ),
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify({ data: [] }), { status: 200 }));
+      }),
     );
 
     renderApp("/tours");
@@ -39,30 +47,40 @@ describe("Database-driven Catalog UI", () => {
   });
 
   it("renders Error State with Retry button when API is unavailable (no mock data fallback)", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockRejectedValueOnce(new Error("Network down"))
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            results: [
-              {
-                id: "t1",
-                title: "Tour Thực Từ PostgreSQL",
-                slug: "tour-thuc-pg",
-                summary: "Mô tả thật",
-                basePriceVnd: 2500000,
-                durationDays: 2,
-                verifiedReviewCount: 0,
-                destination: { id: "d1", name: "Đà Lạt", slug: "da-lat", province: "Lâm Đồng", summary: "", description: "" },
-              },
-            ],
-            meta: { page: 1, pageSize: 9, totalItems: 1, totalPages: 1 },
-            empty_state: false,
-          }),
-          { status: 200 },
-        ),
-      );
+    let toursAttempts = 0;
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url.includes("/auth/me/")) {
+        return Promise.resolve(new Response(JSON.stringify({ detail: "Unauthorized" }), { status: 401 }));
+      }
+      if (url.includes("/catalog/tours/")) {
+        toursAttempts += 1;
+        if (toursAttempts === 1) {
+          return Promise.reject(new Error("Network down"));
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              results: [
+                {
+                  id: "t1",
+                  title: "Tour Thực Từ PostgreSQL",
+                  slug: "tour-thuc-pg",
+                  summary: "Mô tả thật",
+                  basePriceVnd: 2500000,
+                  durationDays: 2,
+                  verifiedReviewCount: 0,
+                  destination: { id: "d1", name: "Đà Lạt", slug: "da-lat", province: "Lâm Đồng", summary: "", description: "" },
+                },
+              ],
+              meta: { page: 1, pageSize: 9, totalItems: 1, totalPages: 1 },
+              empty_state: false,
+            }),
+            { status: 200 },
+          ),
+        );
+      }
+      return Promise.resolve(new Response(JSON.stringify({ data: [] }), { status: 200 }));
+    });
     vi.stubGlobal("fetch", fetchMock);
 
     renderApp("/");

@@ -27,6 +27,8 @@ def readiness(request):
     )
 
 
+from apps.booking.views import MyBookingsListView
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/health/", health),
@@ -36,4 +38,7 @@ urlpatterns = [
     path("api/v1/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("api/v1/auth/", include("apps.identity.urls")),
     path("api/v1/catalog/", include("apps.catalog.urls")),
+    path("api/v1/me/favorites/", include("apps.content.urls")),
+    path("api/v1/me/bookings/", MyBookingsListView.as_view()),
+    path("api/v1/bookings/", include("apps.booking.urls")),
 ]

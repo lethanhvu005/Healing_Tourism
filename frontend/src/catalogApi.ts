@@ -68,7 +68,7 @@ export interface Tour {
     emergencyContact?: string;
     medicalDisclaimer?: string;
   } | null;
-  nextOpenDeparture?: { startDate: string; remainingSeats: number } | null;
+  nextOpenDeparture?: { id?: string; departureId?: string; startDate: string; endDate?: string; remainingSeats: number } | null;
   isDemoData?: boolean;
 }
 

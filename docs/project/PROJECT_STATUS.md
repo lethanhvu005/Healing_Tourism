@@ -1,8 +1,8 @@
 # PROJECT STATUS & AGENT CHECKPOINTS — HEALING TOURISM
 
-> **Cập nhật lần cuối**: 2026-11-29T22:01:30+07:00  
+> **Cập nhật lần cuối**: 2026-11-30T10:27:00+07:00  
 > **Repository**: `https://github.com/lethanhvu005/Healing_Tourism`  
-> **Current Branch**: `main` (Verified Default Branch) | **HEAD Commit**: `9c3cf16`
+> **Current Branch**: `feat/vertical-slice-catalog` | **Recovered & Verified**
 
 ---
 
@@ -16,8 +16,8 @@
 | **Phase 03** | Database Architecture, ERD và Data Dictionary | `PG-03` | `DONE` | 100% | `docs/architecture/DATABASE_ERD_AND_DATA_DICTIONARY.md` (`73.3 KB`, `960` dòng, 36 bảng PostgreSQL) — Đã được `qa-security-devops` kiểm định `PASSED`. |
 | **Phase 04** | UI/UX, Design System và User Flow | `PG-04` | `DONE` | 100% | `docs/design-system/DESIGN_SYSTEM_AND_USER_FLOWS.md` (`96.4 KB`, `924` dòng, 22 components, 26 trang) — Đã được `qa-security-devops` kiểm định `PASSED`. |
 | **Phase 05** | API Contract & Master QA/Security Plan | `PG-05` | `DONE` | 100% | `docs/api/API_CONTRACT_SPECIFICATION.md` (`47.1 KB`, `564` dòng) & `docs/qa/MASTER_TEST_AND_SECURITY_PLAN.md` (`100.3 KB`, `911` dòng) — Kiểm định `PASSED`. |
-| **Phase 06** | Project Foundation và CI/CD | `PG-06` | `READY` | 0% | `TASK-0601` đã mở khóa sang `READY` (Chờ người dùng phê duyệt khởi tạo stack Django 5.2 LTS + DRF + ReactJS/Vite + TypeScript + Tailwind theo Mục 13 Decision Boundaries). |
-| **Phase 07** | Vertical Slice Development | `PG-07` | `BACKLOG` | 0% | `TASK-0701`..`TASK-0707` (7 Vertical Slices từ Catalog đến Partner Portal). |
+| **Phase 06** | Project Foundation và CI/CD | `PG-06` | `DONE` | 100% | Django 5.2 LTS + DRF + React/Vite + PostgreSQL 16 + CI `.github/workflows/ci.yml` (`main` & `feat/**`). |
+| **Phase 07** | Vertical Slice Development | `PG-07` | `IN_PROGRESS` | 43% | `TASK-0701` (Catalog/Destinations/Search), `TASK-0702` (Auth/RBAC/Profile/Favorites), `TASK-0703` (Departures/Inventory/Atomic Booking Holds) `DONE`. Tiếp theo: `TASK-0704` (Payment/Refund/Reconcile). |
 | **Phase 08** | Integration Testing | `PG-08` | `BACKLOG` | 0% | `TASK-0801` (Kiểm thử tích hợp 16 kịch bản bắt buộc `TC-01`..`TC-16`). |
 | **Phase 09** | Security Review | `PG-09` | `BACKLOG` | 0% | `TASK-0901` (Kiểm định bảo mật OWASP ASVS Level 2 & Privacy Compliance). |
 | **Phase 10** | Performance Optimization và Load Testing | `PG-10` | `BACKLOG` | 0% | `TASK-1001` (Tối ưu CWV, truy vấn DB & k6 Load Test `1.000 CCU` / `2.000 Spike` trên staging). |

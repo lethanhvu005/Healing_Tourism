@@ -155,6 +155,67 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserMe'
           description: ''
+  /api/v1/bookings/{booking_id}/:
+    get:
+      operationId: bookings_retrieve
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/bookings/holds/:
+    post:
+      operationId: bookings_holds_create
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHoldRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateHoldRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateHoldRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/bookings/quote/:
+    post:
+      operationId: bookings_quote_create
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
   /api/v1/catalog/activities/:
     get:
       operationId: catalog_activities_list
@@ -370,6 +431,72 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/v1/me/bookings/:
+    get:
+      operationId: me_bookings_retrieve
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/me/favorites/:
+    get:
+      operationId: me_favorites_list
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TourList'
+          description: ''
+    post:
+      operationId: me_favorites_create
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FavoriteCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FavoriteCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FavoriteCreateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TourList'
+          description: ''
+  /api/v1/me/favorites/{tour_id}/:
+    delete:
+      operationId: me_favorites_destroy
+      parameters:
+      - in: path
+        name: tour_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     Activity:
@@ -405,6 +532,39 @@ components:
       - isDemoData
       - name
       - slug
+    CreateHoldRequestRequest:
+      type: object
+      properties:
+        departureId:
+          type: string
+          format: uuid
+        packageId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        guests:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuestInputRequest'
+        contactName:
+          type: string
+          minLength: 1
+          maxLength: 150
+        contactEmail:
+          type: string
+          format: email
+          minLength: 1
+        contactPhone:
+          type: string
+          minLength: 1
+          maxLength: 30
+      required:
+      - contactEmail
+      - contactName
+      - contactPhone
+      - departureId
+      - guests
     DeleteAccountRequestRequest:
       type: object
       properties:
@@ -480,6 +640,16 @@ components:
       - name
       - province
       - slug
+    FavoriteCreateRequest:
+      type: object
+      properties:
+        tourId:
+          type: string
+          format: uuid
+        tourSlug:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
     FitnessLevelEnum:
       enum:
       - EASY
@@ -490,6 +660,30 @@ components:
         * `EASY` - Easy
         * `MODERATE` - Moderate
         * `CHALLENGING` - Challenging
+    GuestInputRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 150
+        age:
+          type: integer
+          maximum: 120
+          minimum: 0
+        guardianName:
+          type: string
+          default: ''
+          maxLength: 150
+        guardianConsentConfirmed:
+          type: boolean
+          default: false
+        medicalNotes:
+          type: string
+          default: ''
+      required:
+      - age
+      - fullName
     LoginRequestRequest:
       type: object
       properties:
@@ -697,6 +891,24 @@ components:
       required:
       - full_name
       - transactionalConsent
+    QuoteRequestRequest:
+      type: object
+      properties:
+        departureId:
+          type: string
+          format: uuid
+        packageId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        guests:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuestInputRequest'
+      required:
+      - departureId
+      - guests
     RegisterRequestRequest:
       type: object
       properties:

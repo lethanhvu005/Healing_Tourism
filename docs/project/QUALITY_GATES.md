@@ -29,19 +29,19 @@
 
 | Mã TC | Kịch bản kiểm thử bắt buộc (SRS Mục 18) | Yêu cầu liên quan | Trạng thái Spec/Test Plan | Trạng thái Thực thi Code | Bằng chứng (Command / File) |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| `TC-01` | Khách tìm kiếm tour không tồn tại (Empty State + Reset filter) | `FR-03`, `FR-09`, `NFR-07` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
+| `TC-01` | Khách tìm kiếm tour không tồn tại (Empty State + Reset filter) | `FR-03`, `FR-09`, `NFR-07` | `SPECIFIED` | `PASS` | `pytest backend/tests/test_catalog_database_driven.py`, `vitest`, `playwright` |
 | `TC-02` | Lịch khởi hành hết chỗ (Chặn đặt, hiển thị `Sold Out`) | `FR-14`, `FR-17` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
-| `TC-03` | Hai khách đặt cùng một chỗ cuối cùng tại cùng thời điểm (`1` thành công, `1` nhận `409 Conflict`, `0` oversell trên PostgreSQL) | `FR-14`, `FR-17` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
+| `TC-03` | Hai khách đặt cùng một chỗ cuối cùng tại cùng thời điểm (`1` thành công, `1` nhận `409 Conflict`, `0` oversell trên PostgreSQL) | `FR-14`, `FR-17` | `SPECIFIED` | `PASS` | `pytest backend/tests/test_auth_and_booking_holds.py::TestSlice3AtomicBookingHoldAndConcurrency::test_tc03_last_seat_race_concurrency_zero_overbooking_on_postgres` |
 | `TC-04` | Mã giảm giá không hợp lệ / hết hạn / hết lượt dùng | `FR-19`, `FR-38` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
 | `TC-05` | Thanh toán thất bại (Giữ trạng thái chờ trong TTL hoặc cho phép thử lại an toàn) | `FR-20`, `FR-22` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
 | `TC-06` | Webhook thanh toán bị gửi lặp nhiều lần (Idempotent theo `provider_event_id`) | `FR-22`, `NFR-02` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
 | `TC-07` | Số tiền thanh toán trong webhook không khớp với đơn hàng (`EXCEPTION_RECONCILE`) | `FR-19`, `FR-22` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
-| `TC-08` | Đơn hết hạn giữ chỗ (Tự động thu hồi chỗ; nếu webhook tới muộn thì đưa vào đối soát ngoại lệ) | `FR-17`, `FR-20`, `FR-22` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
+| `TC-08` | Đơn hết hạn giữ chỗ (Tự động thu hồi chỗ; nếu webhook tới muộn thì đưa vào đối soát ngoại lệ) | `FR-17`, `FR-20`, `FR-22` | `SPECIFIED` | `PASS` | `pytest backend/tests/test_auth_and_booking_holds.py::TestSlice3AtomicBookingHoldAndConcurrency::test_tc08_tc13_tc15_tc16_idempotency_guardian_expiry_and_price_snapshot` (phần thu hồi hold hết hạn; phần webhook muộn ở Slice 4) |
 | `TC-09` | Khách hủy tour (Kiểm tra snapshot chính sách hủy, tính tiền hoàn dự kiến) | `FR-20`, `FR-23` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
 | `TC-10` | Hoàn tiền một phần hoặc nhiều lần (Tổng tiền hoàn lũy kế `<=` số tiền thực thu) | `FR-23`, `FR-35` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
 | `TC-11` | Đối tác truy cập dữ liệu của đối tác khác (Chặn cross-tenant IDOR tại server `403`/`404`) | `FR-37`, `FR-41`, `FR-42` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
 | `TC-12` | Người dùng truy cập trái phép trang quản trị `/admin` (Chặn `401`/`403` + ghi `audit_logs`) | `FR-41`, `NFR-02` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
-| `TC-13` | Mất kết nối mạng hoặc bấm đúp khi đặt tour (Bảo toàn dữ liệu form + `Idempotency-Key` chống tạo đơn trùng) | `FR-17`, `NFR-07` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
+| `TC-13` | Mất kết nối mạng hoặc bấm đúp khi đặt tour (Bảo toàn dữ liệu form + `Idempotency-Key` chống tạo đơn trùng) | `FR-17`, `NFR-07` | `SPECIFIED` | `PASS` | `pytest backend/tests/test_auth_and_booking_holds.py` |
 | `TC-14` | Tour bị hủy do điều kiện tổ chức / thời tiết không bảo đảm (Chặn bán mới + kích hoạt thông báo & hoàn tiền) | Section 13, `FR-23`, `FR-30` | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
-| `TC-15` | Khách không đáp ứng điều kiện tham gia / độ tuổi / thiếu xác nhận giám hộ (Chặn đặt tại server) | `FR-11`, `FR-16`, `FR-18`, Sec 13 | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
-| `TC-16` | Quản trị viên chỉnh sửa giá sau khi khách đã đặt (Đơn cũ giữ nguyên 100% snapshot giá & chính sách) | `FR-19`, Section 15 | `SPECIFIED` | `TESTING` | `pytest backend/tests/test_srs_16_scenarios.py` |
+| `TC-15` | Khách không đáp ứng điều kiện tham gia / độ tuổi / thiếu xác nhận giám hộ (Chặn đặt tại server) | `FR-11`, `FR-16`, `FR-18`, Sec 13 | `SPECIFIED` | `PASS` | `pytest backend/tests/test_auth_and_booking_holds.py` |
+| `TC-16` | Quản trị viên chỉnh sửa giá sau khi khách đã đặt (Đơn cũ giữ nguyên 100% snapshot giá & chính sách) | `FR-19`, Section 15 | `SPECIFIED` | `PASS` | `pytest backend/tests/test_auth_and_booking_holds.py` |
