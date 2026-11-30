@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMyBookings } from "../../../services/api/authBookingApi";
 import { privateQueryKeys, useAuthSession } from "../../../services/api/queryKeys";
@@ -42,7 +42,8 @@ export default function MyBookingsPage() {
               <p>
                 {b.priceSnapshot?.tourTitle} · Khởi hành: {b.priceSnapshot?.startDate} · {b.guestCount} khách
               </p>
-              <strong>Tổng thanh toán (snapshot): {formatVnd(b.finalAmountVnd)}</strong>
+              <strong>Tổng tiền đã ghi nhận: {formatVnd(b.finalAmountVnd)}</strong>
+              <p><Link to={`/my-bookings/${b.id}`}>Xem chi tiết đơn</Link></p>
             </article>
           ))}
         </div>

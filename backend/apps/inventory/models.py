@@ -23,6 +23,7 @@ class TourDeparture(models.Model):
     tour = models.ForeignKey("catalog.Tour", on_delete=models.CASCADE, related_name="departures")
     start_date = models.DateField(db_index=True)
     end_date = models.DateField()
+    booking_cutoff_at = models.DateTimeField(null=True, blank=True)
     max_capacity = models.PositiveIntegerField()
     confirmed_seats = models.PositiveIntegerField(default=0)
     active_hold_seats = models.PositiveIntegerField(default=0)
@@ -75,3 +76,14 @@ class InventoryHold(models.Model):
             models.CheckConstraint(condition=models.Q(seats__gt=0), name="chk_hold_seats_positive"),
             models.UniqueConstraint(fields=["user", "idempotency_key"], name="uq_hold_user_idempotency"),
         ]
+
+
+class MaintenanceHeartbeat(models.Model):
+    name = models.CharField(max_length=80, primary_key=True)
+    last_started_at = models.DateTimeField(null=True)
+    last_finished_at = models.DateTimeField(null=True)
+    last_error = models.CharField(max_length=80, blank=True, default="")
+    released_count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "maintenance_heartbeats"

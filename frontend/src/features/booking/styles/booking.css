@@ -1,0 +1,12 @@
+.checkout-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+.checkout-fields, .checkout-guest { min-width: 0; border: 1px solid #d6e3d5; border-radius: 16px; padding: 24px; display: grid; gap: 12px; }
+.checkout-fields legend, .checkout-guest legend { font-weight: 700; padding: 0 8px; }
+.checkout-fields label { font-weight: 600; }
+.checkout-fields input:not([type=checkbox]), .checkout-fields select { width: 100%; min-width: 0; padding: 12px; border: 1px solid #c4d7c4; border-radius: 8px; background: #fff; color: #153526; font: inherit; }
+.checkout-guest { margin: 12px 0; background: #f8fbf7; }
+.checkout-summary { position: sticky; top: 110px; display: grid; gap: 16px; overflow-wrap: anywhere; }
+.checkout-summary .checkbox-row { align-items: flex-start; }
+.checkout-total { font-size: 1.8rem; color: #206d40; }
+.checkout-page button:disabled { opacity: .55; cursor: not-allowed; }
+.booking-history { display: grid; gap: 12px; padding-left: 24px; }
+@media (max-width: 800px) { .checkout-layout { grid-template-columns: minmax(0, 1fr); } .checkout-summary { position: static; } .checkout-fields, .checkout-guest { padding: 16px; } }

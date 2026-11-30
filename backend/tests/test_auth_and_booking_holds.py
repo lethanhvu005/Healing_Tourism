@@ -138,7 +138,7 @@ class TestSlice3AtomicBookingHoldAndConcurrency:
                     "guests": [{"fullName": user.email, "age": 26}],
                     "contactName": user.email,
                     "contactEmail": user.email,
-                    "contactPhone": "0909000111",
+                    "contactPhone": "0909000111", "termsAccepted": True,
                 },
                 format="json",
                 HTTP_IDEMPOTENCY_KEY=key,
@@ -174,7 +174,7 @@ class TestSlice3AtomicBookingHoldAndConcurrency:
                 "guests": [{"fullName": "Bé An", "age": 14}],
                 "contactName": "Phụ huynh",
                 "contactEmail": "booker@healing.test",
-                "contactPhone": "0909111222",
+                "contactPhone": "0909111222", "termsAccepted": True,
             },
             format="json",
             HTTP_IDEMPOTENCY_KEY="idem-underage-1",
@@ -188,7 +188,7 @@ class TestSlice3AtomicBookingHoldAndConcurrency:
             "guests": [{"fullName": "Trần Văn Bình", "age": 28}],
             "contactName": "Trần Văn Bình",
             "contactEmail": "booker@healing.test",
-            "contactPhone": "0909111222",
+            "contactPhone": "0909111222", "termsAccepted": True,
         }
         created = client.post("/api/v1/bookings/holds/", payload, format="json", HTTP_IDEMPOTENCY_KEY="idem-valid-1")
         assert created.status_code == 201

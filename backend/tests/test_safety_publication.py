@@ -132,7 +132,7 @@ def test_unsafe_tour_blocks_both_quote_and_hold_without_consuming_seats(draft, c
     client = APIClient()
     client.force_authenticate(User.objects.create_user(email="guest@example.test"))
     payload = {"departureId": str(departure.pk), "guests": [{"fullName": "Synthetic guest", "age": 25}],
-        "contactName": "Synthetic contact", "contactEmail": "contact@example.test", "contactPhone": "test-contact"}
+        "contactName": "Synthetic contact", "contactEmail": "contact@example.test", "contactPhone": "test-contact", "termsAccepted": True}
     for path in ("quote", "holds"):
         response = client.post(f"/api/v1/bookings/{path}/", payload, format="json", HTTP_IDEMPOTENCY_KEY="safety-attempt")
         assert response.status_code == 422, response.data

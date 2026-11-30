@@ -234,7 +234,8 @@ class TourListSerializer(serializers.ModelSerializer):
         }
 
     def get_nextOpenDeparture(self, obj: Tour) -> dict[str, Any] | None:
-        dep = obj.departures.filter(status="OPEN").order_by("start_date").first()
+        from apps.inventory.services import bookable_departures
+        dep = bookable_departures().filter(tour=obj).order_by("start_date").first()
         if not dep:
             return None
         return {
@@ -264,6 +265,7 @@ class TourDetailSerializer(TourListSerializer):
     class Meta(TourListSerializer.Meta):
         fields = TourListSerializer.Meta.fields + [
             "description",
+            "max_group_size",
             "pickup_point",
             "dropoff_point",
             "max_group_size",

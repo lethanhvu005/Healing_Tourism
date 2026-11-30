@@ -6,6 +6,7 @@ export const AUTH_ME_QUERY_KEY = ["auth", "me"] as const;
 export const privateQueryKeys = {
   root: () => ["private"] as const,
   myBookings: (userId: string) => ["private", userId, "my-bookings"] as const,
+  booking: (userId: string, bookingId: string) => ["private", userId, "booking", bookingId] as const,
   favorites: (userId: string) => ["private", userId, "favorites"] as const,
   quote: (userId: string, departureId: string, guestAge: number) =>
     ["private", userId, "quote", departureId, guestAge] as const,

@@ -35,7 +35,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    environment:
+    environment: &backend_environment
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-local-dev-only-replace-with-50-char-random-string}
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.dev}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
@@ -56,6 +56,24 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+    networks:
+      - healing_net
+
+  hold-expiry:
+    build:
+      context: .
+      dockerfile: infrastructure/backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment: *backend_environment
+    command: ["python", "manage.py", "expire_holds", "--loop", "--interval", "30", "--batch-size", "100"]
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "expire_holds", "--check", "--max-age", "90"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     networks:
       - healing_net
 

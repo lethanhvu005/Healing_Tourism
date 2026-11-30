@@ -30,6 +30,16 @@ export interface TourPackage {
   adultPriceVnd: number;
   childPriceVnd: number;
   benefits?: string[];
+  is_active?: boolean;
+}
+
+export interface TourDeparture {
+  departureId: string;
+  startDate: string;
+  endDate: string;
+  status: string;
+  remainingSeats: number;
+  bookingCutoffAt?: string | null;
 }
 
 export interface TourItinerary {
@@ -63,6 +73,8 @@ export interface Tour {
   coverImage?: { url: string; altText: string };
   itineraries?: TourItinerary[];
   packages?: TourPackage[];
+  departures?: TourDeparture[];
+  max_group_size?: number;
   safetyRequirements?: {
     verifiedOrganizer?: boolean;
     supervisorRatio?: string;

@@ -36,6 +36,35 @@ export interface BookingRecord {
     packageName?: string;
   };
   createdAt: string;
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  policySnapshot?: Record<string, string | number | boolean>;
+  guests?: BookingGuest[];
+  history?: Array<{ status: string; reason: string; createdAt: string }>;
+  paymentAvailable?: boolean;
+}
+
+export interface BookingGuest {
+  fullName: string;
+  age: number;
+  guardianName?: string;
+  guardianConsentConfirmed?: boolean;
+}
+
+export interface HoldPayload {
+  departureId: string;
+  packageId?: string | null;
+  guests: BookingGuest[];
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  termsAccepted: boolean;
+  expectedAmountVnd: number;
+}
+
+export class ApiError extends Error {
+  constructor(message: string, public status: number, public code = '') { super(message); }
 }
 
 function getCookie(name: string): string {
@@ -68,16 +97,19 @@ async function apiMutate<T>(path: string, method: string, body?: unknown, idempo
     credentials: "include",
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) {
     let detail = `API error (${res.status})`;
+    let code = '';
     try {
       const err = await res.json();
       detail = err.detail || err.title || detail;
+      code = err.code || '';
     } catch {
       /* ignore */
     }
-    throw new Error(detail);
+    throw new ApiError(detail, res.status, code);
   }
   return res.json() as Promise<T>;
 }
@@ -126,7 +158,7 @@ export async function removeFavorite(tourId: string): Promise<void> {
 
 export async function fetchQuote(
   departureId: string,
-  guests: Array<{ fullName: string; age: number }>,
+  guests: BookingGuest[],
   packageId?: string,
 ): Promise<BookingQuote> {
   const json = await apiMutate<{ data: BookingQuote }>("/bookings/quote/", "POST", {
@@ -138,14 +170,7 @@ export async function fetchQuote(
 }
 
 export async function createBookingHold(
-  payload: {
-    departureId: string;
-    packageId?: string | null;
-    guests: Array<{ fullName: string; age: number; guardianName?: string; guardianConsentConfirmed?: boolean }>;
-    contactName: string;
-    contactEmail: string;
-    contactPhone: string;
-  },
+  payload: HoldPayload,
   idempotencyKey: string,
 ): Promise<BookingRecord> {
   const json = await apiMutate<{ data: BookingRecord }>("/bookings/holds/", "POST", payload, idempotencyKey);
@@ -157,4 +182,10 @@ export async function fetchMyBookings(): Promise<BookingRecord[]> {
   if (!res.ok) throw new Error("Không thể tải danh sách đơn đặt tour.");
   const json = await res.json();
   return json.results || json.data || [];
+}
+
+export async function fetchBooking(id: string, signal?: AbortSignal): Promise<BookingRecord> {
+  const response = await fetch(`/api/v1/bookings/${encodeURIComponent(id)}/`, { credentials: 'include', signal, headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Không thể tải đơn đặt tour này.');
+  return (await response.json()).data;
 }

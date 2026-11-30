@@ -180,7 +180,7 @@ class Command(BaseCommand):
                 tour.refresh_from_db()
                 publish_tour(tour, actor=verifier)
                 start = date.today() + timedelta(days=10 + idx * 3)
-                TourDeparture.objects.update_or_create(
+                TourDeparture.objects.get_or_create(
                     tour=tour,
                     start_date=start,
                     defaults={

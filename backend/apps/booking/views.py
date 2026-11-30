@@ -14,6 +14,7 @@ from apps.catalog.models import TourPackage
 from apps.identity.models import UserRole
 from apps.identity.permissions import IsAuthenticatedUser
 from apps.inventory.models import TourDeparture
+from apps.inventory.services import validate_departure
 from config.exceptions import DomainError
 
 
@@ -22,7 +23,7 @@ class GuestInputSerializer(serializers.Serializer):
     age = serializers.IntegerField(min_value=0, max_value=120)
     guardianName = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
     guardianConsentConfirmed = serializers.BooleanField(required=False, default=False)
-    medicalNotes = serializers.CharField(required=False, allow_blank=True, default="")
+    medicalNotes = serializers.CharField(required=False, allow_blank=True, default="", max_length=2000)
 
 
 class QuoteRequestSerializer(serializers.Serializer):
@@ -38,6 +39,8 @@ class CreateHoldRequestSerializer(serializers.Serializer):
     contactName = serializers.CharField(max_length=150)
     contactEmail = serializers.EmailField()
     contactPhone = serializers.CharField(max_length=30)
+    termsAccepted = serializers.BooleanField()
+    expectedAmountVnd = serializers.IntegerField(min_value=0, required=False)
 
 
 def _serialize_booking(booking: Booking) -> dict:
@@ -56,6 +59,10 @@ def _serialize_booking(booking: Booking) -> dict:
         "contactPhone": booking.contact_phone,
         "holdExpiresAt": booking.hold.expires_at.isoformat() if booking.hold else None,
         "createdAt": booking.created_at.isoformat(),
+        "guests": [{"fullName": g.full_name, "age": g.age, "guardianName": g.guardian_name,
+                    "guardianConsentConfirmed": g.guardian_consent_confirmed} for g in booking.guests.all()],
+        "history": [{"status": h.to_status, "reason": h.reason, "createdAt": h.created_at.isoformat()} for h in booking.status_history.all()],
+        "paymentAvailable": False,
     }
 
 
@@ -68,11 +75,12 @@ class BookingQuoteView(APIView):
         ser = QuoteRequestSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         d = ser.validated_data
-        departure = TourDeparture.objects.select_related("tour").filter(id=d["departureId"]).first()
+        departure = TourDeparture.objects.select_for_update(of=("self",)).select_related("tour").filter(id=d["departureId"]).first()
         if not departure:
             raise DomainError(detail="Không tìm thấy lịch khởi hành.", code="RESOURCE_NOT_FOUND", status_code=404)
         departure.tour = validate_sale(departure.tour)
         _validate_guest_eligibility(departure.tour, d["guests"])
+        validate_departure(departure, len(d["guests"]))
         package = None
         if d.get("packageId"):
             package = TourPackage.objects.filter(id=d["packageId"], tour=departure.tour, is_active=True).first()
@@ -101,6 +109,8 @@ class BookingHoldCreateView(APIView):
             contact_phone=d["contactPhone"],
             idempotency_key=idem_key,
             correlation_id=getattr(request, "correlation_id", None),
+            terms_accepted=d["termsAccepted"],
+            expected_amount_vnd=d.get("expectedAmountVnd"),
         )
         payload = _serialize_booking(booking)
         payload["idempotentReplay"] = replayed
@@ -111,7 +121,7 @@ class BookingDetailView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
     def get(self, request: Request, booking_id: str) -> Response:
-        booking = Booking.objects.select_related("hold", "departure", "departure__tour").filter(id=booking_id).first()
+        booking = Booking.objects.select_related("hold", "departure", "departure__tour").prefetch_related("guests", "status_history").filter(id=booking_id).first()
         if not booking:
             raise DomainError(detail="Không tìm thấy đơn đặt tour.", code="RESOURCE_NOT_FOUND", status_code=404)
         if booking.user_id != request.user.id and request.user.role not in (
@@ -132,6 +142,6 @@ class MyBookingsListView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
     def get(self, request: Request) -> Response:
-        bookings = Booking.objects.select_related("hold", "departure", "departure__tour").filter(user=request.user)
+        bookings = Booking.objects.select_related("hold", "departure", "departure__tour").prefetch_related("guests", "status_history").filter(user=request.user)
         data = [_serialize_booking(b) for b in bookings]
         return Response({"data": data, "results": data, "count": len(data)})

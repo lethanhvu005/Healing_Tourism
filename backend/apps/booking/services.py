@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Any
 
 from django.conf import settings
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, transaction, connection
 from django.db.models import F
 from django.utils import timezone
 from rest_framework import status
@@ -15,6 +15,7 @@ from apps.booking.models import Booking, BookingGuest, BookingStatus, BookingSta
 from apps.catalog.models import TourPackage, TourStatus
 from apps.identity.models import AuditLog, User
 from apps.inventory.models import DepartureStatus, HoldStatus, InventoryHold, TourDeparture
+from apps.inventory.services import validate_departure
 from config.exceptions import DomainError
 
 
@@ -33,6 +34,8 @@ def calculate_server_quote(
     unit_base = int(tour.base_price_vnd) + int(departure.price_modifier_vnd)
     package_delta = int(package.price_delta_vnd) if package else 0
     adult_unit = unit_base + package_delta
+    if adult_unit < 0:
+        raise DomainError(detail="Cấu hình giá chưa hợp lệ.", code="INVALID_PRICE", status_code=422)
     child_unit = max(0, adult_unit * 70 // 100)
 
     adult_count = 0
@@ -59,6 +62,8 @@ def calculate_server_quote(
 
 
 def _validate_guest_eligibility(tour: Any, guests: list[dict[str, Any]]) -> None:
+    if len(guests) > tour.max_group_size:
+        raise DomainError(detail="Số khách vượt giới hạn nhóm của tour.", code="PARTY_TOO_LARGE", status_code=422)
     if not guests:
         raise DomainError(
             detail="Phải có ít nhất 1 khách tham gia.",
@@ -96,14 +101,19 @@ def create_atomic_booking_hold(
     contact_email: str,
     contact_phone: str,
     idempotency_key: str,
+    terms_accepted: bool = False,
+    expected_amount_vnd: int | None = None,
     correlation_id: str | None = None,
 ) -> tuple[Booking, bool]:
-    if not idempotency_key or not idempotency_key.strip():
+    if not idempotency_key or not idempotency_key.strip() or len(idempotency_key) > 128:
         raise DomainError(
             detail="Header Idempotency-Key là bắt buộc khi giữ chỗ đặt tour.",
             code="IDEMPOTENCY_KEY_REQUIRED",
             status_code=status.HTTP_400_BAD_REQUEST,
         )
+
+    if not terms_accepted:
+        raise DomainError(detail="Vui lòng xác nhận điều kiện tham gia và chính sách đặt tour.", code="CONSENT_REQUIRED", status_code=400)
 
     fingerprint = _build_fingerprint(
         {
@@ -111,6 +121,10 @@ def create_atomic_booking_hold(
             "package_id": str(package_id or ""),
             "guests": guests,
             "contact_email": contact_email.strip().lower(),
+            "contact_name": contact_name.strip(),
+            "contact_phone": contact_phone.strip(),
+            "terms_accepted": terms_accepted,
+            "expected_amount_vnd": expected_amount_vnd,
         }
     )
 
@@ -132,6 +146,16 @@ def create_atomic_booking_hold(
     seat_count = len(guests)
 
     with transaction.atomic():
+        # Serialize the same user/attempt even if competing payloads name different departures.
+        # PostgreSQL unique constraints remain the durable uniqueness barrier.
+        lock_id = int.from_bytes(hashlib.sha256(f"hold:{user.pk}:{idempotency_key}".encode()).digest()[:8], "big", signed=True)
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", [lock_id])
+        existing_hold = InventoryHold.objects.select_related("booking").filter(user=user, idempotency_key=idempotency_key).first()
+        if existing_hold:
+            if existing_hold.request_fingerprint != fingerprint:
+                raise DomainError(detail="Idempotency-Key đã được sử dụng với dữ liệu khác.", code="IDEMPOTENCY_CONFLICT", status_code=409)
+            return existing_hold.booking, True
         departure = (
             TourDeparture.objects.select_for_update(of=("self",))
             .select_related("tour", "tour__destination")
@@ -143,6 +167,7 @@ def create_atomic_booking_hold(
 
         tour = validate_sale(departure.tour)
         departure.tour = tour
+        validate_departure(departure, seat_count)
         if tour.status != TourStatus.PUBLISHED or (
             tour.is_demo_data and not getattr(settings, "ALLOW_DEMO_DATA", False)
         ):
@@ -174,6 +199,10 @@ def create_atomic_booking_hold(
             )
 
         quote = calculate_server_quote(departure=departure, package=package, guests=guests)
+        if quote["finalAmountVnd"] < 0:
+            raise DomainError(detail="Cấu hình giá chưa hợp lệ.", code="INVALID_PRICE", status_code=422)
+        if expected_amount_vnd is not None and quote["finalAmountVnd"] != expected_amount_vnd:
+            raise DomainError(detail="Giá đã thay đổi. Vui lòng lấy báo giá mới và xác nhận lại.", code="PRICE_CHANGED", status_code=409)
         expires_at = timezone.now() + timedelta(minutes=15)
 
         try:
@@ -221,6 +250,8 @@ def create_atomic_booking_hold(
                 "insuranceInfo": tour.insurance_info,
                 "minAge": tour.min_age,
                 "maxAge": tour.max_age,
+                "termsAccepted": True,
+                "termsAcceptedAt": timezone.now().isoformat(),
             },
             contact_name=contact_name.strip(),
             contact_email=contact_email.strip().lower(),
@@ -269,32 +300,52 @@ def create_atomic_booking_hold(
     return booking, False
 
 
-def release_expired_holds() -> int:
-    """Idempotently expire active holds past expires_at and release seats back to TourDeparture."""
+def release_expired_holds(batch_size: int = 100) -> int:
+    """Bounded, restart-safe expiry. Lock departure before hold, as conversion does."""
     now = timezone.now()
-    released_count = 0
-    with transaction.atomic():
-        expired_holds = list(
-            InventoryHold.objects.select_for_update(of=("self",))
-            .select_related("departure", "booking")
-            .filter(status=HoldStatus.ACTIVE, expires_at__lte=now)
-        )
-        for hold in expired_holds:
-            TourDeparture.objects.filter(
-                id=hold.departure_id,
-                active_hold_seats__gte=hold.seats,
-            ).update(active_hold_seats=F("active_hold_seats") - hold.seats)
+    candidates = list(InventoryHold.objects.filter(status=HoldStatus.ACTIVE, expires_at__lte=now)
+                      .order_by("expires_at", "id").values_list("id", "departure_id")[:batch_size])
+    released = 0
+    for hold_id, departure_id in candidates:
+        with transaction.atomic():
+            departure = TourDeparture.objects.select_for_update().get(pk=departure_id)
+            hold = InventoryHold.objects.select_for_update().get(pk=hold_id)
+            if hold.status != HoldStatus.ACTIVE or hold.expires_at > now:
+                continue
+            booking = Booking.objects.select_for_update().filter(hold=hold).first()
+            if departure.active_hold_seats < hold.seats or (booking and booking.status != BookingStatus.PENDING_PAYMENT):
+                raise DomainError(detail="Inventory reconciliation required.", code="INVENTORY_INCONSISTENCY", status_code=409)
+            departure.active_hold_seats -= hold.seats
+            departure.save(update_fields=["active_hold_seats", "updated_at"])
             hold.status = HoldStatus.EXPIRED
             hold.save(update_fields=["status", "updated_at"])
-            if hasattr(hold, "booking") and hold.booking.status == BookingStatus.PENDING_PAYMENT:
-                booking = hold.booking
+            if booking:
                 booking.status = BookingStatus.EXPIRED
                 booking.save(update_fields=["status", "updated_at"])
-                BookingStatusHistory.objects.create(
-                    booking=booking,
-                    from_status=BookingStatus.PENDING_PAYMENT,
-                    to_status=BookingStatus.EXPIRED,
-                    reason="Giữ chỗ hết hạn TTL.",
-                )
-            released_count += 1
-    return released_count
+                BookingStatusHistory.objects.create(booking=booking, from_status=BookingStatus.PENDING_PAYMENT,
+                    to_status=BookingStatus.EXPIRED, reason="Giữ chỗ hết hạn TTL.")
+            released += 1
+    return released
+
+
+@transaction.atomic
+def convert_active_hold_inventory(hold_id: str) -> bool:
+    """Inventory boundary for a future verified payment transaction; no payment/booking confirmation here."""
+    reference = InventoryHold.objects.filter(pk=hold_id).values("departure_id").first()
+    if not reference:
+        return False
+    departure = TourDeparture.objects.select_for_update().get(pk=reference["departure_id"])
+    hold = InventoryHold.objects.select_for_update().get(pk=hold_id)
+    if hold.status == HoldStatus.CONVERTED:
+        return True
+    if hold.status != HoldStatus.ACTIVE or hold.expires_at <= timezone.now():
+        return False
+    if departure.active_hold_seats < hold.seats:
+        raise DomainError(detail="Inventory reconciliation required.", code="INVENTORY_INCONSISTENCY", status_code=409)
+    departure.active_hold_seats -= hold.seats
+    departure.confirmed_seats += hold.seats
+    departure.save(update_fields=["active_hold_seats", "confirmed_seats", "updated_at"])
+    hold.status = HoldStatus.CONVERTED
+    hold.save(update_fields=["status", "updated_at"])
+    return True
+
