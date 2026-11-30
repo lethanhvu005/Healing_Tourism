@@ -1,17 +1,15 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import App from "./App";
-import "./index.css";
-import "./app.css";
-
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } });
+import App from "./app/App";
+import AppProviders from "./app/AppProviders";
+import "./styles/global.css";
+import "./styles/app.css";
+import "./features/home/styles/home.css";
+import "./features/home/styles/hero-carousel.css";
+import "./features/home/styles/motion.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter><App /></BrowserRouter>
-    </QueryClientProvider>
+    <AppProviders><App /></AppProviders>
   </React.StrictMode>,
 );

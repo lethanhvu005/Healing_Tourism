@@ -1,0 +1,115 @@
+/* Trang chủ: hero toàn màn hình nối tiếp các dải nội dung của mẫu index_bottom. */
+html { scroll-behavior: smooth; }
+.home-editorial { position: relative; }
+.home-editorial section, .home-editorial main { scroll-margin-top: 24px; }
+.home-editorial .ht-hero-frame { height: 100svh; min-height: 720px; max-height: none; }
+.home-editorial .ht-brand-logo { left: 3.9cqw; }
+.home-editorial .ht-brand-text { font-size: clamp(18px, 1.65cqw, 27px); }
+.home-editorial .ht-logo-icon { width: 42px; }
+.home-editorial .ht-nav-notch-wrapper { width: 46cqw; }
+.home-editorial .ht-nav-links { gap: 1.4cqw; }
+.home-editorial .ht-hero-title { max-width: 760px; font-size: clamp(44px, 5.4cqw, 86px); }
+.home-editorial .ht-hero-desc { font-size: clamp(16px, 1.3cqw, 20px); }
+.home-editorial .ht-feature-card { top: auto; bottom: 8.5cqh; width: clamp(240px, 22cqw, 330px); }
+.home-editorial .ht-card-title { font-size: 18px; }
+.home-editorial .ht-card-desc, .home-editorial .ht-card-location { font-size: 14px; }
+.home-editorial .ht-stat-label { font-size: 12px; }
+.ht-mobile-toggle { display: none; }
+.ht-scroll-cue { position: absolute; top: max(670px, calc(100svh - 50px)); left: 50%; transform: translateX(-50%); z-index: 7; display: flex; align-items: center; gap: 14px; color: white; font-size: 12px; letter-spacing: .1em; text-decoration: none; }
+.ht-scroll-cue span { font-size: 22px; }
+.home-editorial .ht-band { padding-block: clamp(64px, 7.5vw, 112px); }
+.home-editorial .ht-container { max-width: 1280px; }
+.home-editorial .ht-section-top { gap: 28px; margin-bottom: 42px; }
+.home-editorial .ht-section-top > div:first-child { max-width: 680px; }
+.home-editorial .ht-section-title { font-size: clamp(30px, 3.4vw, 48px); letter-spacing: -.045em; line-height: 1.15; }
+.home-editorial .ht-eyebrow-pill { margin-bottom: 18px; padding: 7px 12px; }
+.home-editorial .ht-filter-track { border-radius: 999px; }
+.home-editorial .ht-filter-tab { border-radius: 999px; min-height: 42px; }
+.home-editorial .tour-card { border-radius: 16px; box-shadow: 0 18px 40px -14px #0f241917; }
+.home-editorial .tour-card img { height: 250px; }
+.home-editorial .tour-card-body { padding: 22px; }
+.home-editorial .tour-card h3 { font-size: 21px; letter-spacing: -.025em; }
+.home-editorial .tour-meta { flex-wrap: wrap; gap: 10px; padding-top: 16px; margin-top: 20px; border-top: 1px solid #e7ece4; font-size: 14px; }
+.home-editorial .ht-map-stage { grid-template-columns: 1.8fr 1fr; padding: 16px; gap: 16px; border-radius: 24px; }
+.home-editorial .ht-map-canvas { min-height: 560px; }
+.home-editorial .ht-map-backdrop { opacity: .78; }
+.home-editorial .ht-map-grid-overlay { background-color: #0c1d141a; }
+.ht-map-caption { position: absolute; top: 24px; left: 24px; right: 24px; font-size: 12px; letter-spacing: .12em; color: white; }
+.home-editorial .ht-map-pins { position: absolute; inset: 0; }
+.home-editorial .ht-map-pin-btn { position: absolute; min-height: 42px; max-width: 48%; backdrop-filter: blur(12px); }
+.ht-map-pin-btn:nth-child(1) { left: 8%; top: 70%; }
+.ht-map-pin-btn:nth-child(2) { left: 22%; top: 49%; }
+.ht-map-pin-btn:nth-child(3) { left: 42%; top: 30%; }
+.ht-map-pin-btn:nth-child(4) { right: 6%; top: 48%; }
+.ht-map-pin-btn:nth-child(5) { right: 8%; top: 72%; }
+.ht-map-pin-btn:nth-child(6) { left: 5%; top: 20%; }
+.home-editorial .ht-map-detail-body { padding: 24px; gap: 18px; }
+.home-editorial .ht-map-detail-body h3 { font-size: 24px; }
+.home-editorial .ht-map-detail-img { aspect-ratio: 16/9; }
+.home-editorial .ht-bento-grid { grid-template-columns: 1.4fr 1fr; gap: 24px; }
+.home-editorial .ht-bento-card { padding: 28px; border-radius: 20px; }
+.home-editorial .ht-bento-large { min-height: 580px; }
+.home-editorial .ht-bento-large h3 { font-size: 36px; max-width: 360px; }
+.home-editorial .ht-bento-scrim { background: linear-gradient(180deg, #0c1d140a 25%, #0c1d14e8); }
+.home-editorial .ht-about-grid { gap: 80px; }
+.home-editorial .ht-about-main-photo { transform: rotate(-3deg); }
+.home-editorial .ht-about-sub-photo { transform: rotate(5deg); bottom: -24px; right: -28px; }
+.home-editorial .ht-pillars-stack .ht-pillar-card { padding: 18px 0; border: 0; border-bottom: 1px solid #dce5d8; border-radius: 0; box-shadow: none; background: transparent; }
+.home-editorial .ht-plan-banner { padding: 80px 32px; border-radius: 24px; }
+.home-editorial .ht-plan-wrap { padding-top: 0; }
+.home-editorial :is(a, button):focus-visible { outline: 3px solid #79b13d; outline-offset: 5px; }
+@media (max-width: 1100px) {
+  .home-editorial .ht-nav-notch-wrapper { display: none; }
+  .ht-mobile-toggle { display: block; position: absolute; right: 24px; top: 24px; padding: 10px 18px; border: 1px solid #ffffff70; border-radius: 24px; color: white; background: #0f2419d9; font: inherit; cursor: pointer; }
+  .home-editorial .ht-btn-plan { display: none; }
+  .home-editorial .ht-nav-notch-wrapper.is-open { display: block; top: 80px; right: 24px; left: auto; width: min(300px, calc(100vw - 48px)); height: auto; transform: none; }
+  .home-editorial .ht-nav-notch { padding: 20px; mask-image: none; -webkit-mask-image: none; background: #10261bf5; border: 1px solid #ffffff40; border-radius: 18px; }
+  .home-editorial .ht-nav-links { flex-direction: column; align-items: stretch; width: 100%; gap: 8px; }
+  .home-editorial .ht-nav-link { font-size: 16px; padding: 10px; }
+  .home-editorial .ht-nav-notch-border { display: none; }
+  .home-editorial .ht-map-stage { grid-template-columns: 1.3fr 1fr; }
+}
+@media (max-width: 1024px) {
+  .home-editorial .ht-hero-frame { height: auto; min-height: 100svh; padding: 0 24px 72px; container-type: inline-size; }
+  .home-editorial .ht-top-header { height: 100px; }
+  .home-editorial .ht-brand-logo { left: 0; top: 30px; }
+  .home-editorial .ht-brand-text { font-size: 22px; }
+  .home-editorial .ht-hero-content { padding: 60px 0 20px; max-width: 80%; }
+  .home-editorial .ht-hero-title { font-size: clamp(42px, 7vw, 72px); }
+  .home-editorial .ht-hero-bg { background-position: 58% center; }
+  .home-editorial .ht-hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #09131a80, transparent); }
+  .home-editorial .ht-stats-bar { margin: 28px 0; padding: 20px; max-width: 520px; grid-template-columns: 1fr 1px 1fr 1px 1fr; }
+  .home-editorial .ht-stat-divider { display: block; height: 32px; }
+  .home-editorial .ht-feature-card { margin: 24px 0 0; width: 300px; padding: 14px; }
+  .ht-scroll-cue { display: none; }
+  .home-editorial .ht-bento-grid { grid-template-columns: 1fr 1fr; }
+  .home-editorial .ht-bento-large { grid-column: span 2; min-height: 420px; }
+  .home-editorial .ht-bento-card { min-height: 300px; }
+  .home-editorial .ht-about-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .home-editorial .ht-about-sub-photo { position: absolute; width: 60%; }
+  .home-editorial .ht-journal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .home-editorial .ht-hero-content { max-width: 100%; padding-top: 40px; }
+  .home-editorial .ht-hero-title { font-size: 42px; }
+  .home-editorial .ht-brand-text { font-size: 18px; }
+  .home-editorial .ht-logo-icon { width: 32px; }
+  .ht-mobile-toggle { right: 0; font-size: 14px; }
+  .home-editorial .ht-hero-desc br { display: none; }
+  .home-editorial .ht-stat-label { font-size: 11px; padding-left: 0; white-space: normal; }
+  .home-editorial .ht-stat-number { font-size: 22px; }
+  .home-editorial .ht-feature-card { width: 100%; max-width: none; display: grid; grid-template-columns: 110px 1fr; gap: 14px; }
+  .home-editorial .ht-card-thumb-wrap { height: 100%; margin: 0; }
+  .home-editorial .ht-card-body { min-width: 0; }
+  .home-editorial .ht-card-dots { gap: 14px; margin-top: 14px; }
+  .home-editorial .ht-dot-ind { width: 12px; height: 12px; }
+  .home-editorial .ht-map-stage, .home-editorial .ht-about-grid, .home-editorial .ht-bento-grid, .home-editorial .ht-journal-grid { grid-template-columns: 1fr; }
+  .home-editorial .ht-map-canvas { min-height: 380px; }
+  .home-editorial .ht-bento-large { grid-column: auto; }
+  .home-editorial .ht-bento-large h3 { font-size: 30px; }
+  .home-editorial .ht-about-collage { margin: 0 20px 35px 8px; }
+  .home-editorial .ht-route-index-text { display: block; }
+  .home-editorial .ht-route-dot { display: none; }
+  .home-editorial .ht-btn-explore { min-height: 48px; padding: 5px 6px 5px 22px; gap: 16px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

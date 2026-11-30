@@ -141,6 +141,7 @@ class SafetyRequirementSerializer(serializers.ModelSerializer):
 
 
 class TourListSerializer(serializers.ModelSerializer):
+    activities = ActivitySerializer(many=True, read_only=True)
     destination = DestinationSerializer(read_only=True)
     durationDays = serializers.IntegerField(source="duration_days", read_only=True)
     durationNights = serializers.IntegerField(source="duration_nights", read_only=True)
@@ -158,6 +159,7 @@ class TourListSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "code",
+            "activities",
             "title",
             "slug",
             "summary",

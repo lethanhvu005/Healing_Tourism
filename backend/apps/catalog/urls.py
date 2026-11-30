@@ -1,5 +1,7 @@
 from django.urls import path
+from apps.catalog.image_views import tour_image
 from apps.catalog.views import (
+    HomeOverviewView,
     ActivityDetailView,
     ActivityListView,
     AdminTourApproveView,
@@ -14,6 +16,8 @@ from apps.catalog.views import (
 )
 
 urlpatterns = [
+    path("images/<uuid:image_id>/", tour_image, name="catalog-tour-image"),
+    path("home/", HomeOverviewView.as_view()),
     path("destinations/", DestinationListView.as_view()),
     path("destinations/<slug:slug>/", DestinationDetailView.as_view()),
     path("destinations/<slug:slug>/pois/", DestinationMapPoisView.as_view()),

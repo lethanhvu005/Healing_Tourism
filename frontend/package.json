@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run build:reference && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:reference": "tailwindcss -c tailwind.reference.config.js -i src/features/home/reference/reference.css -o src/features/home/reference/generated.css --minify"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

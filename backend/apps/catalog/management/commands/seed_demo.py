@@ -61,115 +61,87 @@ class Command(BaseCommand):
                 },
             )
 
-            dalat, _ = Destination.objects.update_or_create(
-                slug="da-lat-ho-tuyen-lam",
-                defaults={
-                    "name": "Đà Lạt - Hồ Tuyền Lâm",
-                    "province": "Lâm Đồng",
-                    "region": "HIGHLANDS",
-                    "summary": "Thung lũng rừng thông nguyên sinh và mặt hồ tĩnh lặng cho hành trình chữa lành.",
-                    "description": "Điểm đến lý tưởng cho liệu pháp tắm rừng (Shinrin-yoku), thiền bình minh và đi bộ đường mòn nhẹ nhàng giữa khí hậu cao nguyên mát lành.",
-                    "hero_image_url": "/assets/hero-bg.jpg",
-                    "latitude": "11.902500",
-                    "longitude": "108.436200",
-                    "is_verified_safe": True,
-                    "is_featured": True,
-                    "is_demo_data": True,
-                },
-            )
+            activities_seed = [
+                ("mountain-trails", "Mountain Trails", "mountain", "Đi bộ đường mòn núi cao và rừng thông có hướng dẫn viên."),
+                ("crystal-clear-lakes", "Crystal Clear Lakes", "droplet", "Thiền bình minh bên hồ nước trong xanh và suối nguồn tự nhiên."),
+                ("cozy-campsites", "Cozy Campsites", "tent", "Cắm trại sinh thái an toàn giữa thiên nhiên yên tĩnh."),
+                ("healing-tourism", "Healing Tourism", "leaf", "Tắm rừng, thiền thở và phục hồi năng lượng tự nhiên."),
+            ]
+            activity_map: dict[str, Activity] = {}
+            for slug, name, icon_name, summary in activities_seed:
+                act, _ = Activity.objects.update_or_create(
+                    slug=slug,
+                    defaults={"name": name, "icon_name": icon_name, "summary": summary, "is_demo_data": True},
+                )
+                activity_map[slug] = act
 
-            moc_chau, _ = Destination.objects.update_or_create(
-                slug="moc-chau-doi-che",
-                defaults={
-                    "name": "Mộc Châu - Đồi Chè Xanh",
-                    "province": "Sơn La",
-                    "region": "NORTHWEST",
-                    "summary": "Cao nguyên xanh mướt đồi chè và săn mây bình minh vùng Tây Bắc.",
-                    "description": "Hành trình du lịch chậm kết hợp trải nghiệm nông trại trà hữu cơ, hít thở không khí trong lành và cắm trại sinh thái.",
-                    "hero_image_url": "/assets/tea-hills-bg.jpg",
-                    "latitude": "20.846100",
-                    "longitude": "104.642700",
-                    "is_verified_safe": True,
-                    "is_featured": True,
-                    "is_demo_data": True,
-                },
-            )
-
-            healing_act, _ = Activity.objects.update_or_create(
-                slug="healing-tourism",
-                defaults={
-                    "name": "Healing Tourism",
-                    "icon_name": "leaf",
-                    "summary": "Tắm rừng, thiền thở và phục hồi năng lượng tự nhiên.",
-                    "is_demo_data": True,
-                },
-            )
-            hiking_act, _ = Activity.objects.update_or_create(
-                slug="hiking",
-                defaults={
-                    "name": "Hiking",
-                    "icon_name": "mountain",
-                    "summary": "Đi bộ khám phá đường mòn thiên nhiên có hướng dẫn viên.",
-                    "is_demo_data": True,
-                },
-            )
-
-            tour1, _ = Tour.objects.update_or_create(
-                slug="tam-rung-ho-tuyen-lam-3n2d",
-                defaults={
-                    "partner": partner,
-                    "destination": dalat,
-                    "code": "DEMO-HT-DL01",
-                    "title": "[DEMO] Tắm Rừng & Thiền Bình Minh Hồ Tuyền Lâm 3N2Đ",
-                    "summary": "Hành trình chậm 3 ngày 2 đêm giữa rừng thông Đà Lạt giúp cân bằng thân - tâm - trí.",
-                    "description": "Trải nghiệm tắm rừng có hướng dẫn viên chuyên môn, thực hành hít thở chánh niệm bên hồ Tuyền Lâm, thưởng thức ẩm thực thực dưỡng địa phương.",
-                    "duration_days": 3,
-                    "duration_nights": 2,
-                    "base_price_vnd": 3490000,
-                    "min_age": 12,
-                    "max_age": 65,
-                    "require_guardian_consent": True,
-                    "fitness_level": FitnessLevel.EASY,
-                    "status": TourStatus.PUBLISHED,
-                    "is_featured": True,
-                    "is_demo_data": True,
-                },
-            )
-
-            tour2, _ = Tour.objects.update_or_create(
-                slug="san-may-doi-che-moc-chau-2n1d",
-                defaults={
-                    "partner": partner,
-                    "destination": moc_chau,
-                    "code": "DEMO-HT-MC02",
-                    "title": "[DEMO] Săn Mây & Cắm Trại Đồi Chè Mộc Châu 2N1Đ",
-                    "summary": "Đón bình minh trên cao nguyên chè xanh và trải nghiệm cắm trại sinh thái an toàn.",
-                    "description": "Đi bộ nhẹ nhàng qua các đồi chè Mộc Châu, cắm trại tiện nghi tại khu vực được kiểm định an toàn và thưởng thức trà cổ thụ.",
-                    "duration_days": 2,
-                    "duration_nights": 1,
-                    "base_price_vnd": 2650000,
-                    "min_age": 10,
-                    "max_age": 60,
-                    "require_guardian_consent": True,
-                    "fitness_level": FitnessLevel.MODERATE,
-                    "status": TourStatus.PUBLISHED,
-                    "is_featured": True,
-                    "is_demo_data": True,
-                },
-            )
-
-            for tour, img_url in [(tour1, "/assets/hero-bg.jpg"), (tour2, "/assets/tea-hills-bg.jpg")]:
-                TourActivity.objects.get_or_create(tour=tour, activity=healing_act, defaults={"is_primary": True})
-                TourActivity.objects.get_or_create(tour=tour, activity=hiking_act, defaults={"is_primary": False})
-                TourImage.objects.update_or_create(
-                    tour=tour,
-                    sort_order=0,
+            destinations_seed = [
+                ("da-lat-ho-tuyen-lam", "Hồ Tuyền Lâm", "Đà Lạt, Lâm Đồng", "HIGHLANDS", "/assets/dest-dalat-mist.jpg", "11.902500", "108.436200", "Thung lũng rừng thông nguyên sinh và mặt hồ tĩnh lặng cho hành trình chữa lành."),
+                ("son-tra-da-nang", "Bán Đảo Sơn Trà", "Đà Nẵng", "CENTRAL", "/assets/dest-sontra-peninsula.jpg", "16.119400", "108.277500", "Rừng nguyên sinh ven biển xanh biếc với không khí đại dương trong lành."),
+                ("rung-truc-yen-tu", "Rừng Trúc Yên Tử", "Quảng Ninh", "NORTH", "/assets/dest-bamboo-forest.jpg", "21.161100", "106.716700", "Lối mòn giữa rừng trúc xanh mát lý tưởng cho liệu pháp tắm rừng và thiền hành."),
+                ("suoi-ngoc-cuc-phuong", "Suối Ngọc Cúc Phương", "Ninh Bình", "NORTH", "/assets/dest-emerald-falls.jpg", "20.315500", "105.605000", "Thác nước ngọc bích và cầu gỗ xuyên rừng mưa nhiệt đới cổ thụ."),
+                ("thao-nguyen-ta-nang", "Thảo Nguyên Tà Năng", "Lâm Đồng", "HIGHLANDS", "/assets/dest-meadow-cabin.jpg", "11.584400", "108.532200", "Nhà gỗ sinh thái bên hồ bình minh trên những triền đồi cỏ xanh."),
+                ("ho-ba-be-bac-kan", "Hồ Ba Bể", "Bắc Kạn", "NORTH", "/assets/dest-garden-bridge.jpg", "22.416700", "105.616700", "Mặt hồ tĩnh lặng soi bóng cây xanh và cây cầu thanh bình giữa thiên nhiên."),
+            ]
+            dest_map: dict[str, Destination] = {}
+            for slug, name, province, region, hero_img, lat, lng, summary in destinations_seed:
+                dest, _ = Destination.objects.update_or_create(
+                    slug=slug,
                     defaults={
-                        "image_url": img_url,
-                        "alt_text": tour.title,
-                        "is_cover": True,
+                        "name": name,
+                        "province": province,
+                        "region": region,
+                        "summary": summary,
+                        "description": f"{summary} Được kiểm duyệt điều kiện an toàn và đơn vị tổ chức xác minh.",
+                        "hero_image_url": hero_img,
+                        "latitude": lat,
+                        "longitude": lng,
+                        "is_verified_safe": True,
+                        "is_featured": True,
+                        "is_demo_data": True,
                     },
                 )
+                dest_map[slug] = dest
+
+            tours_seed = [
+                ("tam-rung-ho-tuyen-lam-3n2d", "da-lat-ho-tuyen-lam", "DEMO-HT-DL01", "[DEMO] Hồ Tuyền Lâm & Sương Sớm 3N2Đ", "Tắm rừng, chèo sup bình minh trên mặt hồ phẳng lặng và thiền chánh niệm.", 3, 2, 3490000, FitnessLevel.EASY, "/assets/dest-dalat-mist.jpg", "crystal-clear-lakes"),
+                ("son-tra-bien-xanh-2n1d", "son-tra-da-nang", "DEMO-HT-DN02", "[DEMO] Bán Đảo Sơn Trà & Rừng Biển 2N1Đ", "Đi bộ đường mòn ven biển, hít thở khí trời đại dương và nghỉ dưỡng sinh thái.", 2, 1, 2890000, FitnessLevel.MODERATE, "/assets/dest-sontra-peninsula.jpg", "mountain-trails"),
+                ("tam-rung-truc-yen-tu-2n1d", "rung-truc-yen-tu", "DEMO-HT-YT03", "[DEMO] Thiền Hành Rừng Trúc Yên Tử 2N1Đ", "Đi bộ chậm dưới tán trúc xanh mát và thực hành hít thở phục hồi năng lượng.", 2, 1, 2490000, FitnessLevel.EASY, "/assets/dest-bamboo-forest.jpg", "healing-tourism"),
+                ("thac-ngoc-cuc-phuong-2n1d", "suoi-ngoc-cuc-phuong", "DEMO-HT-CP04", "[DEMO] Thác Ngọc & Rừng Cổ Thụ 2N1Đ", "Khám phá dòng suối trong vắt, tắm rừng nguyên sinh có hướng dẫn viên.", 2, 1, 2590000, FitnessLevel.MODERATE, "/assets/dest-emerald-falls.jpg", "crystal-clear-lakes"),
+                ("cam-trai-thao-nguyen-ta-nang-2n1d", "thao-nguyen-ta-nang", "DEMO-HT-TN05", "[DEMO] Nhà Gỗ Thảo Nguyên Tà Năng 2N1Đ", "Nghỉ dưỡng nhà gỗ bên hồ, ngắm bình minh và cắm trại sinh thái an toàn.", 2, 1, 2950000, FitnessLevel.MODERATE, "/assets/dest-meadow-cabin.jpg", "cozy-campsites"),
+                ("thien-ho-ba-be-2n1d", "ho-ba-be-bac-kan", "DEMO-HT-BB06", "[DEMO] Hồ Ba Bể & Vườn Tĩnh Lặng 2N1Đ", "Thư giãn bên mặt hồ xanh ngọc, đi bộ nhẹ nhàng và nghỉ dưỡng nhà sàn.", 2, 1, 2750000, FitnessLevel.EASY, "/assets/dest-garden-bridge.jpg", "cozy-campsites"),
+            ]
+
+            for idx, (slug, dest_slug, code, title, summary, days, nights, price, fitness, img_url, primary_act_slug) in enumerate(tours_seed):
+                tour, _ = Tour.objects.update_or_create(
+                    slug=slug,
+                    defaults={
+                        "partner": partner,
+                        "destination": dest_map[dest_slug],
+                        "code": code,
+                        "title": title,
+                        "summary": summary,
+                        "description": f"{summary} Bao gồm hướng dẫn viên an toàn, bảo hiểm du lịch và chính sách hoàn hủy minh bạch.",
+                        "duration_days": days,
+                        "duration_nights": nights,
+                        "base_price_vnd": price,
+                        "min_age": 10,
+                        "max_age": 65,
+                        "require_guardian_consent": True,
+                        "fitness_level": fitness,
+                        "status": TourStatus.PUBLISHED,
+                        "is_featured": True,
+                        "is_demo_data": True,
+                    },
+                )
+                TourActivity.objects.get_or_create(tour=tour, activity=activity_map[primary_act_slug], defaults={"is_primary": True})
+                TourActivity.objects.get_or_create(tour=tour, activity=activity_map["healing-tourism"], defaults={"is_primary": primary_act_slug == "healing-tourism"})
+                if not TourImage.objects.filter(tour=tour, sort_order=0, stored_content__isnull=False).exists():
+                    TourImage.objects.update_or_create(
+                        tour=tour,
+                        sort_order=0,
+                        defaults={"image_url": img_url, "alt_text": tour.title, "is_cover": True},
+                    )
                 TourItinerary.objects.update_or_create(
                     tour=tour,
                     day_number=1,
@@ -197,7 +169,7 @@ class Command(BaseCommand):
                         "weather_alert_active": False,
                     },
                 )
-                start = date.today() + timedelta(days=14)
+                start = date.today() + timedelta(days=10 + idx * 3)
                 TourDeparture.objects.update_or_create(
                     tour=tour,
                     start_date=start,

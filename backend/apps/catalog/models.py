@@ -170,6 +170,17 @@ class TourImage(models.Model):
         ordering = ["-is_cover", "sort_order"]
 
 
+class TourImageContent(models.Model):
+    """Original JPEG bytes, loaded only by the image endpoint."""
+    image = models.OneToOneField(TourImage, on_delete=models.CASCADE, primary_key=True, related_name="stored_content")
+    data = models.BinaryField()
+    content_type = models.CharField(max_length=64, default="image/jpeg")
+    sha256 = models.CharField(max_length=64)
+
+    class Meta:
+        db_table = "tour_image_contents"
+
+
 class TourItinerary(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     tour = models.ForeignKey(Tour, on_delete=models.CASCADE, related_name="itineraries")

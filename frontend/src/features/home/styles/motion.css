@@ -1,0 +1,50 @@
+/* Decorative layers use opacity/transform only and never intercept interaction. */
+.ht-hero-atmosphere { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ht-sunlight { position: absolute; inset: -30% -20%; background: conic-gradient(from 190deg at 78% 0%, transparent 0deg, #fff4be00 12deg, #fff1b91c 18deg, transparent 23deg, #dfffa018 30deg, transparent 36deg, #fff4bc20 42deg, transparent 48deg); transform-origin: 78% 0; animation: sunlightSway 16s ease-in-out infinite alternate; }
+.ht-horizon-mist { position: absolute; width: 160%; height: 35%; left: -30%; top: 48%; background: radial-gradient(ellipse at 50% 50%, #e5f3d916, transparent 65%); animation: mistDrift 20s ease-in-out infinite alternate; }
+.ht-fireflies i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #ddffab; box-shadow: 0 0 9px 3px #d5ff8b40; opacity: 0; animation: fireflyRise 9s ease-in-out infinite; }
+.home-editorial .ht-top-header { animation: heroHeaderDrop .85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.home-editorial .ht-hero-eyebrow { animation: heroUnfold .85s .08s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.home-editorial .ht-hero-title { animation: heroUnfold 1.05s .18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.home-editorial .ht-hero-desc { animation: heroUnfold .95s .32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.home-editorial .ht-hero-cta-wrap { animation: heroUnfold .95s .44s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.home-editorial .ht-stats-bar { animation: heroUnfold 1s .56s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.home-editorial .ht-hotspot-mountains { animation: heroHotspotPop .75s .42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.home-editorial .ht-hotspot-lakes { animation: heroHotspotPop .75s .56s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.home-editorial .ht-hotspot-campsites { animation: heroHotspotPop .75s .70s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.home-editorial .ht-hero-controls { animation: heroUnfold .85s .68s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.home-editorial .ht-hero-accent { background-image: linear-gradient(105deg, #9be65a 10%, #e3ffbe 36%, #a1e66a 58%, #d4ff9f 82%); background-size: 220% 100%; animation: leafShimmer 9s ease-in-out infinite alternate; }
+.home-editorial .ht-feature-card { animation: heroCardEnter .95s .38s cubic-bezier(0.22, 1, 0.36, 1) both, featureFloat 7s 1.4s ease-in-out infinite; }
+.home-editorial .ht-feature-card:hover, .home-editorial .ht-feature-card:focus-within { animation-play-state: paused; }
+.home-editorial .ht-hotspot-pin::before { content: ''; position: absolute; inset: -5px; border: 1px solid #e3ffbeaa; border-radius: 50%; animation: heroBeacon 3s ease-out infinite; }
+.ht-hotspot-lakes .ht-hotspot-pin::before { animation-delay: 1s; }
+.ht-hotspot-campsites .ht-hotspot-pin::before { animation-delay: 2s; }
+.home-editorial .ht-hero-cta-wrap .ht-btn-pill { position: relative; overflow: hidden; }
+.home-editorial .ht-hero-cta-wrap .ht-btn-pill::before { content: ''; position: absolute; inset: -50% auto -50% -65%; width: 40%; background: linear-gradient(90deg, transparent, #ffffff70, transparent); transform: skewX(-22deg); animation: heroButtonSheen 7s 2s ease-in-out infinite; pointer-events: none; }
+.home-editorial .ht-hero-cta-wrap .ht-btn-arrow-circle { transition: transform .3s ease; }
+.home-editorial .ht-hero-cta-wrap .ht-btn-pill:hover .ht-btn-arrow-circle { transform: rotate(-35deg); }
+.home-editorial .ht-scroll-cue span { animation: scrollInvitation 2.2s ease-in-out infinite; }
+.ht-hero-controls { overflow: hidden; }
+.ht-slide-progress { position: absolute; left: 20px; right: 20px; bottom: 0; height: 2px; background: #ffffff20; pointer-events: none; }
+.ht-slide-progress > span { display: block; width: 100%; height: 100%; background: #b8f255; box-shadow: 0 0 9px #b8f255; transform-origin: left; animation: heroSlideTimer 6s linear both; }
+@keyframes sunlightSway { from { transform: rotate(-7deg); opacity: .5; } to { transform: rotate(7deg); opacity: 1; } }
+@keyframes mistDrift { from { transform: translateX(-6%); opacity: .35; } to { transform: translateX(6%); opacity: .8; } }
+@keyframes fireflyRise { 0%,100% { transform: translate3d(0,12px,0); opacity: 0; } 25%,70% { opacity: .65; } 85% { transform: translate3d(20px,-70px,0); opacity: 0; } }
+@keyframes heroUnfold { from { opacity: 0; transform: translate3d(0, 22px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes heroHeaderDrop { from { opacity: 0; } to { opacity: 1; } }
+@keyframes heroHotspotPop { from { opacity: 0; transform: scale(0.9) translate3d(0, 10px, 0); } to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); } }
+@keyframes heroCardEnter { from { opacity: 0; transform: translate3d(24px, 18px, 0) scale(0.97); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes leafShimmer { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes featureFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+@keyframes heroBeacon { 0% { scale: .8; opacity: .85; } 80%,100% { scale: 2.1; opacity: 0; } }
+@keyframes heroButtonSheen { 0%,65% { left: -65%; } 90%,100% { left: 140%; } }
+@keyframes scrollInvitation { 0%,100% { translate: 0 -2px; } 50% { translate: 0 4px; } }
+@keyframes heroSlideTimer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.home-editorial .motion-paused *, .home-editorial .motion-paused *::before { animation-play-state: paused !important; }
+/* Entrance content must remain readable when the pause preference is already active. */
+.home-editorial .motion-paused :is(.ht-top-header,.ht-hero-title,.ht-hero-eyebrow,.ht-hero-desc,.ht-hero-cta-wrap,.ht-stats-bar,.ht-hotspot,.ht-feature-card,.ht-hero-controls) { animation: none; opacity: 1; }
+@media (hover: none) { .ht-fireflies i:nth-child(n+6) { display: none; } .home-editorial .ht-feature-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ht-hero-atmosphere, .ht-slide-progress { display: none; }
+  .home-editorial .ht-hero-frame *, .home-editorial .ht-hero-frame *::before { animation: none !important; transition: none !important; translate: none !important; }
+}

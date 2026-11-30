@@ -20,6 +20,34 @@ from config.exceptions import DomainError
 from config.middleware import get_correlation_id
 
 
+class HomeOverviewView(APIView):
+    """Public homepage totals and recent persisted reviews of visible tours."""
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request) -> Response:
+        from django.db.models import Avg, Count
+        from apps.content.models import Review
+
+        tours = Tour.objects.filter(status=TourStatus.PUBLISHED)
+        if not getattr(settings, "ALLOW_DEMO_DATA", False):
+            tours = tours.filter(is_demo_data=False)
+        reviews = Review.objects.filter(tour__in=tours)
+        totals = reviews.aggregate(count=Count("id"), rating=Avg("rating"))
+        return Response({"data": {
+            "tourCount": tours.count(),
+            "destinationCount": tours.values("destination_id").distinct().count(),
+            "activityCount": Activity.objects.filter(tours__in=tours).distinct().count(),
+            "reviewCount": totals["count"],
+            "ratingAvg": round(float(totals["rating"]), 2) if totals["rating"] else None,
+            "reviews": [{
+                "id": str(review.id), "rating": review.rating,
+                "comment": review.comment, "tourTitle": review.tour.title,
+                "tourSlug": review.tour.slug,
+                "destinationName": review.tour.destination.name,
+            } for review in reviews.select_related("tour__destination").order_by("-created_at")[:12]],
+        }})
+
+
 class TourListSearchView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = TourListSerializer

@@ -1,0 +1,547 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+    :host {
+      /* Refined Crisp Light & Botanical Surfaces */
+      --tn-canvas: #FAFBF8;
+      --tn-meadow: #F1F5EC;
+      --tn-white: #FFFFFF;
+      --tn-border: rgba(15, 36, 25, 0.08);
+      --tn-shadow: 0 18px 40px -14px rgba(15, 36, 25, 0.09);
+
+      /* Rich Alpine Typography Hierarchy */
+      --tn-ink: #0F2419;
+      --tn-body: #465B4E;
+      --tn-muted: #6F8477;
+
+      /* Harmonized Hero-Derived Accents */
+      --tn-lime: #B8F255;
+      --tn-lime-hover: #C9FA73;
+      --tn-botanical: #1F6E43;
+      --tn-botanical-tint: #E5F3EA;
+      --tn-sunrise: #E59524;
+      --tn-sunrise-tint: #FFF5E4;
+      --tn-sunrise-glow: rgba(246, 197, 122, 0.22);
+      --tn-teal: #157A74;
+      --tn-teal-tint: #E4F5F3;
+
+      /* Deep Pine Focal Anchors */
+      --tn-pine-deep: #0F2419;
+      --tn-pine-mid: #173525;
+      --tn-footer: #0C1D14;
+
+      --ease-organic: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :host {
+      background-color: var(--tn-canvas);
+      color: var(--tn-ink);
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    /* 1. Fixed 3px Top Scroll Progress Bar (#1F6E43 -> #B8F255 -> #F4B852) */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, #1F6E43 0%, #B8F255 55%, #F4B852 100%);
+      box-shadow: 0 0 12px rgba(184, 242, 85, 0.55);
+      transition: width 0.06s linear;
+    }
+
+    /* Ultra-Subtle Topographic Contours on #F1F5EC Meadow Bands (0.045 opacity in #1D422C) */
+    .topo-meadow {
+      background-color: var(--tn-meadow);
+      background-image: url("data:image/svg+xml,%3Csvg width='560' height='560' viewBox='0 0 560 560' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231D422C' stroke-opacity='0.045' stroke-width='1.25'%3E%3Cpath d='M-40 95 C 70 35, 160 170, 290 115 C 400 70, 470 145, 600 95'/%3E%3Cpath d='M-40 190 C 90 130, 180 260, 315 205 C 425 160, 490 230, 600 190'/%3E%3Cpath d='M-40 295 C 105 235, 210 355, 340 295 C 450 245, 505 335, 600 295'/%3E%3Cpath d='M-40 400 C 120 345, 225 460, 365 405 C 475 362, 515 440, 600 400'/%3E%3Cpath d='M-40 495 C 135 440, 255 540, 390 490 C 495 450, 525 520, 600 495'/%3E%3Cellipse cx='150' cy='185' rx='90' ry='44' transform='rotate(-14 150 185)'/%3E%3Cellipse cx='150' cy='185' rx='54' ry='24' transform='rotate(-14 150 185)'/%3E%3Cellipse cx='420' cy='365' rx='102' ry='48' transform='rotate(16 420 365)'/%3E%3Cellipse cx='420' cy='365' rx='58' ry='26' transform='rotate(16 420 365)'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 560px 560px;
+    }
+
+    /* Warm Sunrise Ambient Glow (from Hero Sunrise Sky) */
+    .sunrise-orb {
+      background: radial-gradient(circle, rgba(246, 197, 122, 0.24) 0%, rgba(229, 149, 36, 0.08) 42%, rgba(250, 251, 248, 0) 72%);
+      pointer-events: none;
+    }
+
+    .emerald-orb {
+      background: radial-gradient(circle, rgba(31, 110, 67, 0.1) 0%, rgba(21, 122, 116, 0.05) 45%, rgba(250, 251, 248, 0) 74%);
+      pointer-events: none;
+    }
+
+    /* Frosted Light Glass Surfaces */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid #DCE5D8;
+      box-shadow: 0 14px 36px -14px rgba(15, 36, 25, 0.14);
+    }
+
+    .glass-pill-light {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 6px 16px -6px rgba(15, 36, 25, 0.16);
+    }
+
+    /* Frosted Dark Forest Panel (Structured Right Column of Interactive Map) */
+    .glass-forest-dark {
+      background: rgba(12, 29, 20, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Signature Hero Brand Lime Pill Button (#B8F255 fill + #0F2419 ink + dark arrow circle) */
+    .btn-magnetic {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 6px 6px 6px 22px;
+      border-radius: 999px;
+      background: linear-gradient(100deg, #C7F86E 0%, #B8F255 58%, #A6E842 100%);
+      color: var(--tn-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.94rem;
+      letter-spacing: -0.01em;
+      box-shadow: 0 12px 28px -8px rgba(184, 242, 85, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.22s var(--ease-organic), box-shadow 0.28s ease, background 0.28s ease;
+      cursor: pointer;
+      will-change: transform;
+    }
+
+    .btn-magnetic:hover {
+      background: linear-gradient(100deg, #D2FB86 0%, #C9FA73 60%, #B8F255 100%);
+      box-shadow: 0 16px 34px -8px rgba(184, 242, 85, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .btn-magnetic-sm {
+      padding: 5px 5px 5px 18px;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-magnetic .arrow-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background-color: var(--tn-ink);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .btn-magnetic-sm .arrow-circle {
+      width: 30px;
+      height: 30px;
+    }
+
+    /* Dual-Arrow Slide Micro-Animation */
+    .btn-magnetic .arrow-primary,
+    .btn-magnetic .arrow-secondary {
+      position: absolute;
+      transition: transform 0.34s var(--ease-organic);
+    }
+    .btn-magnetic .arrow-secondary {
+      transform: translateX(-28px);
+    }
+    .btn-magnetic:hover .arrow-primary {
+      transform: translateX(28px);
+    }
+    .btn-magnetic:hover .arrow-secondary {
+      transform: translateX(0);
+    }
+
+    /* Secondary Crisp Outline Button (Architectural 8px radius) */
+    .btn-outline-crisp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 22px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #DCE5D8;
+      color: var(--tn-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 18px -8px rgba(15, 36, 25, 0.1);
+      transition: all 0.28s var(--ease-organic);
+      cursor: pointer;
+    }
+
+    .btn-outline-crisp:hover {
+      border-color: var(--tn-botanical);
+      color: var(--tn-botanical);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -10px rgba(31, 110, 67, 0.22);
+    }
+
+    /* Crisp White Sliding Filter Track (8px radius) with #0F2419 Active Tab (6px radius) */
+    .filter-track {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 4px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #DCE5D8;
+      box-shadow: 0 10px 26px -12px rgba(15, 36, 25, 0.1);
+    }
+
+    #filter-slider-pill {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: 6px;
+      background: #0F2419;
+      box-shadow: 0 6px 16px -6px rgba(15, 36, 25, 0.36);
+      transition: transform 0.38s var(--ease-organic), width 0.38s var(--ease-organic), height 0.38s var(--ease-organic);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .filter-tab-btn {
+      position: relative;
+      z-index: 1;
+      border-radius: 6px;
+      transition: color 0.25s ease;
+    }
+
+    /* 3D Tilt + Sunlit Glare Destination Card (Crisp 12px architectural radius) */
+    .tilt-card {
+      position: relative;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #DCE5D8;
+      box-shadow: var(--tn-shadow);
+      transform-style: preserve-3d;
+      transition: transform 0.24s var(--ease-organic), box-shadow 0.32s var(--ease-organic), border-color 0.3s ease;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .tilt-card:hover {
+      border-color: rgba(31, 110, 67, 0.34);
+      box-shadow: 0 24px 50px -16px rgba(15, 36, 25, 0.16);
+    }
+
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 15;
+      background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 50%), rgba(255, 245, 228, 0.42), rgba(184, 242, 85, 0.1) 46%, transparent 72%);
+    }
+
+    .tilt-card:hover .tilt-glare {
+      opacity: 1;
+    }
+
+    /* Image Soft Zoom */
+    .photo-zoom {
+      transition: transform 0.8s var(--ease-organic);
+    }
+    .tilt-card:hover .photo-zoom,
+    .bento-card:hover .photo-zoom {
+      transform: scale(1.07);
+    }
+
+    /* Crisp Architectural Map Hotspots (8px radius, zero scale shift so SVG lines stay dead-center) */
+    .map-hotspot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 13px 6px 8px;
+      border-radius: 8px;
+      background: rgba(12, 29, 20, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+      transition: background-color 0.28s var(--ease-organic), color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .map-hotspot:hover {
+      background: rgba(18, 44, 30, 0.92);
+      border-color: rgba(184, 242, 85, 0.65);
+      z-index: 15;
+    }
+
+    .map-hotspot.active {
+      background: #B8F255;
+      color: #0F2419;
+      border-color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(184, 242, 85, 0.28);
+      z-index: 20;
+    }
+
+    .hotspot-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .hotspot-dot::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #0F2419;
+    }
+
+    .hotspot-dot::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 999px;
+      border: 1.6px solid rgba(184, 242, 85, 0.85);
+      animation: hotspotPulse 2.3s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    .map-hotspot.active .hotspot-dot {
+      background: #0F2419;
+    }
+    .map-hotspot.active .hotspot-dot::after {
+      background: #B8F255;
+    }
+
+    @keyframes hotspotPulse {
+      0% { transform: scale(0.85); opacity: 0.95; }
+      72% { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    /* Smooth Crossfade Background Layers for Interactive Map */
+    .map-bg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.65s var(--ease-organic);
+      pointer-events: none;
+    }
+
+    /* Animated Dashed SVG Route Line */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -44; }
+    }
+    .trail-path-flow {
+      stroke-dasharray: 7 7;
+      animation: dashFlow 3.2s linear infinite;
+    }
+
+    /* Bento Editorial Card (Crisp 12px radius) + Tuned Multi-Stop Botanical Scrims */
+    .bento-card {
+      border-radius: 12px;
+      border: 1px solid #DCE5D8;
+      box-shadow: var(--tn-shadow);
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.38s var(--ease-organic), box-shadow 0.38s var(--ease-organic);
+    }
+
+    .bento-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 26px 54px -16px rgba(15, 36, 25, 0.22);
+    }
+
+    /* Carefully tuned bottom scrims: vibrant bright top, legible deep botanical bottom */
+    .scrim-emerald {
+      background: linear-gradient(180deg, rgba(15, 36, 25, 0.04) 0%, rgba(15, 36, 25, 0.16) 44%, rgba(12, 31, 21, 0.86) 80%, rgba(10, 25, 17, 0.95) 100%);
+    }
+    .scrim-sunrise {
+      background: linear-gradient(180deg, rgba(229, 149, 36, 0.06) 0%, rgba(28, 22, 12, 0.16) 42%, rgba(22, 26, 17, 0.84) 78%, rgba(15, 30, 21, 0.94) 100%);
+    }
+    .scrim-teal {
+      background: linear-gradient(180deg, rgba(21, 122, 116, 0.05) 0%, rgba(13, 38, 36, 0.18) 44%, rgba(11, 36, 33, 0.86) 80%, rgba(10, 27, 25, 0.95) 100%);
+    }
+    .scrim-twilight {
+      background: linear-gradient(95deg, rgba(10, 24, 17, 0.94) 0%, rgba(14, 34, 23, 0.78) 48%, rgba(15, 36, 25, 0.26) 100%);
+    }
+
+    .bento-perks {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.42s var(--ease-organic), opacity 0.35s ease, margin-top 0.35s ease;
+    }
+
+    .bento-card:hover .bento-perks,
+    .bento-card:focus-within .bento-perks {
+      max-height: 110px;
+      opacity: 1;
+      margin-top: 12px;
+    }
+
+    @media (hover: none) {
+      .bento-perks {
+        max-height: 110px;
+        opacity: 1;
+        margin-top: 10px;
+      }
+    }
+
+    /* Subtle Floating Balloon Animation */
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-9px) rotate(2deg); }
+    }
+    .balloon-float {
+      animation: floatBalloon 5.2s ease-in-out infinite;
+    }
+
+    /* Botanical Marquee Ribbon */
+    @keyframes marqueeRun {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-ribbon {
+      display: flex;
+      width: max-content;
+      animation: marqueeRun 34s linear infinite;
+    }
+    .marquee-ribbon:hover {
+      animation-play-state: paused;
+    }
+
+    /* Staggered Scroll Reveals */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(26px) scale(0.985);
+      transition: opacity 0.72s var(--ease-organic), transform 0.72s var(--ease-organic);
+    }
+    .reveal-item.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Card Filtering Entrance */
+    @keyframes cardPopIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-enter {
+      animation: cardPopIn 0.46s var(--ease-organic) both;
+    }
+
+    /* Hotspot Preview Card Smooth Switch */
+    .hotspot-card-fade {
+      transition: opacity 0.24s ease, transform 0.28s var(--ease-organic);
+    }
+    .hotspot-card-fade.switching {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-box {
+      transform: translateY(20px) scale(0.96);
+      transition: transform 0.34s var(--ease-organic);
+    }
+    .modal-backdrop.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Range Slider for Trip Planner */
+    input[type="range"].trail-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #DCE7D9;
+      outline: none;
+    }
+    input[type="range"].trail-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #0F2419;
+      border: 3px solid #B8F255;
+      box-shadow: 0 4px 12px rgba(15, 36, 25, 0.26);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    input[type="range"].trail-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    /* Subtle Scrollbar */
+    ::-webkit-scrollbar { width: 9px; }
+    ::-webkit-scrollbar-track { background: #F1F5EC; }
+    ::-webkit-scrollbar-thumb { background: #B8CBB9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #1F6E43; }
+  
+:host { display:block; } section { scroll-margin-top:100px; } .modal-backdrop:not(.open) { visibility:hidden; } .modal-backdrop.open { visibility:visible; }
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal-item{opacity:1;transform:none}}
+
+:host { overflow:visible; line-height:1.5; text-align:left; font-size:16px; }
+
+#destinations { padding-top: 24px; }
+
+.map-hotspot { max-width: min(240px, 42%); } .map-hotspot > span:last-child { overflow:hidden; text-overflow:ellipsis; } #hotspot-card-title { white-space:normal; }
+
+#map-canvas .map-hotspot { position: absolute; }
+
+/* Extra depth for the original scroll reveals, with the same nature palette. */
+.reveal-item { transition: opacity .85s var(--ease-organic), transform .85s var(--ease-organic); }
+.reveal-item:nth-child(3n+2) { transition-delay: 90ms; }
+.reveal-item:nth-child(3n+3) { transition-delay: 180ms; }
+.reveal-item h2 .text-botanical { position: relative; }
+.reveal-item h2 .text-botanical::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 3px; border-radius: 99px; background: linear-gradient(90deg, #1f6e43, #b8f255, transparent); transform: scaleX(0); transform-origin: left; transition: transform 1s .35s var(--ease-organic); }
+.reveal-item.visible h2 .text-botanical::after { transform: scaleX(1); }
+.bento-card:hover { box-shadow: 0 28px 58px -18px #0f24194d, 0 0 0 1px #b8f25580; }
+.bento-card .glass-pill-light { transition: background .3s ease, box-shadow .3s ease; }
+.bento-card:hover .glass-pill-light { box-shadow: 0 0 24px -8px #b8f255b3; }
+.btn-magnetic:focus-visible, .btn-outline-crisp:focus-visible { outline: 3px solid #1f6e43; outline-offset: 5px; }
+@media (prefers-reduced-motion: reduce) { .reveal-item h2 .text-botanical::after { transform: scaleX(1); transition: none; } }

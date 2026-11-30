@@ -1,4 +1,6 @@
 export interface Destination {
+  latitude?: string;
+  longitude?: string;
   id: string;
   name: string;
   slug: string;
@@ -40,6 +42,7 @@ export interface TourItinerary {
 }
 
 export interface Tour {
+  activities?: Activity[];
   id: string;
   title: string;
   slug: string;
@@ -70,6 +73,20 @@ export interface Tour {
   } | null;
   nextOpenDeparture?: { id?: string; departureId?: string; startDate: string; endDate?: string; remainingSeats: number } | null;
   isDemoData?: boolean;
+}
+
+export interface HomeOverview {
+  tourCount: number;
+  destinationCount: number;
+  activityCount: number;
+  reviewCount: number;
+  ratingAvg: number | null;
+  reviews: { id: string; rating: number; comment: string; tourTitle: string; tourSlug: string; destinationName: string }[];
+}
+
+export async function fetchHomeOverview(signal?: AbortSignal): Promise<HomeOverview> {
+  const result = await request<{ data: HomeOverview }>("/catalog/home/", signal);
+  return result.data;
 }
 
 export interface TourQueryParams {

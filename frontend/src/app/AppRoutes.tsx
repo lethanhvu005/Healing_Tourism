@@ -1,0 +1,31 @@
+import { Route, Routes } from "react-router-dom";
+import Home from "../features/home/pages/HomePage";
+import Tours from "../features/catalog/pages/ToursPage";
+import TourDetails from "../features/catalog/pages/TourDetailsPage";
+import Destinations from "../features/catalog/pages/DestinationsPage";
+import DestinationDetails from "../features/catalog/pages/DestinationDetailsPage";
+import LoginPage from "../features/auth/pages/LoginPage";
+import RegisterPage from "../features/auth/pages/RegisterPage";
+import FavoritesPage from "../features/account/pages/FavoritesPage";
+import ProfilePage from "../features/account/pages/ProfilePage";
+import CheckoutPage from "../features/booking/pages/CheckoutPage";
+import MyBookingsPage from "../features/booking/pages/MyBookingsPage";
+
+export default function AppRoutes() {
+  return (
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/tours" element={<Tours />} />
+        <Route path="/tours/:slug" element={<TourDetails />} />
+        <Route path="/destinations" element={<Destinations />} />
+        <Route path="/destinations/:slug" element={<DestinationDetails />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/favorites" element={<FavoritesPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/my-bookings" element={<MyBookingsPage />} />
+        <Route path="*" element={<Home />} />
+      </Routes>
+  );
+}
