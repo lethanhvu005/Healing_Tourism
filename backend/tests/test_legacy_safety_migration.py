@@ -9,6 +9,7 @@ def test_legacy_defaults_become_unknown_without_fabricated_evidence():
     previous = [("catalog", "0004_tour_image_content"), identity]
     latest = [("catalog", "0006_review_legacy_safety"), identity]
     executor = MigrationExecutor(connection)
+    restore_targets = executor.loader.graph.leaf_nodes()
     executor.migrate(previous)
     try:
         apps = executor.loader.project_state(previous).apps
@@ -30,4 +31,4 @@ def test_legacy_defaults_become_unknown_without_fabricated_evidence():
         assert not safety.emergency_contact and not safety.verified_by_id and not safety.verified_at
         assert current.get_model("identity", "AuditLog").objects.filter(action="LEGACY_PUBLICATION_REVIEW_REQUIRED", target_id=str(tour.pk)).exists()
     finally:
-        MigrationExecutor(connection).migrate(latest)
+        MigrationExecutor(connection).migrate(restore_targets)

@@ -29,6 +29,10 @@ export interface TourPackage {
   code: string;
   adultPriceVnd: number;
   childPriceVnd: number;
+  conditions?: string;
+  min_party_size?: number;
+  max_party_size?: number;
+  min_age?: number;
   benefits?: string[];
   is_active?: boolean;
 }

@@ -19,6 +19,11 @@ export interface BookingQuote {
   totalAmountVnd: number;
   discountAmountVnd: number;
   finalAmountVnd: number;
+  subtotalAmountVnd: number;
+  surchargeVnd: number;
+  taxAmountVnd: number;
+  depositAmountVnd: number;
+  voucher?: { code: string } | null;
 }
 
 export interface BookingRecord {
@@ -34,6 +39,9 @@ export interface BookingRecord {
     startDate?: string;
     endDate?: string;
     packageName?: string;
+    discountAmountVnd?: number;
+    depositAmountVnd?: number;
+    voucher?: { code: string } | null;
   };
   createdAt: string;
   contactName?: string;
@@ -61,6 +69,7 @@ export interface HoldPayload {
   contactPhone: string;
   termsAccepted: boolean;
   expectedAmountVnd: number;
+  voucherCode?: string;
 }
 
 export class ApiError extends Error {
@@ -160,11 +169,13 @@ export async function fetchQuote(
   departureId: string,
   guests: BookingGuest[],
   packageId?: string,
+  voucherCode?: string,
 ): Promise<BookingQuote> {
   const json = await apiMutate<{ data: BookingQuote }>("/bookings/quote/", "POST", {
     departureId,
     packageId: packageId || null,
     guests,
+    voucherCode: voucherCode || '',
   });
   return json.data;
 }

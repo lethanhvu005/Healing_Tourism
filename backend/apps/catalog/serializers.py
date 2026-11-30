@@ -2,6 +2,7 @@ from apps.catalog.safety import destination_verified, safety_verified
 from typing import Any
 
 from rest_framework import serializers
+from apps.booking.pricing import unit_prices
 
 from apps.catalog.models import (
     Activity,
@@ -117,13 +118,17 @@ class TourPackageSerializer(serializers.ModelSerializer):
             "childPriceVnd",
             "benefits",
             "is_active",
+            "min_party_size",
+            "max_party_size",
+            "min_age",
+            "conditions",
         ]
 
     def get_adultPriceVnd(self, obj: TourPackage) -> int:
-        return int(obj.tour.base_price_vnd + obj.price_delta_vnd)
+        return unit_prices(obj.tour, obj)[0]
 
     def get_childPriceVnd(self, obj: TourPackage) -> int:
-        return int(max(0, (obj.tour.base_price_vnd + obj.price_delta_vnd) * 70 // 100))
+        return unit_prices(obj.tour, obj)[1]
 
 
 class SafetyRequirementSerializer(serializers.ModelSerializer):

@@ -78,6 +78,37 @@ class InventoryHold(models.Model):
         ]
 
 
+class PackageQuota(models.Model):
+    departure = models.ForeignKey(TourDeparture, on_delete=models.CASCADE, related_name="package_quotas")
+    package = models.ForeignKey("catalog.TourPackage", on_delete=models.PROTECT, related_name="quotas")
+    capacity = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["departure", "package"], name="uq_departure_package_quota")]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from django.db.models import Sum
+        super().clean()
+        if self.departure_id and self.package_id:
+            if self.departure.tour_id != self.package.tour_id:
+                raise ValidationError("Gói và lịch khởi hành phải thuộc cùng tour.")
+            used = InventoryHold.objects.filter(departure_id=self.departure_id, package_id=self.package_id,
+                status__in=[HoldStatus.ACTIVE, HoldStatus.CONVERTED]).aggregate(total=Sum("seats"))["total"] or 0
+            if self.capacity is not None and self.capacity < used:
+                raise ValidationError("Quota không được thấp hơn số chỗ đã giữ/xác nhận.")
+            previous = type(self).objects.filter(pk=self.pk).first() if self.pk else None
+            if previous and (previous.departure_id != self.departure_id or previous.package_id != self.package_id):
+                raise ValidationError("Tạo quota mới thay vì chuyển quota sang lịch/gói khác.")
+
+    def save(self, *args, **kwargs):
+        from django.db import transaction
+        with transaction.atomic():
+            TourDeparture.objects.select_for_update().get(pk=self.departure_id)
+            self.full_clean()
+            super().save(*args, **kwargs)
+
+
 class MaintenanceHeartbeat(models.Model):
     name = models.CharField(max_length=80, primary_key=True)
     last_started_at = models.DateTimeField(null=True)

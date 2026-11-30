@@ -40,6 +40,8 @@ export default function BookingDetailPage() {
         <p>Khởi hành: {booking.priceSnapshot?.startDate} → {booking.priceSnapshot?.endDate}</p>
         <p>Gói: {booking.priceSnapshot?.packageName} · {booking.guestCount} khách</p>
         <strong>Tổng tiền đã ghi nhận: {formatVnd(booking.finalAmountVnd)}</strong>
+        {booking.priceSnapshot?.voucher && <p>Ưu đãi {booking.priceSnapshot.voucher.code}: −{formatVnd(booking.priceSnapshot.discountAmountVnd || 0)}</p>}
+        {booking.priceSnapshot?.depositAmountVnd !== undefined && <p>Đợt đầu theo chính sách: {formatVnd(booking.priceSnapshot.depositAmountVnd)}</p>}
         {booking.status === 'PENDING_PAYMENT' && <>
           <p>Giữ chỗ còn: {Math.floor(seconds / 60)} phút {seconds % 60} giây.</p>
           {!seconds && <p>Đã đến hạn giữ chỗ. Đang chờ máy chủ cập nhật trạng thái.</p>}

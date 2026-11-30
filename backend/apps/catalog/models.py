@@ -112,6 +112,11 @@ class Tour(models.Model):
     duration_days = models.IntegerField(default=3)
     duration_nights = models.IntegerField(default=2)
     base_price_vnd = models.BigIntegerField()
+    child_max_age = models.PositiveSmallIntegerField(default=17)
+    child_price_percent = models.PositiveSmallIntegerField(default=70)
+    surcharge_vnd = models.PositiveBigIntegerField(default=0, help_text="Per booking, before tax")
+    tax_basis_points = models.PositiveSmallIntegerField(default=0, help_text="100 basis points = 1%")
+    deposit_basis_points = models.PositiveSmallIntegerField(default=10000, help_text="Share of final total due initially")
     min_age = models.IntegerField(default=6)
     max_age = models.IntegerField(default=70)
     require_guardian_consent = models.BooleanField(default=True)
@@ -157,7 +162,9 @@ class Tour(models.Model):
             models.CheckConstraint(
                 condition=models.Q(base_price_vnd__gte=0) & models.Q(min_age__gte=0) & models.Q(max_age__gte=models.F("min_age")),
                 name="chk_tour_price_and_age_bounds",
-            )
+            ),
+            models.CheckConstraint(condition=models.Q(child_max_age__lte=17, child_price_percent__lte=100,
+                tax_basis_points__lte=10000, deposit_basis_points__lte=10000), name="chk_tour_pricing_bounds"),
         ]
 
     def save(self, *args: Any, **kwargs: Any) -> None:
@@ -269,6 +276,10 @@ class TourPackage(models.Model):
     price_delta_vnd = models.BigIntegerField(default=0)
     benefits = models.JSONField(default=list, blank=True)
     is_active = models.BooleanField(default=True)
+    min_party_size = models.PositiveSmallIntegerField(default=1)
+    max_party_size = models.PositiveSmallIntegerField(default=16)
+    min_age = models.PositiveSmallIntegerField(default=0)
+    conditions = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -277,6 +288,8 @@ class TourPackage(models.Model):
         ordering = ["price_delta_vnd", "name"]
         constraints = [
             models.UniqueConstraint(fields=["tour", "code"], name="uq_tour_package_code"),
+            models.CheckConstraint(condition=models.Q(min_party_size__gte=1, min_age__lte=120)
+                & models.Q(max_party_size__gte=models.F("min_party_size")), name="chk_package_party_bounds"),
         ]
 
     def __str__(self) -> str:

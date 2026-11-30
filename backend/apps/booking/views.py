@@ -30,6 +30,7 @@ class QuoteRequestSerializer(serializers.Serializer):
     departureId = serializers.UUIDField()
     packageId = serializers.UUIDField(required=False, allow_null=True)
     guests = GuestInputSerializer(many=True)
+    voucherCode = serializers.CharField(max_length=50, required=False, allow_blank=True, default="")
 
 
 class CreateHoldRequestSerializer(serializers.Serializer):
@@ -41,6 +42,7 @@ class CreateHoldRequestSerializer(serializers.Serializer):
     contactPhone = serializers.CharField(max_length=30)
     termsAccepted = serializers.BooleanField()
     expectedAmountVnd = serializers.IntegerField(min_value=0, required=False)
+    voucherCode = serializers.CharField(max_length=50, required=False, allow_blank=True, default="")
 
 
 def _serialize_booking(booking: Booking) -> dict:
@@ -83,10 +85,10 @@ class BookingQuoteView(APIView):
         validate_departure(departure, len(d["guests"]))
         package = None
         if d.get("packageId"):
-            package = TourPackage.objects.filter(id=d["packageId"], tour=departure.tour, is_active=True).first()
+            package = TourPackage.objects.select_for_update().filter(id=d["packageId"], tour=departure.tour, is_active=True).first()
             if not package:
                 raise DomainError(detail="Gói dịch vụ không hợp lệ.", code="INVALID_PACKAGE", status_code=400)
-        quote = calculate_server_quote(departure=departure, package=package, guests=d["guests"])
+        quote = calculate_server_quote(departure=departure, package=package, guests=d["guests"], user=request.user, voucher_code=d["voucherCode"])
         return Response({"data": quote, **quote})
 
 
@@ -111,6 +113,7 @@ class BookingHoldCreateView(APIView):
             correlation_id=getattr(request, "correlation_id", None),
             terms_accepted=d["termsAccepted"],
             expected_amount_vnd=d.get("expectedAmountVnd"),
+            voucher_code=d["voucherCode"],
         )
         payload = _serialize_booking(booking)
         payload["idempotentReplay"] = replayed

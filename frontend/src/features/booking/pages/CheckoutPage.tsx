@@ -32,6 +32,7 @@ function CheckoutForm({ user, tour, initialDeparture }: { user: AuthUser; tour: 
   const departures = tour.departures ?? [];
   const [departureId, setDepartureId] = useState(departures.some(d => d.departureId === initialDeparture) ? initialDeparture : departures.find(openDeparture)?.departureId || '');
   const [packageId, setPackageId] = useState('');
+  const [voucherCode, setVoucherCode] = useState('');
   const [guests, setGuests] = useState<GuestForm[]>([blankGuest()]);
   const [contactName, setContactName] = useState(user.fullName || '');
   const [contactEmail, setContactEmail] = useState(user.email);
@@ -50,7 +51,7 @@ function CheckoutForm({ user, tour, initialDeparture }: { user: AuthUser; tour: 
   const canQuote = Boolean(safetyReady && currentDeparture && openDeparture(currentDeparture) && currentDeparture.remainingSeats >= guests.length && guestsValid);
   const payloadGuests = guests.map(g => ({ ...g, age: Number(g.age) }));
   const quoteMutation = useMutation({
-    mutationFn: () => fetchQuote(departureId, payloadGuests, packageId),
+    mutationFn: () => fetchQuote(departureId, payloadGuests, packageId, voucherCode),
     onSuccess: result => { setQuote(result); setError(''); },
     onError: (err: Error) => { setQuote(null); setError(err.message); },
   });
@@ -80,7 +81,7 @@ function CheckoutForm({ user, tour, initialDeparture }: { user: AuthUser; tour: 
     if (!quote || !canQuote || !termsAccepted) return;
     const pending = { key: crypto.randomUUID(), payload: {
       departureId, packageId: packageId || null, guests: payloadGuests, contactName, contactEmail, contactPhone,
-      termsAccepted, expectedAmountVnd: quote.finalAmountVnd,
+      termsAccepted, expectedAmountVnd: quote.finalAmountVnd, voucherCode,
     } };
     attemptRef.current = pending;
     setAttempt(pending);
@@ -109,6 +110,9 @@ function CheckoutForm({ user, tour, initialDeparture }: { user: AuthUser; tour: 
             <option value="">Gói cơ bản</option>
             {(tour.packages ?? []).filter(p => p.is_active !== false).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
+          {packageId && <p>{(tour.packages ?? []).find(p => p.id === packageId)?.conditions}</p>}
+          <label htmlFor="checkout-voucher">Mã ưu đãi (nếu có)</label>
+          <input id="checkout-voucher" maxLength={50} value={voucherCode} onChange={e => { setVoucherCode(e.target.value); setQuote(null); }} />
           <label htmlFor="checkout-count">Số khách</label>
           <input id="checkout-count" type="number" min={1} max={tour.max_group_size || 16} value={guests.length} onChange={e => {
             const count = Math.max(1, Math.min(tour.max_group_size || 16, Number(e.target.value) || 1));
@@ -140,7 +144,12 @@ function CheckoutForm({ user, tour, initialDeparture }: { user: AuthUser; tour: 
         <h2>Chi phí và điều kiện</h2>
         <p>Độ tuổi: {tour.min_age ?? 'Chưa cập nhật'}–{tour.max_age ?? 'Chưa cập nhật'}. Mức vận động: {tour.fitness_level || 'Chưa cập nhật'}.</p>
         <p>{tour.cancellation_policy}</p><p>{tour.weather_policy}</p>
-        {quote ? <div aria-live="polite"><p>{quote.guestCount} khách · Giá máy chủ xác nhận</p><strong className="checkout-total">{formatVnd(quote.finalAmountVnd)}</strong></div>
+        {quote ? <div aria-live="polite"><p>{quote.guestCount} khách · Giá máy chủ xác nhận</p>
+          <p>Giá dịch vụ: {formatVnd(quote.subtotalAmountVnd)}</p>
+          <p>Phụ phí: {formatVnd(quote.surchargeVnd)} · Thuế: {formatVnd(quote.taxAmountVnd)}</p>
+          {quote.voucher && <p>Ưu đãi {quote.voucher.code}: −{formatVnd(quote.discountAmountVnd)}</p>}
+          <strong className="checkout-total">{formatVnd(quote.finalAmountVnd)}</strong>
+          <p>Thanh toán đợt đầu theo chính sách: {formatVnd(quote.depositAmountVnd)}</p></div>
           : <p role="status">Nhập danh sách khách rồi lấy báo giá để tiếp tục.</p>}
         <label className="checkbox-row"><input type="checkbox" required checked={termsAccepted} disabled={Boolean(attempt)} onChange={e => setTermsAccepted(e.target.checked)} />Tôi đã đọc và đồng ý điều kiện tham gia, chính sách hủy và thời tiết.</label>
         <button className="primary-button" type="submit" disabled={holdMutation.isPending || (!attempt && (!quote || !canQuote || !termsAccepted))}>

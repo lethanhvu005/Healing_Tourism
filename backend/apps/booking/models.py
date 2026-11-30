@@ -102,3 +102,42 @@ class BookingStatusHistory(models.Model):
     class Meta:
         db_table = "booking_status_history"
         ordering = ["created_at"]
+
+
+class Voucher(models.Model):
+    code = models.CharField(max_length=50, unique=True)
+    kind = models.CharField(max_length=10, choices=[("PERCENT", "Percent"), ("FIXED", "Fixed VND")])
+    value = models.PositiveBigIntegerField()
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    is_active = models.BooleanField(default=True)
+    min_amount_vnd = models.PositiveBigIntegerField(default=0)
+    max_discount_vnd = models.PositiveBigIntegerField(null=True, blank=True)
+    total_limit = models.PositiveIntegerField(default=100)
+    per_user_limit = models.PositiveIntegerField(default=1)
+    tour = models.ForeignKey("catalog.Tour", on_delete=models.PROTECT, null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(ends_at__gt=models.F("starts_at")), name="chk_voucher_dates"),
+            models.CheckConstraint(condition=models.Q(kind="FIXED") | models.Q(kind="PERCENT", value__lte=100), name="chk_voucher_value"),
+            models.CheckConstraint(condition=models.Q(total_limit__gte=1, per_user_limit__gte=1, value__gte=1), name="chk_voucher_limits"),
+        ]
+
+    def save(self, *args, **kwargs):
+        self.code = self.code.strip().upper()
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.code
+
+
+class VoucherRedemption(models.Model):
+    voucher = models.ForeignKey(Voucher, on_delete=models.PROTECT, related_name="redemptions")
+    booking = models.OneToOneField(Booking, on_delete=models.PROTECT, related_name="voucher_redemption")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    status = models.CharField(max_length=12, choices=[("RESERVED", "Reserved"), ("USED", "Used"), ("RELEASED", "Released")], default="RESERVED")
+    discount_vnd = models.PositiveBigIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)

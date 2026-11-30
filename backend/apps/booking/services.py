@@ -11,7 +11,8 @@ from django.db.models import F
 from django.utils import timezone
 from rest_framework import status
 
-from apps.booking.models import Booking, BookingGuest, BookingStatus, BookingStatusHistory
+from apps.booking.models import Booking, BookingGuest, BookingStatus, BookingStatusHistory, VoucherRedemption
+from apps.booking.pricing import calculate_server_quote, transition_voucher
 from apps.catalog.models import TourPackage, TourStatus
 from apps.identity.models import AuditLog, User
 from apps.inventory.models import DepartureStatus, HoldStatus, InventoryHold, TourDeparture
@@ -22,43 +23,6 @@ from config.exceptions import DomainError
 def _build_fingerprint(payload: dict[str, Any]) -> str:
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-
-
-def calculate_server_quote(
-    *,
-    departure: TourDeparture,
-    package: TourPackage | None,
-    guests: list[dict[str, Any]],
-) -> dict[str, Any]:
-    tour = departure.tour
-    unit_base = int(tour.base_price_vnd) + int(departure.price_modifier_vnd)
-    package_delta = int(package.price_delta_vnd) if package else 0
-    adult_unit = unit_base + package_delta
-    if adult_unit < 0:
-        raise DomainError(detail="Cấu hình giá chưa hợp lệ.", code="INVALID_PRICE", status_code=422)
-    child_unit = max(0, adult_unit * 70 // 100)
-
-    adult_count = 0
-    child_count = 0
-    for g in guests:
-        age = int(g["age"])
-        if age < 18:
-            child_count += 1
-        else:
-            adult_count += 1
-
-    total_vnd = adult_count * adult_unit + child_count * child_unit
-    return {
-        "currency": "VND",
-        "adultUnitVnd": adult_unit,
-        "childUnitVnd": child_unit,
-        "adultCount": adult_count,
-        "childCount": child_count,
-        "guestCount": len(guests),
-        "totalAmountVnd": total_vnd,
-        "discountAmountVnd": 0,
-        "finalAmountVnd": total_vnd,
-    }
 
 
 def _validate_guest_eligibility(tour: Any, guests: list[dict[str, Any]]) -> None:
@@ -103,6 +67,7 @@ def create_atomic_booking_hold(
     idempotency_key: str,
     terms_accepted: bool = False,
     expected_amount_vnd: int | None = None,
+    voucher_code: str = "",
     correlation_id: str | None = None,
 ) -> tuple[Booking, bool]:
     if not idempotency_key or not idempotency_key.strip() or len(idempotency_key) > 128:
@@ -125,6 +90,7 @@ def create_atomic_booking_hold(
             "contact_phone": contact_phone.strip(),
             "terms_accepted": terms_accepted,
             "expected_amount_vnd": expected_amount_vnd,
+            "voucher_code": voucher_code.strip().upper(),
         }
     )
 
@@ -178,7 +144,7 @@ def create_atomic_booking_hold(
 
         package = None
         if package_id:
-            package = TourPackage.objects.filter(id=package_id, tour=tour, is_active=True).first()
+            package = TourPackage.objects.select_for_update().filter(id=package_id, tour=tour, is_active=True).first()
             if not package:
                 raise DomainError(detail="Gói dịch vụ không hợp lệ.", code="INVALID_PACKAGE", status_code=400)
 
@@ -198,7 +164,7 @@ def create_atomic_booking_hold(
                 title="Hết chỗ",
             )
 
-        quote = calculate_server_quote(departure=departure, package=package, guests=guests)
+        quote = calculate_server_quote(departure=departure, package=package, guests=guests, user=user, voucher_code=voucher_code)
         if quote["finalAmountVnd"] < 0:
             raise DomainError(detail="Cấu hình giá chưa hợp lệ.", code="INVALID_PRICE", status_code=422)
         if expected_amount_vnd is not None and quote["finalAmountVnd"] != expected_amount_vnd:
@@ -258,6 +224,9 @@ def create_atomic_booking_hold(
             contact_phone=contact_phone.strip(),
             idempotency_key=idempotency_key,
         )
+
+        if quote["voucher"]:
+            VoucherRedemption.objects.create(voucher_id=quote["voucher"]["id"], booking=booking, user=user, discount_vnd=quote["discountAmountVnd"])
 
         BookingGuest.objects.bulk_create(
             [
@@ -320,6 +289,7 @@ def release_expired_holds(batch_size: int = 100) -> int:
             hold.status = HoldStatus.EXPIRED
             hold.save(update_fields=["status", "updated_at"])
             if booking:
+                transition_voucher(booking.pk, "RELEASED")
                 booking.status = BookingStatus.EXPIRED
                 booking.save(update_fields=["status", "updated_at"])
                 BookingStatusHistory.objects.create(booking=booking, from_status=BookingStatus.PENDING_PAYMENT,
@@ -345,7 +315,9 @@ def convert_active_hold_inventory(hold_id: str) -> bool:
     departure.active_hold_seats -= hold.seats
     departure.confirmed_seats += hold.seats
     departure.save(update_fields=["active_hold_seats", "confirmed_seats", "updated_at"])
+    booking_id = Booking.objects.filter(hold=hold).values_list("id", flat=True).first()
+    if booking_id:
+        transition_voucher(booking_id, "USED")
     hold.status = HoldStatus.CONVERTED
     hold.save(update_fields=["status", "updated_at"])
     return True
-

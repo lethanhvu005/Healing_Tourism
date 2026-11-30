@@ -1,5 +1,14 @@
 from django.contrib import admin
-from apps.inventory.models import TourDeparture, MaintenanceHeartbeat
+from apps.inventory.models import TourDeparture, MaintenanceHeartbeat, PackageQuota
+
+
+@admin.register(PackageQuota)
+class PackageQuotaAdmin(admin.ModelAdmin):
+    list_display = ("departure", "package", "capacity")
+    list_select_related = ("departure", "package")
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(TourDeparture)
