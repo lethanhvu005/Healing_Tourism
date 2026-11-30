@@ -1,3 +1,4 @@
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from apps.identity.models import AuditLog, Profile, User
@@ -85,6 +86,14 @@ class RegisterRequestSerializer(serializers.Serializer):
     phone = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
     marketing_consent = serializers.BooleanField(required=False, default=False)
     marketingConsentAccepted = serializers.BooleanField(required=False, default=False)
+
+    def validate_password(self, value: str) -> str:
+        validate_password(value)
+        return value
+
+
+class MfaVerifyRequestSerializer(serializers.Serializer):
+    code = serializers.CharField(min_length=6, max_length=6, trim_whitespace=True)
 
 
 class LoginRequestSerializer(serializers.Serializer):

@@ -1,9 +1,8 @@
 import { Navigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { fetchMe } from "../../../services/api/authBookingApi";
+import { useAuthSession } from "../../../services/api/queryKeys";
 
 export default function ProfilePage() {
-  const meQuery = useQuery({ queryKey: ["auth", "me"], queryFn: fetchMe, retry: false });
+  const meQuery = useAuthSession();
   if (!meQuery.isLoading && !meQuery.data) return <Navigate to="/login" replace />;
   const user = meQuery.data;
   return (

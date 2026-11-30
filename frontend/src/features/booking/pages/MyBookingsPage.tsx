@@ -1,18 +1,27 @@
 import { Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { fetchMe, fetchMyBookings } from "../../../services/api/authBookingApi";
+import { fetchMyBookings } from "../../../services/api/authBookingApi";
+import { privateQueryKeys, useAuthSession } from "../../../services/api/queryKeys";
 import { formatVnd } from "../../../utils/format";
 import QueryState from "../../../components/ui/QueryState";
 
 export default function MyBookingsPage() {
-  const meQuery = useQuery({ queryKey: ["auth", "me"], queryFn: fetchMe, retry: false });
+  const meQuery = useAuthSession();
+  const userId = meQuery.data?.id ?? "";
   const bookingsQuery = useQuery({
-    queryKey: ["my-bookings"],
+    queryKey: privateQueryKeys.myBookings(userId),
     queryFn: fetchMyBookings,
-    enabled: Boolean(meQuery.data),
+    enabled: Boolean(userId) && !meQuery.isFetching,
   });
 
   if (!meQuery.isLoading && !meQuery.data) return <Navigate to="/login" replace />;
+  if (!userId) {
+    return (
+      <main className="content page">
+        <div className="state">Đang xác minh phiên đăng nhập…</div>
+      </main>
+    );
+  }
 
   return (
     <main className="content page">

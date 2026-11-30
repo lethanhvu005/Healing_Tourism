@@ -275,9 +275,17 @@ class TestCatalogDatabaseDrivenAcceptance:
         )
         assert cust_patch.status_code == 403
 
-        # 6-7. Admin updates Tour price via API and API reflects new price
+        # 6-7. Admin completes real session login + TOTP MFA and updates Tour price via API
+        from apps.identity.mfa import _hotp
+        import time
+
         admin_api = APIClient()
-        admin_api.force_authenticate(user=admin_user)
+        admin_api.force_login(admin_user)
+        enroll_res = admin_api.post("/api/v1/auth/mfa/enroll/", format="json")
+        assert enroll_res.status_code == 200
+        totp_code = _hotp(enroll_res.json()["secret"], int(time.time() // 30))
+        verify_res = admin_api.post("/api/v1/auth/mfa/verify/", {"code": totp_code}, format="json")
+        assert verify_res.status_code == 200
         admin_patch = admin_api.patch(
             f"/api/v1/catalog/admin/tours/{tour.id}/",
             {"base_price_vnd": 3250000},

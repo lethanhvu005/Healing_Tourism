@@ -1,13 +1,17 @@
 from django.contrib.auth import login, logout
 from django.middleware.csrf import get_token
 from django.utils import timezone
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from apps.identity.mfa import build_otpauth_uri, generate_totp_secret, verify_totp_code
 from apps.identity.models import AuditLog, Profile, User, UserRole
 from apps.identity.permissions import (
     IsAdminOrSuperAdminUser,
@@ -18,6 +22,7 @@ from apps.identity.serializers import (
     AuditLogSerializer,
     DeleteAccountRequestSerializer,
     LoginRequestSerializer,
+    MfaVerifyRequestSerializer,
     ProfilePatchSerializer,
     RegisterRequestSerializer,
     UserMeSerializer,
@@ -39,8 +44,11 @@ class CsrfTokenView(APIView):
         return Response({"csrfToken": token, "csrf_token": token})
 
 
+@method_decorator(csrf_protect, name="dispatch")
 class RegisterView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_register"
 
     @extend_schema(request=RegisterRequestSerializer, responses={201: UserMeSerializer})
     def post(self, request: Request) -> Response:
@@ -58,12 +66,16 @@ class RegisterView(APIView):
             correlation_id=getattr(request, "correlation_id", None),
         )
         login(request, user)
+        request.session["mfa_verified"] = False
         payload = UserMeSerializer(user).data
         return Response({"data": payload, **payload}, status=status.HTTP_201_CREATED)
 
 
+@method_decorator(csrf_protect, name="dispatch")
 class LoginView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_login"
 
     @extend_schema(request=LoginRequestSerializer, responses={200: UserMeSerializer})
     def post(self, request: Request) -> Response:
@@ -74,7 +86,7 @@ class LoginView(APIView):
             password=serializer.validated_data["password"],
         )
         login(request, user)
-        request.session["mfa_verified"] = True
+        request.session["mfa_verified"] = False
         AuditLog.objects.create(
             actor=user,
             action="USER_LOGIN",
@@ -82,10 +94,10 @@ class LoginView(APIView):
             target_id=str(user.id),
             correlation_id=getattr(request, "correlation_id", None) or get_correlation_id(),
             ip_address=request.META.get("REMOTE_ADDR", "") or "",
-            metadata_jsonb={"role": user.role},
+            metadata_jsonb={"role": user.role, "mfa_verified": False},
         )
         payload = UserMeSerializer(user).data
-        return Response({"data": payload, **payload}, status=status.HTTP_200_OK)
+        return Response({"data": payload, "mfa_verified": False, **payload}, status=status.HTTP_200_OK)
 
 
 class LogoutView(APIView):
@@ -214,3 +226,81 @@ class AdminAuditLogListView(generics.ListAPIView):
         if correlation_id:
             qs = qs.filter(correlation_id=correlation_id)
         return qs
+
+
+class MfaEnrollView(APIView):
+    permission_classes = [IsAuthenticatedUser]
+
+    @extend_schema(summary="Generate TOTP secret and otpauth URI for MFA enrollment")
+    def post(self, request: Request) -> Response:
+        user: User = request.user
+        secret = generate_totp_secret()
+        user.mfa_secret = secret
+        user.mfa_enabled = False
+        user.mfa_last_timestep = None
+        user.save(update_fields=["mfa_secret", "mfa_enabled", "mfa_last_timestep", "updated_at"])
+        request.session["mfa_verified"] = False
+        AuditLog.objects.create(
+            actor=user,
+            action="MFA_ENROLL_INITIATED",
+            target_type="User",
+            target_id=str(user.id),
+            correlation_id=getattr(request, "correlation_id", None) or get_correlation_id(),
+            ip_address=request.META.get("REMOTE_ADDR", "") or "",
+        )
+        return Response(
+            {
+                "secret": secret,
+                "otpauthUri": build_otpauth_uri(user.email, secret),
+                "mfaEnabled": False,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class MfaVerifyView(APIView):
+    permission_classes = [IsAuthenticatedUser]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_mfa"
+
+    @extend_schema(request=MfaVerifyRequestSerializer, summary="Verify TOTP code to complete MFA challenge")
+    def post(self, request: Request) -> Response:
+        serializer = MfaVerifyRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user: User = request.user
+        ok, matched_step = verify_totp_code(
+            user.mfa_secret,
+            serializer.validated_data["code"],
+            last_timestep=user.mfa_last_timestep,
+        )
+        if not ok or matched_step is None:
+            AuditLog.objects.create(
+                actor=user,
+                action="MFA_VERIFY_FAILED",
+                target_type="User",
+                target_id=str(user.id),
+                correlation_id=getattr(request, "correlation_id", None) or get_correlation_id(),
+                ip_address=request.META.get("REMOTE_ADDR", "") or "",
+            )
+            return Response(
+                {
+                    "code": "INVALID_MFA_CODE",
+                    "title": "Mã MFA không hợp lệ",
+                    "detail": "Mã xác thực TOTP không đúng hoặc đã được sử dụng.",
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        user.mfa_enabled = True
+        user.mfa_last_timestep = matched_step
+        user.save(update_fields=["mfa_enabled", "mfa_last_timestep", "updated_at"])
+        request.session["mfa_verified"] = True
+        AuditLog.objects.create(
+            actor=user,
+            action="MFA_VERIFIED",
+            target_type="User",
+            target_id=str(user.id),
+            correlation_id=getattr(request, "correlation_id", None) or get_correlation_id(),
+            ip_address=request.META.get("REMOTE_ADDR", "") or "",
+        )
+        return Response({"mfaVerified": True, "mfaEnabled": True}, status=status.HTTP_200_OK)

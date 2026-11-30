@@ -103,4 +103,19 @@ class IsAdminOrSuperAdminUser(BasePermission):
                 status_code=status.HTTP_403_FORBIDDEN,
                 title="Truy cập quản trị cấp cao bị từ chối",
             )
+        session = getattr(request, "session", None)
+        if not session or session.get("mfa_verified") is not True:
+            record_security_audit(
+                request,
+                action="MFA_REQUIRED_DENIED",
+                target_type="ENDPOINT",
+                target_id=request.path,
+                metadata={"role": request.user.role},
+            )
+            raise DomainError(
+                detail="Tài khoản quản trị phải hoàn tất xác thực MFA trước khi thực hiện thao tác này.",
+                code="MFA_REQUIRED",
+                status_code=status.HTTP_403_FORBIDDEN,
+                title="Yêu cầu xác thực MFA",
+            )
         return True

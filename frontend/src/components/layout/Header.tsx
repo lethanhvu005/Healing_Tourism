@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchMe, logoutUser } from "../../services/api/authBookingApi";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { logoutUser } from "../../services/api/authBookingApi";
+import { clearPrivateSessionCache, useAuthSession } from "../../services/api/queryKeys";
 
 function BrandMark() {
   return (
@@ -18,13 +19,13 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const qc = useQueryClient();
-  const meQuery = useQuery({ queryKey: ["auth", "me"], queryFn: fetchMe, retry: false });
+  const meQuery = useAuthSession();
   const user = meQuery.data;
 
   const logoutMut = useMutation({
     mutationFn: logoutUser,
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["auth", "me"] });
+    onSuccess: async () => {
+      await clearPrivateSessionCache(qc, null);
       setMenuOpen(false);
     },
   });

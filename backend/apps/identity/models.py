@@ -42,6 +42,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(max_length=255, unique=True)
     role = models.CharField(max_length=32, choices=UserRole.choices, default=UserRole.CUSTOMER, db_index=True)
     mfa_enabled = models.BooleanField(default=False)
+    mfa_secret = models.CharField(max_length=64, blank=True, default="")
+    mfa_last_timestep = models.BigIntegerField(null=True, blank=True)
     is_deleted = models.BooleanField(default=False, db_index=True)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)

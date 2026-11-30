@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addFavorite, fetchMe } from "../../../services/api/authBookingApi";
+import { addFavorite } from "../../../services/api/authBookingApi";
+import { privateQueryKeys, useAuthSession } from "../../../services/api/queryKeys";
 import { fetchTour } from "../../../services/api/catalogApi";
 import { formatVnd } from "../../../utils/format";
 import QueryState from "../../../components/ui/QueryState";
@@ -11,7 +12,7 @@ export default function TourDetails() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [favMsg, setFavMsg] = useState("");
-  const meQuery = useQuery({ queryKey: ["auth", "me"], queryFn: fetchMe, retry: false });
+  const meQuery = useAuthSession();
   const query = useQuery({
     queryKey: ["tour", slug],
     queryFn: ({ signal }) => fetchTour(slug, signal),
@@ -22,7 +23,7 @@ export default function TourDetails() {
     mutationFn: (tourId: string) => addFavorite(tourId),
     onSuccess: () => {
       setFavMsg("Đã lưu vào danh sách yêu thích.");
-      void qc.invalidateQueries({ queryKey: ["favorites"] });
+      void qc.invalidateQueries({ queryKey: privateQueryKeys.root() });
     },
     onError: (err: Error) => setFavMsg(err.message),
   });

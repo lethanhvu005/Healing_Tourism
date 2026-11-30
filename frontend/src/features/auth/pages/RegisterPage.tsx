@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { registerUser } from "../../../services/api/authBookingApi";
+import { clearPrivateSessionCache } from "../../../services/api/queryKeys";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -14,8 +15,8 @@ export default function RegisterPage() {
 
   const mut = useMutation({
     mutationFn: () => registerUser(email, password, fullName, phone),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["auth", "me"] });
+    onSuccess: async (user) => {
+      await clearPrivateSessionCache(qc, user);
       navigate("/");
     },
     onError: (e: Error) => setErr(e.message),

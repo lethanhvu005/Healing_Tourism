@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { createBookingHold, fetchMe, fetchQuote } from "../../../services/api/authBookingApi";
+import { createBookingHold, fetchQuote } from "../../../services/api/authBookingApi";
+import { privateQueryKeys, useAuthSession } from "../../../services/api/queryKeys";
 import { fetchTour } from "../../../services/api/catalogApi";
 import { formatVnd } from "../../../utils/format";
 
@@ -10,7 +11,8 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const tourSlug = params.get("tour") || "";
   const departureId = params.get("departureId") || "";
-  const meQuery = useQuery({ queryKey: ["auth", "me"], queryFn: fetchMe, retry: false });
+  const meQuery = useAuthSession();
+  const userId = meQuery.data?.id ?? "";
   const tourQuery = useQuery({
     queryKey: ["tour", tourSlug],
     queryFn: ({ signal }) => fetchTour(tourSlug, signal),
@@ -25,9 +27,9 @@ export default function CheckoutPage() {
   const [err, setErr] = useState("");
 
   const quoteQuery = useQuery({
-    queryKey: ["quote", departureId, guestAge],
+    queryKey: privateQueryKeys.quote(userId, departureId, guestAge),
     queryFn: () => fetchQuote(departureId, [{ fullName: guestName || "Khách", age: guestAge }]),
-    enabled: Boolean(departureId),
+    enabled: Boolean(departureId && userId),
   });
 
   const holdMut = useMutation({
