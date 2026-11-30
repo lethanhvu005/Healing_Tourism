@@ -1,4 +1,5 @@
-import { toCard, escapeHtml, unescapeHtml, money, hydrateReference } from './referenceData';
+import { dom, setImageSource } from './safeDom';
+import { toCard, money, hydrateReference } from './referenceData';
 import { fetchToursPage } from '../../../services/api/catalogApi';
 // Ported from index_bottom.html; DOM queries are scoped to this component. No eval or global handlers.
 export function mountReference(root, navigate, data) {
@@ -56,7 +57,7 @@ export function mountReference(root, navigate, data) {
     /* -----------------------------------------------------------------------
        DATA: 6 TRAVELER STORIES
     ----------------------------------------------------------------------- */
-    const travelerStories = (data.overview?.reviews ?? []).map((r,i)=>({name:'Khách đã đánh giá',city:escapeHtml(r.destinationName),initials:'HT',avatarBg:'bg-botanical-soft text-botanical',trail:escapeHtml(r.tourTitle),slug:r.tourSlug,destId:i,quote:escapeHtml(r.comment),rating:r.rating}));
+    const travelerStories = (data.overview?.reviews ?? []).map((r,i)=>({name:'Khách đã đánh giá',city:r.destinationName,initials:'HT',avatarBg:'bg-botanical-soft text-botanical',trail:r.tourTitle,slug:r.tourSlug,destId:i,quote:r.comment,rating:r.rating}));
 
     /* -----------------------------------------------------------------------
        1. SCROLL PROGRESS BAR & SMOOTH PARALLAX
@@ -222,10 +223,10 @@ export function mountReference(root, navigate, data) {
 
       visibleCountEl.textContent = items.length;
 
-      if(!items.length){destGrid.innerHTML='<p class="text-slateink py-8 col-span-full" role="status">Chưa có hành trình phù hợp.</p>';return;}
-      destGrid.innerHTML = items.map((d, idx) => {
+      if(!items.length){destGrid.replaceChildren(dom`<p class="text-slateink py-8 col-span-full" role="status">Chưa có hành trình phù hợp.</p>`);return;}
+      destGrid.replaceChildren(...items.map((d, idx) => {
         const catStyle = getCategoryPillStyle(d.primaryCategory);
-        return `
+        return dom`
           <article
             data-action="openDestinationModal('${d.id}')"
             tabindex="0"
@@ -310,7 +311,7 @@ export function mountReference(root, navigate, data) {
             </div>
           </article>
         `;
-      }).join('');
+      }));
 
       attachCardTilt();
     }
@@ -334,7 +335,7 @@ export function mountReference(root, navigate, data) {
         filterRequest?.abort();filterRequest=new AbortController();const request=filterRequest;
         destGrid.setAttribute('aria-busy','true');
         try{const response=await fetchToursPage({pageSize:6,activity:btn.dataset.filter==='all'?undefined:btn.dataset.filter},request.signal);if(disposed||request.signal.aborted)return;destinations=response.items.map(toCard);destinations.forEach(d=>allDestinations.set(d.id,d));renderDestinations();}
-        catch(error){if(!request.signal.aborted&&!disposed)destGrid.innerHTML='<p role="alert" class="text-slateink py-8">Không tải được tour. Chọn lại bộ lọc để thử lại.</p>';}
+        catch(error){if(!request.signal.aborted&&!disposed)destGrid.replaceChildren(dom`<p role="alert" class="text-slateink py-8">Không tải được tour. Chọn lại bộ lọc để thử lại.</p>`);}
         finally{if(!disposed&&request===filterRequest)destGrid.removeAttribute('aria-busy');}
       });
     });
@@ -435,7 +436,7 @@ export function mountReference(root, navigate, data) {
       };
 
       incoming.onload = finishSwap;
-      incoming.src = nextUrl;
+      setImageSource(incoming, nextUrl);
       if (incoming.complete && incoming.naturalWidth) finishSwap();
     }
 
@@ -465,11 +466,11 @@ export function mountReference(root, navigate, data) {
       hotspotCard.classList.add('switching');
       setTimeout(() => {
         if(key !== activeHotspotKey)return;
-        document.getElementById('hotspot-card-img').src = data.cardImg;
-        document.getElementById('hotspot-card-badge').textContent = unescapeHtml(data.badge);
-        document.getElementById('hotspot-card-title').textContent = unescapeHtml(data.title);
+        setImageSource(document.getElementById('hotspot-card-img'), data.cardImg);
+        document.getElementById('hotspot-card-badge').textContent = data.badge;
+        document.getElementById('hotspot-card-title').textContent = data.title;
         document.getElementById('hotspot-card-elevation').textContent = data.elevation;
-        document.getElementById('hotspot-card-desc').textContent = unescapeHtml(data.desc);
+        document.getElementById('hotspot-card-desc').textContent = data.desc;
         document.getElementById('hotspot-card-difficulty').textContent = data.difficulty;
         document.getElementById('hotspot-difficulty-dot').className = `w-2 h-2 rounded-full ${data.diffColor} shrink-0`;
         document.getElementById('hotspot-card-duration').textContent = data.duration;
@@ -524,14 +525,14 @@ export function mountReference(root, navigate, data) {
 
       const slice = travelerStories.slice(storyPage * perPage, storyPage * perPage + perPage);
 
-      if(!slice.length){storiesTrack.innerHTML='<p class="text-slateink col-span-full py-8">'+(data.overviewError?'Không tải được đánh giá. Vui lòng tải lại trang.':data.overview?'Chưa có đánh giá từ khách hàng.':'Đang tải đánh giá…')+'</p>';storiesDots.innerHTML='';return;}
-      storiesTrack.innerHTML = slice.map((story, idx) => `
+      if(!slice.length){storiesTrack.replaceChildren(dom`<p class="text-slateink col-span-full py-8">${data.overviewError?'Không tải được đánh giá. Vui lòng tải lại trang.':data.overview?'Chưa có đánh giá từ khách hàng.':'Đang tải đánh giá…'}</p>`);storiesDots.replaceChildren();return;}
+      storiesTrack.replaceChildren(...slice.map((story, idx) => dom`
         <article class="card-enter bg-white border border-crispborder rounded-[12px] p-6 sm:p-7 shadow-card-soft hover:shadow-card-hover transition-all flex flex-col justify-between" style="animation-delay: ${idx * 70}ms;">
           <div>
             <!-- 5 Warm Sunrise Golden Stars (#E59524) + 6px Verified Badge -->
             <div class="flex items-center justify-between mb-5">
               <div class="flex items-center gap-1 text-sunrise" aria-label="${story.rating} trên 5 sao">
-                ${Array(Math.max(0,Math.min(5,story.rating))).fill('<svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>').join('')}
+                ${Array.from({length:Math.max(0,Math.min(5,Math.floor(Number(story.rating)||0)))},()=>dom`<svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`)}
               </div>
               <span class="px-2.5 py-0.5 rounded-[6px] bg-botanical-soft text-[11px] font-display font-bold text-botanical">Đánh giá khách hàng</span>
             </div>
@@ -552,22 +553,22 @@ export function mountReference(root, navigate, data) {
               </div>
             </div>
 
-            <button type="button" data-tour-slug="${escapeHtml(story.slug)}" class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-meadow hover:bg-botanical-soft text-xs font-display font-bold text-pine-900 hover:text-botanical transition-colors cursor-pointer">
+            <button type="button" data-tour-slug="${story.slug}" class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-meadow hover:bg-botanical-soft text-xs font-display font-bold text-pine-900 hover:text-botanical transition-colors cursor-pointer">
               <span class="w-1.5 h-1.5 rounded-full bg-botanical"></span>
               Completed: ${story.trail}
             </button>
           </div>
         </article>
-      `).join('');
+      `));
 
-      storiesDots.innerHTML = Array.from({ length: totalPages }, (_, i) => `
+      storiesDots.replaceChildren(...Array.from({ length: totalPages }, (_, i) => dom`
         <button
           type="button"
           data-action="goToStoryPage(${i})"
           aria-label="Go to slide ${i + 1}"
           class="h-1.5 rounded-[4px] transition-all duration-300 cursor-pointer ${i === storyPage ? 'w-8 bg-pine-900' : 'w-2.5 bg-pine-900/20 hover:bg-botanical'}"
         ></button>
-      `).join('');
+      `));
     }
 
     function goToStoryPage(idx) {
@@ -637,31 +638,30 @@ export function mountReference(root, navigate, data) {
       const catStyle = getCategoryPillStyle(d.primaryCategory);
       const img = document.getElementById('dest-modal-img');
       img.style.opacity = '1';
-      img.src = d.image;
+      setImageSource(img, d.image);
       img.alt = d.title;
 
       const catBadge = document.getElementById('dest-modal-category');
       catBadge.className = `rounded-[6px] px-3 py-1 text-xs font-display font-bold shadow-sm ${catStyle.bg} ${catStyle.text}`;
       catBadge.textContent = d.primaryCategory;
 
-      document.getElementById('dest-modal-rating').innerHTML = `<span class="text-sunrise">★</span> ${d.rating}`;
-      document.getElementById('dest-modal-title').textContent = unescapeHtml(d.title);
-      document.getElementById('dest-modal-location').innerHTML = `
+      document.getElementById('dest-modal-rating').replaceChildren(dom`<span class="text-sunrise">★</span> ${d.rating}`);
+      document.getElementById('dest-modal-title').textContent = d.title;
+      document.getElementById('dest-modal-location').replaceChildren(dom`
         <svg class="w-4 h-4 text-botanical shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
           <circle cx="12" cy="11" r="2.2"/>
         </svg>
         <span>${d.location}</span>
-      `;
+      `);
       document.getElementById('dest-modal-price').textContent = money(d.price);
-      document.getElementById('dest-modal-desc').textContent = unescapeHtml(d.description);
+      document.getElementById('dest-modal-desc').textContent = d.description;
       document.getElementById('dest-modal-duration').textContent = d.duration;
       document.getElementById('dest-modal-difficulty').textContent = d.difficulty;
       document.getElementById('dest-modal-elevation').textContent = d.elevation;
       document.getElementById('dest-modal-season').textContent = d.season;
-      document.getElementById('dest-modal-highlights').innerHTML = d.highlights
-        .map(h => `<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-[6px] bg-botanical text-white flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">✓</span><span>${h}</span></li>`)
-        .join('');
+      document.getElementById('dest-modal-highlights').replaceChildren(...d.highlights
+        .map(h => dom`<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-[6px] bg-botanical text-white flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">✓</span><span>${h}</span></li>`));
 
       document.getElementById('dest-modal-plan-btn').onclick = () => {
         closeModal('destination-modal');
@@ -683,10 +683,10 @@ export function mountReference(root, navigate, data) {
     const styleChips = document.querySelectorAll('.style-chip');
 
     function updatePlannerSummary() {
- const d=[...allDestinations.values()].find(d=>(d.title===planner.destination||unescapeHtml(d.title)===planner.destination));
+ const d=[...allDestinations.values()].find(d=>d.title===planner.destination);
  document.getElementById('planner-days-display').textContent=planner.days+' ngày mong muốn';
  document.getElementById('planner-traveler-num').textContent=planner.travelers;
- document.getElementById('planner-summary-title').textContent=d?unescapeHtml(d.title):'Chưa có tour';
+ document.getElementById('planner-summary-title').textContent=d?d.title:'Chưa có tour';
  document.getElementById('planner-summary-meta').textContent=d?d.duration+' · Giá khởi điểm, xác nhận gói và lịch ở bước tiếp theo':'Vui lòng thử lại khi có dữ liệu';
  document.getElementById('planner-total-price').textContent=d?money(d.price*planner.travelers):'—';
  document.getElementById('planner-per-person').textContent=d?money(d.price)+' / khách':'';
@@ -713,7 +713,7 @@ export function mountReference(root, navigate, data) {
     function openPlannerModal(presetStyle = null, presetDestination = null) {
       if (presetDestination && destRates[presetDestination]) {
         planner.destination = presetDestination;
-        destSelect.value = unescapeHtml(presetDestination);
+        destSelect.value = presetDestination;
       }
       if (presetStyle && styleMultipliers[presetStyle]) {
         setActiveStyleChip(presetStyle);
@@ -747,7 +747,7 @@ export function mountReference(root, navigate, data) {
       
       closeModal('planner-modal');
       e.target.reset();
-      const selected=[...allDestinations.values()].find(d=>(d.title===planner.destination||unescapeHtml(d.title)===planner.destination));navigate(selected?'/tours/'+encodeURIComponent(selected.slug):'/tours');
+      const selected=[...allDestinations.values()].find(d=>d.title===planner.destination);navigate(selected?'/tours/'+encodeURIComponent(selected.slug):'/tours');
     });
 
     document.getElementById('newsletter-form').addEventListener('submit', (e) => {
@@ -762,14 +762,13 @@ export function mountReference(root, navigate, data) {
        9. CLEAN TOAST NOTIFICATIONS
     ----------------------------------------------------------------------- */
     function showToast(message) {
- message = String(message).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
       const root = document.getElementById('toast-root');
       const toast = document.createElement('div');
       toast.className = 'pointer-events-auto bg-pine-900 text-white border border-brandlime/45 rounded-[10px] px-4 py-3.5 shadow-pine-deep flex items-center gap-3 text-sm transform translate-y-5 opacity-0 transition-all duration-300';
-      toast.innerHTML = `
+      toast.replaceChildren(dom`
         <span class="w-6 h-6 rounded-[6px] bg-brandlime text-pine-900 flex items-center justify-center font-extrabold text-xs shrink-0">✓</span>
         <span class="leading-snug font-medium">${message}</span>
-      `;
+      `);
       root.appendChild(toast);
 
       requestAnimationFrame(() => {

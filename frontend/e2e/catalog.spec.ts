@@ -6,7 +6,7 @@ test.describe('Healing Tourism — Database-Driven Catalog E2E', () => {
     await expect(page.getByRole('heading', { name: /Hành trình chữa lành/i })).toBeVisible();
 
     // Tours loaded from PostgreSQL
-    await expect(page.locator('.tour-card').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('.tilt-card').first()).toBeVisible({ timeout: 10_000 });
 
     // Navigate to /tours and verify filter + empty state
     await page.getByRole('link', { name: 'Khám phá tour' }).first().click();

@@ -1,3 +1,4 @@
+import { safeImageUrl } from '../reference/safeDom';
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -85,7 +86,7 @@ export default function Home() {
         <div className="ht-hero-slides" aria-hidden="true">
           {featuredTours.map((tour, index) => (
             <img key={tour.id} className={`ht-hero-slide ${index === slideIndex ? "is-active" : ""}`}
-              src={tour.coverImage?.url || tour.destination.heroImageUrl || undefined}
+              src={safeImageUrl(tour.coverImage?.url || tour.destination.heroImageUrl) || undefined}
               alt="" decoding="async" onError={event => { event.currentTarget.style.visibility = "hidden"; }} />
           ))}
         </div>
@@ -195,7 +196,7 @@ export default function Home() {
             onFocus={() => setInteracting(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(event.currentTarget.matches(":hover")); }}>
             <div key={`image-${currentFeatured.id}`} className="ht-card-thumb-wrap ht-slide-enter">
               <img
-                src={currentFeatured.coverImage?.url || currentFeatured.destination.heroImageUrl || undefined}
+                src={safeImageUrl(currentFeatured.coverImage?.url || currentFeatured.destination.heroImageUrl) || undefined}
                 alt={currentFeatured.coverImage?.altText || currentFeatured.title}
                 className="ht-card-thumb"
               />

@@ -2,7 +2,7 @@ import { useEffect, useRef, type PropsWithChildren } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchHomeOverview, type Tour, type Activity } from "../../../services/api/catalogApi";
-import markup from "../reference/reference.html?raw";
+import { mountReferenceShell } from "../reference/safeDom";
 import styles from "../reference/generated.css?raw";
 import { mountReference } from "../reference/referenceRuntime";
 
@@ -16,8 +16,7 @@ export default function ReferenceExperience({ children, tours, activities }: Pro
     const host = hostRef.current;
     if (!host) return;
     const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
-    // This markup is a checked-in design asset, never user or API HTML.
-    root.innerHTML = `<style>${styles}</style>${markup}`;
+    mountReferenceShell(root, styles);
     const dispose = mountReference(root, navigate, { tours, activities, overview: overview.data, overviewError: overview.isError });
     return () => {
       dispose();

@@ -20,7 +20,7 @@ User-requested exceptions: remove the second navigation, marquee and explanatory
 
 ## Data contract
 
-`referenceData.js` maps API values to presentation fields and escapes text before template rendering. Cards, images, categories, prices, map metadata and planner choices come from `/api/v1/catalog/tours/` and `/activities/`. Filter requests use AbortController to prevent stale results. Demo labels are retained when present in DB records; there is no frontend inventory fallback.
+`referenceData.js` maps API values to plain presentation fields. `safeDom.ts` parses only the checked-in shell and literal template segments, then inserts dynamic values with text nodes and validated attributes. API HTML is never parsed; there is no rich-HTML input. Nested templates compose DOM nodes. Images must be same-origin HTTP(S), matching CSP, and invalid URLs are omitted. Cards, images, categories, prices, map metadata and planner choices come from `/api/v1/catalog/tours/` and `/activities/`. Filter requests use AbortController to prevent stale results. Demo labels are retained when present in DB records; there is no frontend inventory fallback.
 
 The original first-slide JPEG is stored as binary data in PostgreSQL's `tour_image_contents`, linked to its `TourImage`. Its `coverImage.url` points to `/api/v1/catalog/images/<image-id>/`; the browser receives the original bytes with an ETag. The frontend has no first-slide path override or `public/assets/background.jpg` dependency. Existing images can still use their existing URLs. The image endpoint applies published/demo visibility rules. Back up this table along with the database.
 
@@ -37,3 +37,6 @@ Planner values are an estimate from the selected tour's base VND price, not a co
 - `npm test`: catalog states, retry and persisted values.
 - `npx playwright test e2e/home-reference.spec.ts`: real API cards/filter/map/modal, desktop/mobile layout and reduced motion; an isolated intercepted review response tests carousel behavior without inserting sample reviews into DB.
 - Backend `tests/test_home_overview.py`: empty DB, persisted review aggregation, published/demo visibility and privacy.
+- `safeDom.test.ts`: text/attribute injection, nested binding, URL rejection and static boundary checks.
+- `e2e/home-security.spec.ts`: attack-shaped API fixtures through the real home components, dialogs and reviews under production-preview CSP. Run with `npm run preview -- --port 5175` and `E2E_BASE_URL=http://127.0.0.1:5175`; this test does not claim production data or deployment evidence.
+- CI builds the application, runs Playwright against a disposable seeded PostgreSQL/Django instance and saves artifacts keyed by commit. The Nginx development proxy uses a per-response nonce for Vite's React-refresh preamble; production preview needs no inline script allowance.

@@ -8,6 +8,13 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    preview: {
+      headers: {
+        'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';",
+        'X-Content-Type-Options': 'nosniff',
+      },
+      proxy: { '/api': { target: proxyTarget, changeOrigin: true } },
+    },
     server: {
       port: 5173,
       host: true,

@@ -15,6 +15,7 @@ import json
 import pathlib
 import re
 import sys
+import subprocess
 import unittest
 from datetime import datetime, timezone
 
@@ -184,7 +185,7 @@ class BaselineQATestSuite(unittest.TestCase):
             for path in frontend_src.rglob("*"):
                 if path.is_file() and path.suffix in {".ts", ".tsx", ".js", ".jsx"}:
                     text = path.read_text(encoding="utf-8", errors="ignore")
-                    if "dangerouslySetInnerHTML" in text or ".innerHTML" in text:
+                    if "dangerouslySetInnerHTML" in text or any(sink in text for sink in (".innerHTML", ".outerHTML", ".insertAdjacentHTML", "document.write(")):
                         unsafe_sinks.append(str(path.relative_to(ROOT)))
 
         nginx_conf = (ROOT / "infrastructure" / "nginx" / "default.conf")
@@ -443,6 +444,10 @@ class BaselineQATestSuite(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    # Windows consoles may otherwise fail while printing Vietnamese evidence.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(BaselineQATestSuite)
     runner = unittest.TextTestRunner(verbosity=2)
     result = runner.run(suite)
@@ -450,7 +455,8 @@ if __name__ == "__main__":
     summary = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "architecture": "Django 5.2 LTS + DRF + ReactJS/Vite/TypeScript + PostgreSQL 16 (ADR-007 / ADR-008)",
-        "branch": "main",
+        "branch": subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip(),
+        "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "total_tests": result.testsRun,
         "passed": result.testsRun - len(result.failures) - len(result.errors),
         "failed": len(result.failures),
