@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db.models import F, Q
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
@@ -29,6 +30,8 @@ class TourListSearchView(generics.ListAPIView):
             .select_related("destination", "partner", "safety_requirement")
             .prefetch_related("images", "departures", "activities")
         )
+        if not getattr(settings, "ALLOW_DEMO_DATA", False):
+            qs = qs.filter(is_demo_data=False)
         params = self.request.query_params
         q = (params.get("q") or params.get("search") or "").strip()
         if q:
@@ -114,7 +117,10 @@ class TourDetailView(APIView):
                 tour = qs.filter(id=slug_or_id).first()
             except Exception:
                 tour = None
-        if not tour or (tour.status != TourStatus.PUBLISHED and not (request.user and request.user.is_authenticated and request.user.is_staff)):
+        if not tour or (
+            tour.status != TourStatus.PUBLISHED
+            and not (request.user and request.user.is_authenticated and request.user.is_staff)
+        ) or (tour.is_demo_data and not getattr(settings, "ALLOW_DEMO_DATA", False)):
             raise DomainError(
                 detail="Không tìm thấy hành trình tour yêu cầu.",
                 code="RESOURCE_NOT_FOUND",
@@ -144,8 +150,11 @@ class TourRelatedView(APIView):
         related = (
             Tour.objects.filter(status=TourStatus.PUBLISHED, destination=tour.destination)
             .exclude(id=tour.id)
-            .select_related("destination", "partner", "safety_requirement")[:4]
+            .select_related("destination", "partner", "safety_requirement")
         )
+        if not getattr(settings, "ALLOW_DEMO_DATA", False):
+            related = related.filter(is_demo_data=False)
+        related = related[:4]
         data = TourListSerializer(related, many=True).data
         return Response({"data": data, "results": data})
 
@@ -153,7 +162,18 @@ class TourRelatedView(APIView):
 class DestinationListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = DestinationSerializer
-    queryset = Destination.objects.all()
+
+    def get_queryset(self):
+        qs = Destination.objects.all()
+        if not getattr(settings, "ALLOW_DEMO_DATA", False):
+            qs = qs.filter(is_demo_data=False)
+        q = (self.request.query_params.get("q") or "").strip()
+        if q:
+            qs = qs.filter(Q(name__icontains=q) | Q(province__icontains=q) | Q(summary__icontains=q))
+        region = (self.request.query_params.get("region") or "").strip().upper()
+        if region:
+            qs = qs.filter(region=region)
+        return qs
 
 
 class DestinationDetailView(APIView):
@@ -161,7 +181,7 @@ class DestinationDetailView(APIView):
 
     def get(self, request: Request, slug: str) -> Response:
         dest = Destination.objects.filter(slug=slug).first()
-        if not dest:
+        if not dest or (dest.is_demo_data and not getattr(settings, "ALLOW_DEMO_DATA", False)):
             raise DomainError(
                 detail="Không tìm thấy điểm đến.",
                 code="RESOURCE_NOT_FOUND",
@@ -171,6 +191,8 @@ class DestinationDetailView(APIView):
         tours = Tour.objects.filter(destination=dest, status=TourStatus.PUBLISHED).select_related(
             "destination", "partner", "safety_requirement"
         )
+        if not getattr(settings, "ALLOW_DEMO_DATA", False):
+            tours = tours.filter(is_demo_data=False)
         data["tours"] = TourListSerializer(tours, many=True).data
         return Response({"data": data, **data})
 
@@ -179,7 +201,10 @@ class DestinationMapPoisView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request: Request, slug: str) -> Response:
-        dest = Destination.objects.filter(slug=slug, is_verified_safe=True).first()
+        qs = Destination.objects.filter(slug=slug, is_verified_safe=True)
+        if not getattr(settings, "ALLOW_DEMO_DATA", False):
+            qs = qs.filter(is_demo_data=False)
+        dest = qs.first()
         if not dest:
             return Response({"data": [], "results": []})
         poi = {
@@ -198,7 +223,12 @@ class DestinationMapPoisView(APIView):
 class ActivityListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = ActivitySerializer
-    queryset = Activity.objects.all()
+
+    def get_queryset(self):
+        qs = Activity.objects.all()
+        if not getattr(settings, "ALLOW_DEMO_DATA", False):
+            qs = qs.filter(is_demo_data=False)
+        return qs
 
 
 class ActivityDetailView(APIView):
@@ -206,7 +236,7 @@ class ActivityDetailView(APIView):
 
     def get(self, request: Request, slug: str) -> Response:
         act = Activity.objects.filter(slug=slug).first()
-        if not act:
+        if not act or (act.is_demo_data and not getattr(settings, "ALLOW_DEMO_DATA", False)):
             raise DomainError(
                 detail="Không tìm thấy danh mục trải nghiệm.",
                 code="RESOURCE_NOT_FOUND",
@@ -216,6 +246,8 @@ class ActivityDetailView(APIView):
         tours = Tour.objects.filter(activities=act, status=TourStatus.PUBLISHED).select_related(
             "destination", "partner", "safety_requirement"
         )
+        if not getattr(settings, "ALLOW_DEMO_DATA", False):
+            tours = tours.filter(is_demo_data=False)
         data["tours"] = TourListSerializer(tours, many=True).data
         return Response({"data": data, **data})
 

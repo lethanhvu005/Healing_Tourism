@@ -2,6 +2,7 @@ import os
 from .base import *  # noqa: F401,F403
 
 DEBUG = False
+ALLOW_DEMO_DATA = False
 
 ALLOWED_HOSTS = [
     h.strip()

@@ -104,7 +104,7 @@ class Tour(models.Model):
         db_index=True,
     )
     is_featured = models.BooleanField(default=False, db_index=True)
-    rating_avg = models.DecimalField(max_digits=3, decimal_places=2, default="4.90")
+    rating_avg = models.DecimalField(max_digits=3, decimal_places=2, default="0.00")
     review_count = models.IntegerField(default=0)
     is_demo_data = models.BooleanField(default=False)
     activities = models.ManyToManyField(Activity, through="TourActivity", related_name="tours", blank=True)
@@ -127,6 +127,15 @@ class Tour(models.Model):
         if not self.code:
             self.code = f"HT-{str(self.id)[:8].upper()}"
         super().save(*args, **kwargs)
+
+    def recalculate_rating(self) -> None:
+        """Recalculate rating_avg and review_count strictly from persisted Review rows."""
+        from django.db.models import Avg, Count
+
+        agg = self.reviews.aggregate(avg=Avg("rating"), cnt=Count("id"))
+        self.review_count = int(agg["cnt"] or 0)
+        self.rating_avg = round(float(agg["avg"] or 0.0), 2) if self.review_count > 0 else "0.00"
+        self.save(update_fields=["rating_avg", "review_count", "updated_at"])
 
     def __str__(self) -> str:
         return f"{self.title} ({self.base_price_vnd} VND)"

@@ -1,0 +1,1289 @@
+openapi: 3.1.0
+info:
+  title: Healing Tourism Vietnam API
+  version: 1.0.0
+  description: Modular Monolith RESTful API (/api/v1/*) for Healing Tourism Vietnam
+    — Django 5.2 LTS + DRF + PostgreSQL 16. Enforces integer VND money, atomic inventory
+    holds with TTL, immutable price/policy snapshots, HMAC-SHA256 webhooks with exception
+    reconciliation, and multi-tenant RBAC.
+paths:
+  /api/v1/auth/csrf/:
+    get:
+      operationId: auth_csrf_retrieve
+      summary: Issue CSRF token for SPA session authentication
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMe'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      summary: Revoke session and clear cookies
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMe'
+          description: ''
+    patch:
+      operationId: auth_me_partial_update
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfilePatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfilePatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfilePatchRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMe'
+          description: ''
+  /api/v1/auth/me/delete-request/:
+    post:
+      operationId: auth_me_delete_request_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequestRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/me/export/:
+    get:
+      operationId: auth_me_export_retrieve
+      summary: Export personal data and booking history for account owner
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/register/:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMe'
+          description: ''
+  /api/v1/catalog/activities/:
+    get:
+      operationId: catalog_activities_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: pageSize
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedActivityList'
+          description: ''
+  /api/v1/catalog/activities/{slug}/:
+    get:
+      operationId: catalog_activities_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/catalog/admin/tours/:
+    get:
+      operationId: catalog_admin_tours_retrieve
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/catalog/admin/tours/{tour_id}/:
+    patch:
+      operationId: catalog_admin_tours_partial_update
+      parameters:
+      - in: path
+        name: tour_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/catalog/admin/tours/{tour_id}/approve/:
+    post:
+      operationId: catalog_admin_tours_approve_create
+      parameters:
+      - in: path
+        name: tour_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/catalog/destinations/:
+    get:
+      operationId: catalog_destinations_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: pageSize
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDestinationList'
+          description: ''
+  /api/v1/catalog/destinations/{slug}/:
+    get:
+      operationId: catalog_destinations_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/catalog/destinations/{slug}/pois/:
+    get:
+      operationId: catalog_destinations_pois_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/catalog/tours/:
+    get:
+      operationId: catalog_tours_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: pageSize
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTourListList'
+          description: ''
+  /api/v1/catalog/tours/{slug_or_id}/:
+    get:
+      operationId: catalog_tours_retrieve
+      parameters:
+      - in: path
+        name: slug_or_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TourDetail'
+          description: ''
+  /api/v1/catalog/tours/{slug_or_id}/related/:
+    get:
+      operationId: catalog_tours_related_retrieve
+      parameters:
+      - in: path
+        name: slug_or_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    Activity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          type: string
+          maxLength: 140
+          pattern: ^[-a-zA-Z0-9_]+$
+        icon_name:
+          type: string
+          maxLength: 60
+        iconName:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+        is_demo_data:
+          type: boolean
+        isDemoData:
+          type: boolean
+          readOnly: true
+      required:
+      - iconName
+      - id
+      - isDemoData
+      - name
+      - slug
+    DeleteAccountRequestRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 250
+        currentPassword:
+          type: string
+    Destination:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        slug:
+          type: string
+          maxLength: 180
+          pattern: ^[-a-zA-Z0-9_]+$
+        province:
+          type: string
+          maxLength: 100
+        region:
+          type: string
+          maxLength: 50
+        summary:
+          type: string
+        description:
+          type: string
+        hero_image_url:
+          type: string
+          maxLength: 500
+        heroImageUrl:
+          type: string
+          readOnly: true
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        is_verified_safe:
+          type: boolean
+        isVerifiedSafe:
+          type: boolean
+          readOnly: true
+        isSafetyVerifiedPoi:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+        isFeatured:
+          type: boolean
+          readOnly: true
+        is_demo_data:
+          type: boolean
+        isDemoData:
+          type: boolean
+          readOnly: true
+      required:
+      - heroImageUrl
+      - id
+      - isDemoData
+      - isFeatured
+      - isSafetyVerifiedPoi
+      - isVerifiedSafe
+      - name
+      - province
+      - slug
+    FitnessLevelEnum:
+      enum:
+      - EASY
+      - MODERATE
+      - CHALLENGING
+      type: string
+      description: |-
+        * `EASY` - Easy
+        * `MODERATE` - Moderate
+        * `CHALLENGING` - Challenging
+    LoginRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    PaginatedActivityList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+        count:
+          type: integer
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            pageSize:
+              type: integer
+            totalItems:
+              type: integer
+            totalPages:
+              type: integer
+            hasNextPage:
+              type: boolean
+            hasPreviousPage:
+              type: boolean
+            correlationId:
+              type: string
+    PaginatedDestinationList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Destination'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Destination'
+        count:
+          type: integer
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            pageSize:
+              type: integer
+            totalItems:
+              type: integer
+            totalPages:
+              type: integer
+            hasNextPage:
+              type: boolean
+            hasPreviousPage:
+              type: boolean
+            correlationId:
+              type: string
+    PaginatedTourListList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourList'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourList'
+        count:
+          type: integer
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            pageSize:
+              type: integer
+            totalItems:
+              type: integer
+            totalPages:
+              type: integer
+            hasNextPage:
+              type: boolean
+            hasPreviousPage:
+              type: boolean
+            correlationId:
+              type: string
+    PatchedProfilePatchRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 30
+        avatar_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        birth_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        birthDate:
+          type:
+          - string
+          - 'null'
+          format: date
+        emergency_contact_name:
+          type: string
+          maxLength: 150
+        emergency_contact_phone:
+          type: string
+          maxLength: 30
+        marketing_consent:
+          type: boolean
+        marketingConsentAccepted:
+          type: boolean
+    Profile:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 150
+        fullName:
+          type: string
+        phone:
+          type: string
+          maxLength: 30
+        avatar_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        avatarUrl:
+          type: string
+        birth_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        birthDate:
+          type:
+          - string
+          - 'null'
+          format: date
+        emergency_contact_name:
+          type: string
+          maxLength: 150
+        emergency_contact_phone:
+          type: string
+          maxLength: 30
+        marketing_consent:
+          type: boolean
+        marketingConsent:
+          type: boolean
+        transactional_consent:
+          type: boolean
+        transactionalConsent:
+          type: boolean
+          readOnly: true
+        marketing_consent_updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - full_name
+      - transactionalConsent
+    RegisterRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone:
+          type: string
+          default: ''
+          maxLength: 30
+        marketing_consent:
+          type: boolean
+          default: false
+        marketingConsentAccepted:
+          type: boolean
+          default: false
+      required:
+      - email
+      - password
+    RoleEnum:
+      enum:
+      - GUEST
+      - CUSTOMER
+      - PARTNER
+      - STAFF
+      - ADMIN
+      - SUPER_ADMIN
+      type: string
+      description: |-
+        * `GUEST` - Guest
+        * `CUSTOMER` - Customer
+        * `PARTNER` - Partner
+        * `STAFF` - Staff
+        * `ADMIN` - Admin
+        * `SUPER_ADMIN` - Super Admin
+    SafetyRequirement:
+      type: object
+      properties:
+        verified_organizer:
+          type: boolean
+        verifiedOrganizer:
+          type: boolean
+          readOnly: true
+        supervisor_ratio:
+          type: string
+          maxLength: 30
+        supervisorRatio:
+          type: string
+          readOnly: true
+        insurance_included:
+          type: boolean
+        insuranceIncluded:
+          type: boolean
+          readOnly: true
+        weather_alert_active:
+          type: boolean
+        weatherAlertActive:
+          type: boolean
+          readOnly: true
+        emergency_contact:
+          type: string
+          maxLength: 80
+        emergencyContact:
+          type: string
+          readOnly: true
+        medical_disclaimer:
+          type: string
+        medicalDisclaimer:
+          type: string
+          readOnly: true
+      required:
+      - emergencyContact
+      - insuranceIncluded
+      - medicalDisclaimer
+      - supervisorRatio
+      - verifiedOrganizer
+      - weatherAlertActive
+    StatusEnum:
+      enum:
+      - DRAFT
+      - PENDING_REVIEW
+      - PUBLISHED
+      - ARCHIVED
+      - SUSPENDED_SAFETY
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `PENDING_REVIEW` - Pending Review
+        * `PUBLISHED` - Published
+        * `ARCHIVED` - Archived
+        * `SUSPENDED_SAFETY` - Suspended Safety
+    TourDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        title:
+          type: string
+          maxLength: 220
+        slug:
+          type: string
+          maxLength: 250
+          pattern: ^[-a-zA-Z0-9_]+$
+        summary:
+          type: string
+        destination:
+          allOf:
+          - $ref: '#/components/schemas/Destination'
+          readOnly: true
+        duration_days:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        durationDays:
+          type: integer
+          readOnly: true
+        duration_nights:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        durationNights:
+          type: integer
+          readOnly: true
+        base_price_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        basePriceVnd:
+          type: integer
+          readOnly: true
+        min_age:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        max_age:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        require_guardian_consent:
+          type: boolean
+        fitness_level:
+          $ref: '#/components/schemas/FitnessLevelEnum'
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        is_featured:
+          type: boolean
+        isFeatured:
+          type: boolean
+          readOnly: true
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        verifiedRatingAvg:
+          type: number
+          format: double
+          readOnly: true
+        review_count:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        verifiedReviewCount:
+          type: integer
+          readOnly: true
+        is_demo_data:
+          type: boolean
+        isDemoData:
+          type: boolean
+          readOnly: true
+        safetySummary:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        coverImage:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        nextOpenDeparture:
+          type:
+          - object
+          - 'null'
+          additionalProperties: {}
+          readOnly: true
+        description:
+          type: string
+        pickup_point:
+          type: string
+          maxLength: 255
+        dropoff_point:
+          type: string
+          maxLength: 255
+        max_group_size:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        inclusions: {}
+        exclusions: {}
+        child_policy:
+          type: string
+        cancellation_policy:
+          type: string
+        weather_policy:
+          type: string
+        insurance_info:
+          type: string
+        partner:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourImage'
+          readOnly: true
+        itineraries:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourItinerary'
+          readOnly: true
+        packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourPackage'
+          readOnly: true
+        safety_requirement:
+          allOf:
+          - $ref: '#/components/schemas/SafetyRequirement'
+          readOnly: true
+        safetyRequirements:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        departures:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - activities
+      - basePriceVnd
+      - base_price_vnd
+      - coverImage
+      - departures
+      - destination
+      - durationDays
+      - durationNights
+      - id
+      - images
+      - isDemoData
+      - isFeatured
+      - itineraries
+      - nextOpenDeparture
+      - packages
+      - partner
+      - safetyRequirements
+      - safetySummary
+      - safety_requirement
+      - slug
+      - title
+      - verifiedRatingAvg
+      - verifiedReviewCount
+    TourImage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        image_url:
+          type: string
+          maxLength: 500
+        url:
+          type: string
+          readOnly: true
+        alt_text:
+          type: string
+          maxLength: 255
+        altText:
+          type: string
+          readOnly: true
+        width:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        height:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        is_cover:
+          type: boolean
+        isCover:
+          type: boolean
+          readOnly: true
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+      required:
+      - altText
+      - alt_text
+      - id
+      - image_url
+      - isCover
+      - url
+    TourItinerary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        day_number:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        dayNumber:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        descriptionHtml:
+          type: string
+          readOnly: true
+        meals_included:
+          type: string
+          maxLength: 120
+        mealsIncluded:
+          type: string
+          readOnly: true
+        accommodation_info:
+          type: string
+          maxLength: 200
+        accommodationInfo:
+          type: string
+          readOnly: true
+        safety_notes:
+          type: string
+        safetyNotes:
+          type: string
+          readOnly: true
+      required:
+      - accommodationInfo
+      - dayNumber
+      - day_number
+      - description
+      - descriptionHtml
+      - id
+      - mealsIncluded
+      - safetyNotes
+      - title
+    TourList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        title:
+          type: string
+          maxLength: 220
+        slug:
+          type: string
+          maxLength: 250
+          pattern: ^[-a-zA-Z0-9_]+$
+        summary:
+          type: string
+        destination:
+          allOf:
+          - $ref: '#/components/schemas/Destination'
+          readOnly: true
+        duration_days:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        durationDays:
+          type: integer
+          readOnly: true
+        duration_nights:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        durationNights:
+          type: integer
+          readOnly: true
+        base_price_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        basePriceVnd:
+          type: integer
+          readOnly: true
+        min_age:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        max_age:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        require_guardian_consent:
+          type: boolean
+        fitness_level:
+          $ref: '#/components/schemas/FitnessLevelEnum'
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        is_featured:
+          type: boolean
+        isFeatured:
+          type: boolean
+          readOnly: true
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        verifiedRatingAvg:
+          type: number
+          format: double
+          readOnly: true
+        review_count:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        verifiedReviewCount:
+          type: integer
+          readOnly: true
+        is_demo_data:
+          type: boolean
+        isDemoData:
+          type: boolean
+          readOnly: true
+        safetySummary:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        coverImage:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        nextOpenDeparture:
+          type:
+          - object
+          - 'null'
+          additionalProperties: {}
+          readOnly: true
+      required:
+      - basePriceVnd
+      - base_price_vnd
+      - coverImage
+      - destination
+      - durationDays
+      - durationNights
+      - id
+      - isDemoData
+      - isFeatured
+      - nextOpenDeparture
+      - safetySummary
+      - slug
+      - title
+      - verifiedRatingAvg
+      - verifiedReviewCount
+    TourPackage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 50
+        price_delta_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        priceDeltaVnd:
+          type: integer
+          readOnly: true
+        adultPriceVnd:
+          type: integer
+          readOnly: true
+        childPriceVnd:
+          type: integer
+          readOnly: true
+        benefits: {}
+        is_active:
+          type: boolean
+      required:
+      - adultPriceVnd
+      - childPriceVnd
+      - code
+      - id
+      - name
+      - priceDeltaVnd
+    UserMe:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        mfa_enabled:
+          type: boolean
+        is_deleted:
+          type: boolean
+        is_demo_data:
+          type: boolean
+        full_name:
+          type: string
+          readOnly: true
+        fullName:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        marketing_consent:
+          type: boolean
+          readOnly: true
+        marketingConsentAccepted:
+          type: boolean
+          readOnly: true
+        transactional_consent:
+          type: boolean
+          readOnly: true
+        profile:
+          allOf:
+          - $ref: '#/components/schemas/Profile'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - email
+      - fullName
+      - full_name
+      - id
+      - marketingConsentAccepted
+      - marketing_consent
+      - phone
+      - profile
+      - transactional_consent
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ht_session

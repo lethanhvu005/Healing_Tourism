@@ -18,6 +18,7 @@ WEBHOOK_HMAC_SECRET = os.environ.get(
 )
 
 DEBUG = False
+ALLOW_DEMO_DATA = os.environ.get("ALLOW_DEMO_DATA", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
     h.strip()

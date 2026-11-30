@@ -1,6 +1,7 @@
 from .base import *  # noqa: F401,F403
 
 DEBUG = False
+ALLOW_DEMO_DATA = True
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 

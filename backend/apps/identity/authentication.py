@@ -17,3 +17,20 @@ class CsrfExemptOrEnforcedSessionAuthentication(SessionAuthentication):
 def settings_enforce_csrf(raw_req: object) -> bool:
     cookies = getattr(raw_req, "COOKIES", {}) or {}
     return "ht_csrf" in cookies or "csrftoken" in cookies
+
+
+try:
+    from drf_spectacular.extensions import OpenApiAuthenticationExtension
+
+    class CsrfSessionAuthScheme(OpenApiAuthenticationExtension):
+        target_class = "apps.identity.authentication.CsrfExemptOrEnforcedSessionAuthentication"
+        name = "cookieAuth"
+
+        def get_security_definition(self, auto_schema):
+            return {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "ht_session",
+            }
+except ImportError:
+    pass
