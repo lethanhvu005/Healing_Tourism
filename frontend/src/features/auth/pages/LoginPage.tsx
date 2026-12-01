@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { loginUser } from "../../../services/api/authBookingApi";
 import { clearPrivateSessionCache } from "../../../services/api/queryKeys";
@@ -48,6 +48,7 @@ export default function LoginPage() {
           {mut.isPending ? "Đang đăng nhập…" : "Đăng nhập"}
         </button>
       </form>
+      <Link to="/forgot-password">Quên mật khẩu?</Link>
     </main>
   );
 }

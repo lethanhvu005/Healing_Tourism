@@ -7,6 +7,9 @@ export interface AuthUser {
   fullName?: string;
   phone?: string;
   mfaEnabled?: boolean;
+  email_verified_at?: string | null;
+  avatarUrl?: string;
+  profile?: { fullName: string; phone: string; birthDate?: string | null; marketingConsent: boolean; emergency_contact_name?: string; emergency_contact_phone?: string };
 }
 
 export interface BookingQuote {
@@ -118,7 +121,7 @@ export async function ensureCsrfToken(): Promise<string> {
   return "";
 }
 
-async function apiMutate<T>(path: string, method: string, body?: unknown, idempotencyKey?: string): Promise<T> {
+export async function apiMutate<T>(path: string, method: string, body?: unknown, idempotencyKey?: string): Promise<T> {
   const csrf = await ensureCsrfToken();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",

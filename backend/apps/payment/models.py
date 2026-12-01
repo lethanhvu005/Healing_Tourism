@@ -1,6 +1,7 @@
 import uuid
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class PaymentStatus(models.TextChoices):
@@ -120,6 +121,8 @@ class NotificationOutbox(models.Model):
     payload_jsonb = models.JSONField(default=dict, blank=True)
     status = models.CharField(max_length=24, default="PENDING", db_index=True)
     attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(default=timezone.now)
+    last_error = models.CharField(max_length=80, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

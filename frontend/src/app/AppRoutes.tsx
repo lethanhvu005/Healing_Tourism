@@ -12,6 +12,7 @@ import CheckoutPage from "../features/booking/pages/CheckoutPage";
 import MyBookingsPage from "../features/booking/pages/MyBookingsPage";
 import BookingDetailPage from "../features/booking/pages/BookingDetailPage";
 import PaymentPage from "../features/booking/pages/PaymentPage";
+import RecoveryPage from '../features/auth/pages/RecoveryPage';
 
 export default function AppRoutes() {
   return (
@@ -23,6 +24,9 @@ export default function AppRoutes() {
         <Route path="/destinations/:slug" element={<DestinationDetails />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<RecoveryPage key="forgot" mode="forgot" />} />
+        <Route path="/reset-password" element={<RecoveryPage key="reset" mode="reset" />} />
+        <Route path="/verify-email" element={<RecoveryPage key="verify" mode="verify" />} />
         <Route path="/favorites" element={<FavoritesPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/checkout" element={<CheckoutPage />} />

@@ -6,6 +6,7 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 PAYMENT_SANDBOX_ENABLED = True
 VNPAY_TMN_CODE = VNPAY_HASH_SECRET = ""  # Never use local merchant credentials in tests.
+EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
 PAYMENT_WEBHOOK_SECRET_SANDBOX = "synthetic-test-webhook-signing-key-not-for-deployment"
 
 # Keep connections short so multi-threaded concurrency tests don't hold locks during teardown

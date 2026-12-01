@@ -112,6 +112,9 @@ def create_atomic_booking_hold(
     seat_count = len(guests)
 
     with transaction.atomic():
+        customer = User.objects.select_for_update().get(pk=user.pk)
+        if not customer.is_active or customer.is_deleted:
+            raise DomainError(detail='Tài khoản không còn hoạt động.', code='ACCOUNT_INACTIVE', status_code=403)
         # Serialize the same user/attempt even if competing payloads name different departures.
         # PostgreSQL unique constraints remain the durable uniqueness barrier.
         lock_id = int.from_bytes(hashlib.sha256(f"hold:{user.pk}:{idempotency_key}".encode()).digest()[:8], "big", signed=True)

@@ -49,6 +49,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(default=False)
     is_demo_data = models.BooleanField(default=False)
     deletion_requested_at = models.DateTimeField(null=True, blank=True)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -91,6 +92,21 @@ class Profile(models.Model):
 
     def __str__(self) -> str:
         return f"Profile({self.full_name})"
+
+
+class ProfileAvatar(models.Model):
+    user = models.OneToOneField(User, primary_key=True, on_delete=models.CASCADE, related_name='avatar')
+    data = models.BinaryField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class AccountAction(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='account_actions')
+    purpose = models.CharField(max_length=12, choices=[('RESET', 'Reset password'), ('VERIFY', 'Verify email')])
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Permission(models.Model):

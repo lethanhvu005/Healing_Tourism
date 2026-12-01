@@ -156,6 +156,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "auth_login": "10/min",
         "auth_register": "6/min",
+        "auth_recovery": "10/min",
         "auth_mfa": "10/min",
         "booking_hold": "15/min",
     },
@@ -231,3 +232,13 @@ if _payment_file.is_file():
 VNPAY_TMN_CODE = os.environ.get("VNPAY_TMN_CODE", _payment_env.get("VNPAY_TMN_CODE", ""))
 VNPAY_HASH_SECRET = os.environ.get("VNPAY_HASH_SECRET", _payment_env.get("VNPAY_HASH_SECRET", ""))
 VNPAY_RETURN_URL = os.environ.get("VNPAY_RETURN_URL", _payment_env.get("VNPAY_RETURN_URL", "http://127.0.0.1:5173/api/v1/payments/vnpay/return/"))
+PUBLIC_APP_URL = os.environ.get('PUBLIC_APP_URL', 'http://127.0.0.1:5173').rstrip('/')
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.filebased.EmailBackend')
+EMAIL_FILE_PATH = BASE_DIR / 'logs' / 'emails'
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Healing Tourism <noreply@healingtourism.local>')

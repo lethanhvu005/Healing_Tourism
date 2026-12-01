@@ -68,9 +68,19 @@ def authenticate_user(*, email: str, password: str) -> User:
 
 
 @transaction.atomic
-def request_account_deletion(*, user: User, reason: str = "", correlation_id: str | None = None) -> dict[str, Any]:
+def request_account_deletion(*, user: User, current_password: str, reason: str = "", correlation_id: str | None = None) -> dict[str, Any]:
     from apps.booking.models import Booking, BookingStatus
-    from apps.payment.models import Refund, RefundStatus
+    from apps.payment.models import Refund, RefundStatus, Payment, NotificationOutbox
+    from apps.identity.models import ProfileAvatar
+    from apps.booking.models import BookingGuest, BookingStatusHistory
+    from apps.content.models import Favorite, Review
+    from apps.support.models import SupportTicket
+    user = User.objects.select_for_update().get(pk=user.pk)
+    if not user.check_password(current_password):
+        raise DomainError(detail='Mật khẩu hiện tại chưa đúng.', code='INVALID_CURRENT_PASSWORD', status_code=400)
+    if user.role != UserRole.CUSTOMER:
+        raise DomainError(detail='Tài khoản vận hành cần được quản trị viên xử lý.', code='ACCOUNT_REVIEW_REQUIRED', status_code=409)
+    old_email = user.email
 
     active_bookings = Booking.objects.filter(
         user=user,
@@ -87,7 +97,8 @@ def request_account_deletion(*, user: User, reason: str = "", correlation_id: st
         status__in=[RefundStatus.REQUESTED, RefundStatus.UNDER_REVIEW, RefundStatus.APPROVED],
     ).exists()
 
-    if active_bookings or pending_refunds:
+    pending_payments = Payment.objects.filter(booking__user=user, status__in=['INITIATED', 'PENDING', 'RECONCILE_REQUIRED']).exists()
+    if active_bookings or pending_refunds or pending_payments or user.inventory_holds.filter(status='ACTIVE').exists():
         raise DomainError(
             detail="Không thể xóa tài khoản khi vẫn còn đơn đặt tour đang hoạt động hoặc hoàn tiền chưa tất toán.",
             code="ACTIVE_BOOKINGS_OR_REFUNDS_EXIST",
@@ -109,10 +120,27 @@ def request_account_deletion(*, user: User, reason: str = "", correlation_id: st
         profile.full_name = "Tài khoản đã ẩn danh"
         profile.phone = ""
         profile.avatar_url = ""
+        profile.birth_date = None
         profile.emergency_contact_name = ""
         profile.emergency_contact_phone = ""
         profile.marketing_consent = False
+        profile.transactional_consent = False
         profile.save()
+
+    ProfileAvatar.objects.filter(user=user).delete()
+    Favorite.objects.filter(user=user).delete()
+    Review.objects.filter(user=user).update(comment='')
+    SupportTicket.objects.filter(user=user).update(subject='Nội dung đã ẩn danh')
+    Booking.objects.filter(user=user).update(contact_name='Đã ẩn danh', contact_email='', contact_phone='')
+    BookingGuest.objects.filter(booking__user=user).update(full_name='Đã ẩn danh', guardian_name='', medical_notes='')
+    BookingStatusHistory.objects.filter(booking__user=user).update(reason='Lịch sử trạng thái được lưu sau khi ẩn danh')
+    Refund.objects.filter(booking__user=user).update(reason='Nội dung đã ẩn danh')
+    NotificationOutbox.objects.filter(recipient_email=old_email).update(recipient_email='', payload_jsonb={}, status='CANCELLED')
+    user.account_actions.filter(used_at__isnull=True).update(used_at=now)
+    user.mfa_secret = ''
+    user.mfa_enabled = False
+    user.email_verified_at = None
+    user.save(update_fields=['mfa_secret', 'mfa_enabled', 'email_verified_at'])
 
     AuditLog.objects.create(
         actor=user,
@@ -120,6 +148,6 @@ def request_account_deletion(*, user: User, reason: str = "", correlation_id: st
         target_type="User",
         target_id=str(user.id),
         correlation_id=correlation_id or get_correlation_id(),
-        metadata_jsonb={"reason": reason[:200]},
+        metadata_jsonb={"reasonProvided": bool(reason)},
     )
     return {"status": "ANONYMIZED", "deletedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ")}

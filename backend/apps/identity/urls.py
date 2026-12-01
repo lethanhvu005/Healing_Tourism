@@ -1,4 +1,5 @@
 from django.urls import path
+from apps.identity.account_views import AccountActionRequestView, AccountActionConsumeView, PasswordChangeView, AvatarView
 from apps.identity.views import (
     CsrfTokenView,
     DeleteAccountRequestView,
@@ -12,6 +13,12 @@ from apps.identity.views import (
 )
 
 urlpatterns = [
+    path('password/forgot/', AccountActionRequestView.as_view()),
+    path('password/reset/', AccountActionConsumeView.as_view()),
+    path('password/change/', PasswordChangeView.as_view()),
+    path('email/request/', AccountActionRequestView.as_view(purpose='VERIFY')),
+    path('email/verify/', AccountActionConsumeView.as_view(purpose='VERIFY')),
+    path('me/avatar/', AvatarView.as_view()),
     path("csrf/", CsrfTokenView.as_view()),
     path("register/", RegisterView.as_view()),
     path("login/", LoginView.as_view()),

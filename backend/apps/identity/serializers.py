@@ -39,6 +39,11 @@ class UserMeSerializer(serializers.ModelSerializer):
     marketing_consent = serializers.SerializerMethodField()
     marketingConsentAccepted = serializers.SerializerMethodField()
     transactional_consent = serializers.SerializerMethodField()
+    avatarUrl = serializers.SerializerMethodField()
+
+    def get_avatarUrl(self, obj):
+        from apps.identity.models import ProfileAvatar
+        return '/api/v1/auth/me/avatar/' if ProfileAvatar.objects.filter(user=obj).exists() else ''
 
     class Meta:
         model = User
@@ -56,6 +61,8 @@ class UserMeSerializer(serializers.ModelSerializer):
             "marketingConsentAccepted",
             "transactional_consent",
             "profile",
+            "email_verified_at",
+            "avatarUrl",
             "created_at",
         ]
 
@@ -116,7 +123,7 @@ class ProfilePatchSerializer(serializers.Serializer):
 
 class DeleteAccountRequestSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=250, required=False, allow_blank=True, default="")
-    currentPassword = serializers.CharField(required=False, allow_blank=True)
+    currentPassword = serializers.CharField(write_only=True)
 
 
 class AuditLogSerializer(serializers.ModelSerializer):

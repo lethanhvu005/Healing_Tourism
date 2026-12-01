@@ -1,4 +1,6 @@
 from django.contrib.auth import login, logout
+from django.db import transaction
+from config.exceptions import DomainError
 from django.middleware.csrf import get_token
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -126,7 +128,11 @@ class MeView(APIView):
         return Response({"data": payload, **payload})
 
     @extend_schema(request=ProfilePatchSerializer, responses={200: UserMeSerializer})
+    @transaction.atomic
     def patch(self, request: Request) -> Response:
+        user = User.objects.select_for_update().get(pk=request.user.pk)
+        if not user.is_active or user.is_deleted:
+            raise DomainError(detail='Tài khoản không còn hoạt động.', code='ACCOUNT_INACTIVE', status_code=403)
         serializer = ProfilePatchSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -167,6 +173,7 @@ class DeleteAccountRequestView(APIView):
         serializer.is_valid(raise_exception=True)
         result = request_account_deletion(
             user=request.user,
+            current_password=serializer.validated_data['currentPassword'],
             reason=serializer.validated_data.get("reason", ""),
             correlation_id=getattr(request, "correlation_id", None),
         )
@@ -191,6 +198,7 @@ class PrivacyExportView(APIView):
                 "total_amount_vnd",
                 "final_amount_vnd",
                 "created_at",
+                "contact_name", "contact_email", "contact_phone", "price_snapshot_jsonb", "policy_snapshot_jsonb",
             )
         )
         reviews = list(Review.objects.filter(user=user).values("id", "rating", "comment", "created_at"))
@@ -202,6 +210,14 @@ class PrivacyExportView(APIView):
             "supportTickets": tickets,
             "exportedAt": timezone.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
+        from apps.booking.models import BookingGuest
+        from apps.payment.models import Refund
+        from apps.identity.models import ProfileAvatar
+        import base64
+        export_data['guests'] = list(BookingGuest.objects.filter(booking__user=user).values('booking__booking_code', 'full_name', 'age', 'guardian_name', 'guardian_consent_confirmed', 'medical_notes'))
+        export_data['refunds'] = list(Refund.objects.filter(booking__user=user).values('booking__booking_code', 'amount_vnd', 'status', 'created_at'))
+        avatar = ProfileAvatar.objects.filter(user=user).first()
+        export_data['avatarJpegBase64'] = base64.b64encode(bytes(avatar.data)).decode() if avatar else None
         return Response({"data": export_data, **export_data})
 
 

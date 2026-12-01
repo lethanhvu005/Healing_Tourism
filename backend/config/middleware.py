@@ -35,6 +35,8 @@ class CorrelationIdMiddleware:
             request.META["HTTP_X_CSRFTOKEN"] = request.META["HTTP_X_CSRF_TOKEN"]
 
         response = self.get_response(request)
+        if request.path.startswith(('/api/v1/auth/', '/api/v1/me/', '/api/v1/bookings/', '/api/v1/payments/')):
+            response['Cache-Control'] = 'private, no-store'
         response["X-Correlation-Id"] = incoming
         response["X-Request-Id"] = incoming
         return response
