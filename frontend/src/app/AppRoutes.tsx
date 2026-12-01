@@ -13,12 +13,17 @@ import MyBookingsPage from "../features/booking/pages/MyBookingsPage";
 import BookingDetailPage from "../features/booking/pages/BookingDetailPage";
 import PaymentPage from "../features/booking/pages/PaymentPage";
 import RecoveryPage from '../features/auth/pages/RecoveryPage';
+import { ActivitiesPage, ActivityPage, ExplorePage, NotFoundPage } from '../features/catalog/pages/DiscoveryPages';
 
 export default function AppRoutes() {
   return (
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/tours" element={<Tours />} />
+        <Route path="/search" element={<Tours searchPage />} />
+        <Route path="/explore" element={<ExplorePage />} />
+        <Route path="/activities" element={<ActivitiesPage />} />
+        <Route path="/activities/:slug" element={<ActivityPage />} />
         <Route path="/tours/:slug" element={<TourDetails />} />
         <Route path="/destinations" element={<Destinations />} />
         <Route path="/destinations/:slug" element={<DestinationDetails />} />
@@ -35,7 +40,7 @@ export default function AppRoutes() {
         <Route path="/bookings/:bookingId" element={<BookingDetailPage />} />
         <Route path="/my-bookings" element={<MyBookingsPage />} />
         <Route path="/my-bookings/:bookingId" element={<BookingDetailPage />} />
-        <Route path="*" element={<Home />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
   );
 }

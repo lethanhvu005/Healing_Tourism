@@ -1,4 +1,5 @@
 from apps.catalog.safety import publish_tour, destination_verified
+from apps.catalog.discovery import public_tours, search_tours
 from django.conf import settings
 from django.db.models import F, Q
 from drf_spectacular.utils import extend_schema
@@ -29,7 +30,7 @@ class HomeOverviewView(APIView):
         from django.db.models import Avg, Count
         from apps.content.models import Review
 
-        tours = Tour.objects.filter(status=TourStatus.PUBLISHED)
+        tours = public_tours()
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
             tours = tours.filter(is_demo_data=False)
         reviews = Review.objects.filter(tour__in=tours)
@@ -54,71 +55,7 @@ class TourListSearchView(generics.ListAPIView):
     serializer_class = TourListSerializer
 
     def get_queryset(self):
-        qs = (
-            Tour.objects.filter(status=TourStatus.PUBLISHED)
-            .select_related("destination", "partner__user", "safety_requirement")
-            .prefetch_related("images", "departures", "activities")
-        )
-        if not getattr(settings, "ALLOW_DEMO_DATA", False):
-            qs = qs.filter(is_demo_data=False)
-        params = self.request.query_params
-        q = (params.get("q") or params.get("search") or "").strip()
-        if q:
-            qs = qs.filter(
-                Q(title__icontains=q)
-                | Q(summary__icontains=q)
-                | Q(destination__name__icontains=q)
-                | Q(destination__province__icontains=q)
-                | Q(code__icontains=q)
-            )
-
-        dest = (params.get("destination") or "").strip()
-        if dest:
-            qs = qs.filter(Q(destination__slug=dest) | Q(destination__name__icontains=dest))
-
-        activity = (params.get("activity") or "").strip()
-        if activity:
-            qs = qs.filter(activities__slug=activity)
-
-        min_price = params.get("minPriceVnd") or params.get("min_price_vnd")
-        if min_price is not None and str(min_price).isdigit():
-            qs = qs.filter(base_price_vnd__gte=int(min_price))
-
-        max_price = params.get("maxPriceVnd") or params.get("max_price_vnd")
-        if max_price is not None and str(max_price).isdigit():
-            qs = qs.filter(base_price_vnd__lte=int(max_price))
-
-        duration = params.get("durationDays") or params.get("duration_days")
-        if duration is not None and str(duration).isdigit():
-            qs = qs.filter(duration_days=int(duration))
-
-        fitness = (params.get("fitnessLevel") or params.get("fitness_level") or "").strip().upper()
-        if fitness:
-            qs = qs.filter(fitness_level=fitness)
-
-        featured = (params.get("featured") or "").strip().lower()
-        if featured in ("true", "1"):
-            qs = qs.filter(is_featured=True)
-
-        min_seats = params.get("minSeats") or params.get("min_seats")
-        if min_seats is not None and str(min_seats).isdigit():
-            needed = int(min_seats)
-            qs = qs.filter(
-                departures__status="OPEN",
-                departures__max_capacity__gte=F("departures__confirmed_seats") + F("departures__active_hold_seats") + needed,
-            )
-
-        sort = (params.get("sort") or "popular").strip()
-        sort_map = {
-            "popular": ["-is_featured", "-rating_avg", "-review_count"],
-            "price_asc": ["base_price_vnd", "id"],
-            "price_desc": ["-base_price_vnd", "id"],
-            "rating_desc": ["-rating_avg", "-review_count"],
-            "newest": ["-created_at"],
-            "departure_asc": ["departures__start_date", "id"],
-        }
-        qs = qs.order_by(*sort_map.get(sort, ["-is_featured", "-rating_avg"])).distinct()
-        return qs
+        return search_tours(self.request.query_params)
 
     def list(self, request: Request, *args, **kwargs) -> Response:
         response = super().list(request, *args, **kwargs)
@@ -137,7 +74,7 @@ class TourDetailView(APIView):
     @extend_schema(responses={200: TourDetailSerializer})
     def get(self, request: Request, slug_or_id: str) -> Response:
         qs = (
-            Tour.objects.select_related("destination", "partner__user", "safety_requirement")
+            public_tours().select_related("destination", "partner__user", "safety_requirement")
             .prefetch_related("images", "itineraries", "packages", "departures", "activities")
         )
         tour = qs.filter(slug=slug_or_id).first()
@@ -164,10 +101,10 @@ class TourRelatedView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request: Request, slug_or_id: str) -> Response:
-        tour = Tour.objects.filter(slug=slug_or_id).first()
+        tour = public_tours().filter(slug=slug_or_id).first()
         if not tour:
             try:
-                tour = Tour.objects.filter(id=slug_or_id).first()
+                tour = public_tours().filter(id=slug_or_id).first()
             except Exception:
                 tour = None
         if not tour:
@@ -177,7 +114,7 @@ class TourRelatedView(APIView):
                 status_code=status.HTTP_404_NOT_FOUND,
             )
         related = (
-            Tour.objects.filter(status=TourStatus.PUBLISHED, destination=tour.destination)
+            public_tours().filter(destination=tour.destination)
             .exclude(id=tour.id)
             .select_related("destination", "partner__user", "safety_requirement")
         )
@@ -217,7 +154,7 @@ class DestinationDetailView(APIView):
                 status_code=status.HTTP_404_NOT_FOUND,
             )
         data = DestinationSerializer(dest).data
-        tours = Tour.objects.filter(destination=dest, status=TourStatus.PUBLISHED).select_related(
+        tours = public_tours().filter(destination=dest).select_related(
             "destination", "partner__user", "safety_requirement"
         )
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
@@ -272,7 +209,7 @@ class ActivityDetailView(APIView):
                 status_code=status.HTTP_404_NOT_FOUND,
             )
         data = ActivitySerializer(act).data
-        tours = Tour.objects.filter(activities=act, status=TourStatus.PUBLISHED).select_related(
+        tours = public_tours().filter(activities=act).select_related(
             "destination", "partner__user", "safety_requirement"
         )
         if not getattr(settings, "ALLOW_DEMO_DATA", False):

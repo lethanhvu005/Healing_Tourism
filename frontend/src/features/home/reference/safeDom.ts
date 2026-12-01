@@ -1,14 +1,7 @@
 import referenceMarkup from './reference.html?raw';
 
-/** Images follow the same-origin CSP; no data/blob/script URLs or remote trackers. */
-export function safeImageUrl(value: unknown): string {
-  if (typeof value !== 'string' || !value.trim()) return '';
-  try {
-    const url = new URL(value, location.origin);
-    return ['http:', 'https:'].includes(url.protocol) && url.origin === location.origin
-      && !url.username && !url.password ? url.href : '';
-  } catch { return ''; }
-}
+import { safeImageUrl } from '../../../utils/safeImageUrl';
+export { safeImageUrl };
 
 const forbidden = 'script,style,iframe,object,embed,link,meta,base,foreignObject,animate,set';
 const marker = /__HT_BIND_(\d+)__/g;

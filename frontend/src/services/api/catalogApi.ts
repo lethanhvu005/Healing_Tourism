@@ -1,4 +1,8 @@
 export interface Destination {
+  climate?: string;
+  best_season?: string;
+  theme?: string;
+  openTourCount?: number;
   latitude?: string | null;
   longitude?: string | null;
   id: string;
@@ -15,6 +19,8 @@ export interface Destination {
 }
 
 export interface Activity {
+  safety_guidance?: string;
+  equipment_guidance?: string;
   id: string;
   name: string;
   slug: string;
@@ -56,6 +62,14 @@ export interface TourItinerary {
 }
 
 export interface Tour {
+  images?: Array<{ id: string; url: string; altText: string }>;
+  partner?: { companyName: string; verificationStatus: string };
+  pickup_point?: string;
+  dropoff_point?: string;
+  departure_city?: string;
+  inclusions?: string[];
+  exclusions?: string[];
+  child_policy?: string;
   activities?: Activity[];
   id: string;
   title: string;
@@ -106,6 +120,14 @@ export async function fetchHomeOverview(signal?: AbortSignal): Promise<HomeOverv
 }
 
 export interface TourQueryParams {
+  province?: string;
+  departureCity?: string;
+  date?: string;
+  durationDays?: string;
+  age?: string;
+  rating?: string;
+  availableOnly?: string;
+  minSeats?: string;
   q?: string;
   destination?: string;
   activity?: string;
@@ -164,6 +186,9 @@ export async function fetchToursPage(params: TourQueryParams = {}, signal?: Abor
   if (params.fitnessLevel) sp.set("fitnessLevel", params.fitnessLevel);
   if (params.minPriceVnd) sp.set("minPriceVnd", params.minPriceVnd);
   if (params.maxPriceVnd) sp.set("maxPriceVnd", params.maxPriceVnd);
+  for (const key of ['province', 'departureCity', 'date', 'durationDays', 'age', 'rating', 'availableOnly', 'minSeats'] as const) {
+    if (params[key]) sp.set(key, params[key]!);
+  }
   if (params.sort) sp.set("sort", params.sort);
   if (params.page && params.page > 1) sp.set("page", String(params.page));
   if (params.pageSize) sp.set("pageSize", String(params.pageSize));
@@ -205,12 +230,7 @@ export async function fetchTour(slug: string, signal?: AbortSignal): Promise<Tou
 }
 
 export async function fetchDestinations(signal?: AbortSignal): Promise<Destination[]> {
-  const envelope = await request<ApiEnvelope<Destination[]>>("/catalog/destinations/", signal);
-  return Array.isArray(envelope.data)
-    ? envelope.data
-    : Array.isArray(envelope.results)
-      ? envelope.results
-      : [];
+  return fetchTaxonomy<Destination>('destinations', signal);
 }
 
 export async function fetchDestination(
@@ -226,10 +246,29 @@ export async function fetchDestination(
 }
 
 export async function fetchActivities(signal?: AbortSignal): Promise<Activity[]> {
-  const envelope = await request<ApiEnvelope<Activity[]>>("/catalog/activities/", signal);
-  return Array.isArray(envelope.data)
-    ? envelope.data
-    : Array.isArray(envelope.results)
-      ? envelope.results
-      : [];
+  return fetchTaxonomy<Activity>('activities', signal);
+}
+
+async function fetchTaxonomy<T>(resource: 'activities' | 'destinations', signal?: AbortSignal): Promise<T[]> {
+  const items: T[] = [];
+  let page = 1;
+  let pages = 1;
+  do {
+    const result = await request<ApiEnvelope<T[]>>(`/catalog/${resource}/?pageSize=50&page=${page}`, signal);
+    items.push(...(result.data ?? result.results ?? []));
+    pages = result.meta?.totalPages ?? 1;
+    page += 1;
+  } while (page <= pages);
+  return items;
+}
+
+export async function fetchActivity(slug: string, signal?: AbortSignal): Promise<Activity & { tours?: Tour[] }> {
+  const result = await request<ApiEnvelope<Activity & { tours?: Tour[] }>>(`/catalog/activities/${encodeURIComponent(slug)}/`, signal);
+  if (!result.data) throw new Error("Không tìm thấy hoạt động.");
+  return result.data;
+}
+
+export async function fetchRelatedTours(slug: string, signal?: AbortSignal): Promise<Tour[]> {
+  const result = await request<ApiEnvelope<Tour[]>>(`/catalog/tours/${encodeURIComponent(slug)}/related/`, signal);
+  return result.data ?? [];
 }

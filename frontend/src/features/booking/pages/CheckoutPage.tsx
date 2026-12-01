@@ -23,15 +23,15 @@ export default function CheckoutPage() {
   if (!session.data) return <Navigate to="/login" replace />;
   if (tourQuery.isLoading) return <main className="content page">Đang tải lịch và gói dịch vụ…</main>;
   if (!tourQuery.data) return <main className="content page"><QueryState error={tourQuery.error as Error} onRetry={() => void tourQuery.refetch()} /><Link to="/tours">Chọn tour</Link></main>;
-  return <CheckoutForm key={session.data.id + tourSlug} user={session.data} tour={tourQuery.data} initialDeparture={params.get('departureId') || ''} />;
+  return <CheckoutForm key={session.data.id + tourSlug} user={session.data} tour={tourQuery.data} initialDeparture={params.get('departureId') || ''} initialPackage={params.get('packageId') || ''} />;
 }
 
-function CheckoutForm({ user, tour, initialDeparture }: { user: AuthUser; tour: Tour; initialDeparture: string }) {
+function CheckoutForm({ user, tour, initialDeparture, initialPackage }: { user: AuthUser; tour: Tour; initialDeparture: string; initialPackage: string }) {
   const navigate = useNavigate();
   const cache = useQueryClient();
   const departures = tour.departures ?? [];
   const [departureId, setDepartureId] = useState(departures.some(d => d.departureId === initialDeparture) ? initialDeparture : departures.find(openDeparture)?.departureId || '');
-  const [packageId, setPackageId] = useState('');
+  const [packageId, setPackageId] = useState(tour.packages?.some(p => p.id === initialPackage && p.is_active) ? initialPackage : '');
   const [voucherCode, setVoucherCode] = useState('');
   const [guests, setGuests] = useState<GuestForm[]>([blankGuest()]);
   const [contactName, setContactName] = useState(user.fullName || '');

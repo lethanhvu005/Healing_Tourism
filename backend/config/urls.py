@@ -28,8 +28,11 @@ def readiness(request):
 
 
 from apps.booking.views import MyBookingsListView
+from apps.catalog.seo import robots, sitemap
 
 urlpatterns = [
+    path('robots.txt', robots),
+    path('sitemap.xml', sitemap),
     path("admin/", admin.site.urls),
     path("api/v1/health/", health),
     path("api/v1/ready/", readiness),

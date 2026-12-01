@@ -29,7 +29,7 @@ test('missing safety has an honest unknown state without a fake supervision rati
   } } }));
   await page.goto(`/tours/${first.slug}`);
   await expect(page.getByText('Tỷ lệ giám sát: Chưa cập nhật', { exact: false })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('Chưa mở đặt chỗ');
+  await expect(page.getByRole('status').filter({ hasText: 'Chưa mở đặt chỗ' })).toBeVisible();
   if (tour.nextOpenDeparture) await expect(page.getByRole('button', { name: 'Đặt chỗ giữ vé (15 phút)' })).toBeDisabled();
   await expect(page.getByText('Đã bao gồm bảo hiểm', { exact: false })).toHaveCount(0);
 });

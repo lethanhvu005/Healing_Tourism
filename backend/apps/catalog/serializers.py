@@ -16,6 +16,7 @@ from apps.catalog.models import (
 
 
 class DestinationSerializer(serializers.ModelSerializer):
+    openTourCount = serializers.SerializerMethodField()
     heroImageUrl = serializers.CharField(source="hero_image_url", read_only=True)
     isVerifiedSafe = serializers.SerializerMethodField()
     isSafetyVerifiedPoi = serializers.SerializerMethodField()
@@ -30,6 +31,13 @@ class DestinationSerializer(serializers.ModelSerializer):
     def get_isVerifiedSafe(self, obj):
         return destination_verified(obj)
 
+    def get_openTourCount(self, obj):
+        from apps.catalog.discovery import public_tours
+        from apps.inventory.services import bookable_departures
+        from django.db.models import F
+        departures = bookable_departures().filter(max_capacity__gt=F('confirmed_seats') + F('active_hold_seats'))
+        return public_tours().filter(destination=obj, pk__in=departures.values('tour_id')).count()
+
     def get_isSafetyVerifiedPoi(self, obj):
         return destination_verified(obj)
 
@@ -37,12 +45,14 @@ class DestinationSerializer(serializers.ModelSerializer):
         model = Destination
         fields = [
             "id",
+            "openTourCount",
             "name",
             "slug",
             "province",
             "region",
             "summary",
             "description",
+            "climate", "best_season", "theme",
             "hero_image_url",
             "heroImageUrl",
             "latitude",
@@ -63,7 +73,7 @@ class ActivitySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Activity
-        fields = ["id", "name", "slug", "icon_name", "iconName", "summary", "is_demo_data", "isDemoData"]
+        fields = ["id", "name", "slug", "icon_name", "iconName", "summary", "safety_guidance", "equipment_guidance", "is_demo_data", "isDemoData"]
 
 
 class TourImageSerializer(serializers.ModelSerializer):
@@ -272,6 +282,7 @@ class TourDetailSerializer(TourListSerializer):
             "description",
             "max_group_size",
             "pickup_point",
+            "departure_city",
             "dropoff_point",
             "max_group_size",
             "inclusions",

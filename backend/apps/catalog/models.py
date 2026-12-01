@@ -39,6 +39,9 @@ class Destination(VerificationRecord):
     region = models.CharField(max_length=50, default="HIGHLANDS")
     summary = models.TextField(default="")
     description = models.TextField(default="")
+    climate = models.TextField(blank=True, default='')
+    best_season = models.CharField(max_length=200, blank=True, default='')
+    theme = models.CharField(max_length=100, blank=True, default='')
     hero_image_url = models.CharField(max_length=500, default="/assets/images/destinations/default.webp")
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
@@ -71,6 +74,8 @@ class Activity(models.Model):
     slug = models.SlugField(max_length=140, unique=True)
     icon_name = models.CharField(max_length=60, default="compass")
     summary = models.TextField(default="")
+    safety_guidance = models.TextField(blank=True, default='')
+    equipment_guidance = models.TextField(blank=True, default='')
     is_demo_data = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -128,6 +133,7 @@ class Tour(models.Model):
         db_index=True,
     )
     pickup_point = models.CharField(max_length=255, default="Trung tâm thành phố")
+    departure_city = models.CharField(max_length=100, blank=True, default='')
     dropoff_point = models.CharField(max_length=255, default="Trung tâm thành phố")
     max_group_size = models.IntegerField(default=16)
     inclusions = models.JSONField(default=list, blank=True)

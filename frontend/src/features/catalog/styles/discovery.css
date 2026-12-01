@@ -1,0 +1,17 @@
+.discovery-map{display:block;width:100%;max-height:520px;margin:1.5rem 0;border:1px solid var(--ht-border-crisp);border-radius:24px}
+.tour-gallery{display:flex;gap:1rem;overflow:auto;padding:1rem 0;scroll-snap-type:x proximity}
+.tour-gallery a{flex:0 0 min(70vw,320px);scroll-snap-align:start}
+.tour-gallery img{width:100%;height:210px;object-fit:cover;border-radius:18px}
+.tour-list{grid-template-columns:1fr}.tour-list .tour-card{display:grid;grid-template-columns:minmax(180px,30%) 1fr}.tour-list .tour-card img{height:100%;min-height:210px}
+.detail-price,.pagination{flex-wrap:wrap}.filter-field{min-width:0}.filter-field input,.filter-field select{min-width:0;width:100%;box-sizing:border-box}
+.detail-actions select{max-width:100%}.ht-nav-link[aria-current="page"]{text-decoration:underline;text-underline-offset:8px}
+.site-nav-links{gap:.8rem;flex-wrap:wrap}.site-nav-links .ht-nav-link{font-size:.85rem}
+.nav-search{position:relative}.nav-search summary{cursor:pointer}.nav-search form{position:absolute;top:100%;right:0;width:min(280px,80vw);display:grid;gap:.6rem;padding:1rem;border:1px solid #c7d9c5;border-radius:16px;background:#fff;color:#173c2b;box-shadow:0 12px 30px #14332326;z-index:40}.nav-search input{min-width:0;padding:.7rem;border:1px solid #c7d9c5;border-radius:10px;color:#173c2b;font:inherit}.nav-search label{font-size:.85rem;font-weight:700}
+.home-editorial .ht-nav-links{gap:clamp(7px,.8cqw,14px)}.home-editorial .ht-nav-link{font-size:clamp(10px,.8cqw,14px)}
+.home-editorial .ht-nav-notch{position:relative;isolation:isolate;mask-image:none;-webkit-mask-image:none;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.home-editorial .ht-nav-notch::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(95,140,195,.18),rgba(135,175,220,.28));backdrop-filter:blur(14px);mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 53' preserveAspectRatio='none'%3E%3Cpath d='M0,0C30,0 44,52.5 82,52.5L398,52.5C436,52.5 450,0 480,0Z' fill='black'/%3E%3C/svg%3E");mask-size:100% 100%;pointer-events:none}
+@media(min-width:1101px){.home-editorial .ht-top-header .ht-nav-notch-wrapper{width:59cqw}.home-editorial .ht-top-header .ht-nav-notch{padding:0 9%}.home-editorial .ht-top-header .ht-nav-links{gap:.75cqw}.home-editorial .ht-top-header .ht-nav-link{font-size:.78cqw}}
+:where(a,button,input,select,summary):focus-visible{outline:3px solid #217b47;outline-offset:4px}
+@media(max-width:760px){.tour-list .tour-card{grid-template-columns:1fr}.tour-list .tour-card img{height:210px}.detail-actions{align-items:stretch}.detail-actions .filter-field{width:100%}.pagination{font-size:.85rem}.discovery-map text{font-size:15px}}
+@media(max-width:1100px){.nav-search form{position:static;margin-top:.5rem}}
+@media(max-width:1100px){.home-editorial .ht-top-header .ht-nav-notch{background:#10261bf5}.home-editorial .ht-nav-notch::before{display:none}}

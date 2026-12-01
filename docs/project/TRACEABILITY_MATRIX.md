@@ -1,5 +1,7 @@
 # REQUIREMENTS TRACEABILITY MATRIX (RTM) — HEALING TOURISM
 
+> Current implementation supplement (2026-12-01): [26 PAGE route/phase/issue mapping and catalog evidence](ISSUE-9-CATALOG-DISCOVERY.md), [account/privacy evidence](ISSUE-8-ACCOUNT-PRIVACY.md), [payment remaining work](ISSUE-7-PAYMENT-STATUS.md). Historical Prototype/Planned rows below describe the initial design baseline and are superseded by these verified, scoped checkpoints. Full 42 FR/8 NFR/16 TC reconciliation remains issue #13; no blanket DONE claim.
+
 > **Đối chiếu toàn diện**: 42 Yêu cầu chức năng (`FR-01`..`FR-42`), 8 Yêu cầu phi chức năng (`NFR-01`..`NFR-08`), 26 Trang (`PAGE-01`..`PAGE-26`) và 16 Kịch bản kiểm thử bắt buộc (`TC-01`..`TC-16`) từ `SRS.docx`.
 
 ---

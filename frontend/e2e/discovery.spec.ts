@@ -1,0 +1,72 @@
+import { expect, test } from '@playwright/test';
+
+test('discovery deep links, URL filters, pagination, empty results and 404', async ({ page }) => {
+  await page.goto('/tours?pageSize=3&sort=price_asc');
+  await expect(page.locator('.tour-card')).toHaveCount(3);
+  const first = await page.locator('.tour-card').first().getAttribute('href');
+  await page.getByRole('button', { name: 'Trang sau' }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(page.locator('.tour-card').first()).not.toHaveAttribute('href', first!);
+  await page.reload();
+  await expect(page.getByLabel('Sắp xếp')).toHaveValue('price_asc');
+  await expect(page.getByText(/Trang 2 \//)).toBeVisible();
+  await page.getByRole('button', { name: 'Danh sách', exact: true }).click();
+  await expect(page.locator('.tour-list')).toBeVisible();
+  await page.getByLabel('Giá từ (VND)').fill('999999999');
+  await expect(page.getByText(/Chưa có dữ liệu phù hợp/)).toBeVisible();
+  await page.getByRole('button', { name: 'Đặt lại', exact: true }).click();
+  await expect(page.locator('.tour-card').first()).toBeVisible();
+  await page.goto('/search?q=no-such-tour-discovery-test');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tìm kiếm hành trình');
+  await expect(page.getByText(/Chưa có dữ liệu phù hợp/)).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+  const missing = await page.goto('/this-route-does-not-exist');
+  expect(missing?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Không tìm thấy trang');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
+  await page.goto('/');
+  await page.locator('.nav-search summary').click();
+  await page.getByLabel('Tìm tour hoặc điểm đến').fill('no-such-tour-header');
+  await page.getByRole('button', { name: 'Tìm hành trình', exact: true }).click();
+  await expect(page).toHaveURL(/\/search\?q=no-such-tour-header/);
+  await expect(page.getByText(/Chưa có dữ liệu phù hợp/)).toBeVisible();
+});
+
+test('activity, verified exploration, real tour detail and server rendered metadata', async ({ page, request }) => {
+  const response = await request.get('/api/v1/catalog/tours/?pageSize=1');
+  const tour = (await response.json()).data[0];
+  const detail = (await (await request.get(`/api/v1/catalog/tours/${tour.slug}/`)).json()).data;
+  const html = await (await request.get(`/tours/${tour.slug}`, { headers: { Accept: 'text/html' } })).text();
+  expect(html).toContain('<meta property="og:title"');
+  expect(html).toContain(tour.title.replaceAll('&', '&amp;'));
+  const privateHtml = await request.get('/profile', { headers: { Accept: 'text/html' } });
+  expect(privateHtml.headers()['x-robots-tag']).toBe('noindex,nofollow');
+  await page.goto(`/tours/${tour.slug}`);
+  await expect(page).toHaveTitle(`${tour.title} | Healing Tourism`);
+  await expect(page.getByText(detail.partner.companyName, { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Chọn lịch khởi hành')).toBeVisible();
+  await expect(page.getByLabel('Chọn gói dịch vụ')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dịch vụ bao gồm' })).toBeVisible();
+  await page.goto('/activities');
+  await page.locator('main article a').first().click();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Thể lực và an toàn' })).toBeVisible();
+  await expect(page.locator('.tour-card').first()).toBeVisible();
+  await page.goto('/explore');
+  await expect(page.locator('.discovery-map')).toBeVisible();
+  const destinations = (await (await request.get('/api/v1/catalog/destinations/')).json()).data;
+  expect(await page.locator('.discovery-map a').count()).toBe(destinations.filter((d: { isVerifiedSafe: boolean; latitude: unknown; longitude: unknown }) => d.isVerifiedSafe && d.latitude != null && d.longitude != null).length);
+});
+
+test('mobile keyboard navigation and reduced motion remain usable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/explore');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const link = page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Trải nghiệm', exact: true });
+  await link.focus(); await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/activities$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
+  await page.screenshot({ path: 'test-results/discovery-mobile.png', fullPage: true });
+});

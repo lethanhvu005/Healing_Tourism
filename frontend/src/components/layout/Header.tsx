@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { logoutUser } from "../../services/api/authBookingApi";
 import { clearPrivateSessionCache, useAuthSession } from "../../services/api/queryKeys";
@@ -38,39 +38,46 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
   const navItems = (
     <>
       <li>
-        <Link to="/" className={`ht-nav-link ${isActive("/") ? "active" : ""}`} onClick={closeMenu}>
+        <Link to="/" aria-current={isActive("/") ? "page" : undefined} className={`ht-nav-link ${isActive("/") ? "active" : ""}`} onClick={closeMenu}>
           Trang chủ
           {isActive("/") && <span className="ht-active-indicator" />}
         </Link>
       </li>
       <li>
-        <Link to="/destinations" className={`ht-nav-link ${isActive("/destinations") ? "active" : ""}`} onClick={closeMenu}>
+        <Link to="/destinations" aria-current={isActive("/destinations") ? "page" : undefined} className={`ht-nav-link ${isActive("/destinations") ? "active" : ""}`} onClick={closeMenu}>
           Điểm đến
           {isActive("/destinations") && <span className="ht-active-indicator" />}
         </Link>
       </li>
       <li>
-        <Link to="/tours" className={`ht-nav-link ${isActive("/tours") ? "active" : ""}`} onClick={closeMenu}>
+        <Link to="/tours" aria-current={isActive("/tours") ? "page" : undefined} className={`ht-nav-link ${isActive("/tours") ? "active" : ""}`} onClick={closeMenu}>
           Khám phá tour
           {isActive("/tours") && <span className="ht-active-indicator" />}
         </Link>
       </li>
+      {([['/explore', 'Khám phá'], ['/activities', 'Trải nghiệm']] as const).map(([path, label]) => (
+        <li key={path}><NavLink to={path} className={({ isActive }) => `ht-nav-link ${isActive ? 'active' : ''}`} onClick={closeMenu}>{label}</NavLink></li>
+      ))}
+      <li className="nav-search"><details><summary className="ht-nav-link">Tìm kiếm</summary><form action="/search" role="search">
+        <label htmlFor={`header-search-${variant}`}>Tìm tour hoặc điểm đến</label><input id={`header-search-${variant}`} name="q" maxLength={200} placeholder="Bạn muốn đến đâu?" />
+        <button type="submit" className="primary-button">Tìm hành trình</button>
+      </form></details></li>
       {user ? (
         <>
           <li>
-            <Link to="/favorites" className={`ht-nav-link ${isActive("/favorites") ? "active" : ""}`} onClick={closeMenu}>
+            <Link to="/favorites" aria-current={isActive("/favorites") ? "page" : undefined} className={`ht-nav-link ${isActive("/favorites") ? "active" : ""}`} onClick={closeMenu}>
               Yêu thích
               {isActive("/favorites") && <span className="ht-active-indicator" />}
             </Link>
           </li>
           <li>
-            <Link to="/my-bookings" className={`ht-nav-link ${isActive("/my-bookings") ? "active" : ""}`} onClick={closeMenu}>
+            <Link to="/my-bookings" aria-current={isActive("/my-bookings") ? "page" : undefined} className={`ht-nav-link ${isActive("/my-bookings") ? "active" : ""}`} onClick={closeMenu}>
               Đơn của tôi
               {isActive("/my-bookings") && <span className="ht-active-indicator" />}
             </Link>
           </li>
           <li>
-            <Link to="/profile" className={`ht-nav-link ${isActive("/profile") ? "active" : ""}`} onClick={closeMenu}>
+            <Link to="/profile" aria-current={isActive("/profile") ? "page" : undefined} className={`ht-nav-link ${isActive("/profile") ? "active" : ""}`} onClick={closeMenu}>
               {user.fullName || "Hồ sơ"}
               {isActive("/profile") && <span className="ht-active-indicator" />}
             </Link>
@@ -84,24 +91,24 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
       ) : (
         <>
           <li>
-            <Link to="/login" className={`ht-nav-link ${isActive("/login") ? "active" : ""}`} onClick={closeMenu}>
+            <Link to="/login" aria-current={isActive("/login") ? "page" : undefined} className={`ht-nav-link ${isActive("/login") ? "active" : ""}`} onClick={closeMenu}>
               Đăng nhập
               {isActive("/login") && <span className="ht-active-indicator" />}
             </Link>
           </li>
           <li>
-            <Link to="/register" className={`ht-nav-link ${isActive("/register") ? "active" : ""}`} onClick={closeMenu}>
+            <Link to="/register" aria-current={isActive("/register") ? "page" : undefined} className={`ht-nav-link ${isActive("/register") ? "active" : ""}`} onClick={closeMenu}>
               Đăng ký
               {isActive("/register") && <span className="ht-active-indicator" />}
             </Link>
           </li>
         </>
       )}
-      <li>
+      {user && ['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role) && <li>
         <a href="/admin/" className="ht-nav-link" onClick={closeMenu}>
           Quản trị
         </a>
-      </li>
+      </li>}
     </>
   );
 

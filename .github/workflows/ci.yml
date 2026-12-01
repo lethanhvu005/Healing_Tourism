@@ -133,7 +133,6 @@ jobs:
           E2E_BASE_URL: http://127.0.0.1:5175
         run: |
           cd backend
-          python manage.py seed_demo
           python manage.py runserver 127.0.0.1:8000 --noreload > "$RUNNER_TEMP/django-e2e.log" 2>&1 &
           cd ../frontend
           npm run preview -- --host 127.0.0.1 --port 5175 --strictPort > "$RUNNER_TEMP/vite-e2e.log" 2>&1 &
@@ -141,6 +140,10 @@ jobs:
             if curl --fail --silent http://127.0.0.1:5175/api/v1/catalog/home/ > /dev/null; then break; fi
             sleep 1
           done
+          npx playwright test --config=playwright.empty.config.ts --workers=1 --reporter=list
+          cd ../backend
+          python manage.py seed_demo
+          cd ../frontend
           npx playwright test --workers=1 --reporter=list,html
 
       - name: Preserve browser evidence and server logs
