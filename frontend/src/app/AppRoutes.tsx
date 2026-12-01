@@ -11,6 +11,7 @@ import ProfilePage from "../features/account/pages/ProfilePage";
 import CheckoutPage from "../features/booking/pages/CheckoutPage";
 import MyBookingsPage from "../features/booking/pages/MyBookingsPage";
 import BookingDetailPage from "../features/booking/pages/BookingDetailPage";
+import PaymentPage from "../features/booking/pages/PaymentPage";
 
 export default function AppRoutes() {
   return (
@@ -25,6 +26,9 @@ export default function AppRoutes() {
         <Route path="/favorites" element={<FavoritesPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/payment/:bookingId" element={<PaymentPage />} />
+        <Route path="/bookings/:bookingId/confirmation" element={<BookingDetailPage />} />
+        <Route path="/bookings/:bookingId" element={<BookingDetailPage />} />
         <Route path="/my-bookings" element={<MyBookingsPage />} />
         <Route path="/my-bookings/:bookingId" element={<BookingDetailPage />} />
         <Route path="*" element={<Home />} />

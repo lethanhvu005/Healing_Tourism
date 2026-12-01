@@ -211,6 +211,7 @@ def create_atomic_booking_hold(
             },
             policy_snapshot_jsonb={
                 "cancellationPolicy": tour.cancellation_policy,
+                "cancellationTiers": tour.cancellation_tiers,
                 "weatherPolicy": tour.weather_policy,
                 "childPolicy": tour.child_policy,
                 "insuranceInfo": tour.insurance_info,

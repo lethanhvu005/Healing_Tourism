@@ -50,7 +50,33 @@ export interface BookingRecord {
   policySnapshot?: Record<string, string | number | boolean>;
   guests?: BookingGuest[];
   history?: Array<{ status: string; reason: string; createdAt: string }>;
+  payments?: PaymentRecord[];
+  refunds?: RefundRecord[];
   paymentAvailable?: boolean;
+  paymentSimulation?: boolean;
+}
+
+export interface PaymentRecord {
+  id: string;
+  bookingId?: string;
+  provider?: string;
+  paymentCode: string;
+  amountDueVnd: number;
+  amountPaidVnd: number;
+  currency?: string;
+  isDeposit: boolean;
+  status: string;
+  checkoutUrl?: string;
+  createdAt: string;
+}
+
+export interface RefundRecord {
+  id: string;
+  amountVnd: number;
+  status: string;
+  reason: string;
+  providerRefundRef?: string;
+  createdAt: string;
 }
 
 export interface BookingGuest {
@@ -199,4 +225,37 @@ export async function fetchBooking(id: string, signal?: AbortSignal): Promise<Bo
   const response = await fetch(`/api/v1/bookings/${encodeURIComponent(id)}/`, { credentials: 'include', signal, headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error('Không thể tải đơn đặt tour này.');
   return (await response.json()).data;
+}
+
+
+export async function initiatePayment(bookingId: string, payDeposit = false, idempotencyKey?: string): Promise<PaymentRecord> {
+  const json = await apiMutate<{ data: PaymentRecord }>(
+    "/payments/initiate/",
+    "POST",
+    { bookingId, payDeposit },
+    idempotencyKey,
+  );
+  return json.data;
+}
+
+export async function simulateSandboxPaymentWebhook(
+  paymentCode: string,
+  outcome: "SUCCEEDED" | "FAILED" | "MISMATCH" = "SUCCEEDED",
+): Promise<{ bookingStatus: string; paymentStatus: string; outcome: string }> {
+  const json = await apiMutate<{ data: { bookingStatus: string; paymentStatus: string; outcome: string } }>(
+    "/payments/sandbox/simulate/",
+    "POST",
+    { paymentCode, outcome },
+  );
+  return json.data;
+}
+
+export async function cancelBooking(
+  bookingId: string,
+  reason = "",
+): Promise<{ bookingId: string; status: string; refundPercent: number | null; expectedRefundVnd: number; refundReviewRequired: boolean }> {
+  const json = await apiMutate<{
+    data: { bookingId: string; status: string; refundPercent: number | null; expectedRefundVnd: number; refundReviewRequired: boolean };
+  }>(`/bookings/${encodeURIComponent(bookingId)}/cancel/`, "POST", { reason });
+  return json.data;
 }

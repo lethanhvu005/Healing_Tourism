@@ -1,4 +1,6 @@
 from django.db import transaction
+from django.conf import settings
+from apps.payment.vnpay import configured as payment_configured
 from apps.catalog.safety import validate_sale
 from apps.booking.services import _validate_guest_eligibility
 from drf_spectacular.utils import extend_schema
@@ -64,7 +66,32 @@ def _serialize_booking(booking: Booking) -> dict:
         "guests": [{"fullName": g.full_name, "age": g.age, "guardianName": g.guardian_name,
                     "guardianConsentConfirmed": g.guardian_consent_confirmed} for g in booking.guests.all()],
         "history": [{"status": h.to_status, "reason": h.reason, "createdAt": h.created_at.isoformat()} for h in booking.status_history.all()],
-        "paymentAvailable": False,
+        "payments": [
+            {
+                "id": str(p.id),
+                "paymentCode": p.payment_code,
+                "amountDueVnd": p.amount_due_vnd,
+                "amountPaidVnd": p.amount_paid_vnd,
+                "isDeposit": p.is_deposit,
+                "status": p.status,
+                "checkoutUrl": p.checkout_url,
+                "createdAt": p.created_at.isoformat(),
+            }
+            for p in booking.payments.all()
+        ],
+        "refunds": [
+            {
+                "id": str(r.id),
+                "amountVnd": r.amount_vnd,
+                "status": r.status,
+                "reason": r.reason,
+                "providerRefundRef": r.provider_refund_ref,
+                "createdAt": r.created_at.isoformat(),
+            }
+            for r in booking.refunds.all()
+        ],
+        "paymentAvailable": booking.status == "PENDING_PAYMENT" and (payment_configured() or settings.PAYMENT_SANDBOX_ENABLED),
+        "paymentSimulation": settings.PAYMENT_SANDBOX_ENABLED and not payment_configured(),
     }
 
 

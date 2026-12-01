@@ -112,6 +112,7 @@ class Tour(models.Model):
     duration_days = models.IntegerField(default=3)
     duration_nights = models.IntegerField(default=2)
     base_price_vnd = models.BigIntegerField()
+    cancellation_tiers = models.JSONField(default=list, blank=True, help_text="Explicit minDaysBefore/refundPercent rules; empty requires manual refund review")
     child_max_age = models.PositiveSmallIntegerField(default=17)
     child_price_percent = models.PositiveSmallIntegerField(default=70)
     surcharge_vnd = models.PositiveBigIntegerField(default=0, help_text="Per booking, before tax")

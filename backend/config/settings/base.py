@@ -211,3 +211,23 @@ LOGGING = {
         "level": "INFO",
     },
 }
+
+
+PAYMENT_WEBHOOK_SECRET_SANDBOX = os.environ.get(
+    "PAYMENT_WEBHOOK_SECRET_SANDBOX",
+    "",
+)
+PAYMENT_SANDBOX_ENABLED = os.environ.get("PAYMENT_SANDBOX_ENABLED", "false").lower() == "true"
+PAYMENT_MERCHANT_ID = os.environ.get("PAYMENT_MERCHANT_ID", "HEALING_TOURISM_VN")
+
+# Read only these explicit keys from the ignored local file; environment wins.
+_payment_env = {}
+_payment_file = BASE_DIR.parent / ".env"
+if _payment_file.is_file():
+    for _line in _payment_file.read_text(encoding="utf-8-sig").splitlines():
+        _name, _separator, _value = _line.partition("=")
+        if _separator and _name.strip() in ("VNPAY_TMN_CODE", "VNPAY_HASH_SECRET", "VNPAY_RETURN_URL"):
+            _payment_env[_name.strip()] = _value.strip().strip("\"'")
+VNPAY_TMN_CODE = os.environ.get("VNPAY_TMN_CODE", _payment_env.get("VNPAY_TMN_CODE", ""))
+VNPAY_HASH_SECRET = os.environ.get("VNPAY_HASH_SECRET", _payment_env.get("VNPAY_HASH_SECRET", ""))
+VNPAY_RETURN_URL = os.environ.get("VNPAY_RETURN_URL", _payment_env.get("VNPAY_RETURN_URL", "http://127.0.0.1:5173/api/v1/payments/vnpay/return/"))

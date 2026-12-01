@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { fetchBooking } from '../../../services/api/authBookingApi';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { cancelBooking, fetchBooking } from '../../../services/api/authBookingApi';
 import { privateQueryKeys, useAuthSession } from '../../../services/api/queryKeys';
 import { formatVnd } from '../../../utils/format';
 import QueryState from '../../../components/ui/QueryState';
@@ -15,13 +15,26 @@ export const bookingStatusLabel = (status: string) => ({
 
 export default function BookingDetailPage() {
   const { bookingId = '' } = useParams();
+  const qc = useQueryClient();
   const session = useAuthSession();
   const userId = session.data?.id || '';
+  const [cancelMsg, setCancelMsg] = useState('');
+  const [cancelErr, setCancelErr] = useState('');
   const query = useQuery({
     queryKey: privateQueryKeys.booking(userId, bookingId),
     queryFn: ({ signal }) => fetchBooking(bookingId, signal),
     enabled: Boolean(userId && bookingId) && !session.isFetching,
     refetchInterval: 10_000,
+  });
+  const cancelMut = useMutation({
+    mutationFn: () => cancelBooking(bookingId, 'Khách hàng yêu cầu hủy từ trang chi tiết đơn.'),
+    onSuccess: async (res) => {
+      setCancelErr('');
+      setCancelMsg(res.refundReviewRequired ? 'Đã hủy đơn. Chính sách hoàn tiền cần nhân viên xem xét.' : `Đã hủy đơn. Khoản hoàn dự kiến theo chính sách khi đặt: ${res.refundPercent}% (${formatVnd(res.expectedRefundVnd)}), chờ xử lý.`);
+      await qc.invalidateQueries({ queryKey: privateQueryKeys.booking(userId, bookingId) });
+      await qc.invalidateQueries({ queryKey: privateQueryKeys.myBookings(userId) });
+    },
+    onError: (e: Error) => setCancelErr(e.message),
   });
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
@@ -45,8 +58,21 @@ export default function BookingDetailPage() {
         {booking.status === 'PENDING_PAYMENT' && <>
           <p>Giữ chỗ còn: {Math.floor(seconds / 60)} phút {seconds % 60} giây.</p>
           {!seconds && <p>Đã đến hạn giữ chỗ. Đang chờ máy chủ cập nhật trạng thái.</p>}
-          {!booking.paymentAvailable && <p>Thanh toán trực tuyến chưa được mở. Đơn này chưa được thanh toán.</p>}
+          {booking.paymentAvailable && seconds > 0 && (
+            <div className="detail-actions">
+              <Link className="primary-button" to={`/payment/${booking.id}`}>Thanh toán Sandbox ngay</Link>
+            </div>
+          )}
         </>}
+        {(booking.status === 'PENDING_PAYMENT' || booking.status === 'CONFIRMED') && (
+          <div className="detail-actions">
+            <button type="button" className="secondary-button" disabled={cancelMut.isPending} onClick={() => cancelMut.mutate()}>
+              {cancelMut.isPending ? 'Đang xử lý hủy…' : 'Yêu cầu hủy đơn'}
+            </button>
+          </div>
+        )}
+        {cancelMsg && <p className="state" role="status">{cancelMsg}</p>}
+        {cancelErr && <p className="state error-state" role="alert">{cancelErr}</p>}
       </section>
       <section className="detail-box"><h2>Liên hệ và người tham gia</h2>
         <p>{booking.contactName} · {booking.contactEmail} · {booking.contactPhone}</p>
