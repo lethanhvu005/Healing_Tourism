@@ -140,6 +140,12 @@ class Role(models.Model):
 
 
 class ImmutableAuditLogQuerySet(models.QuerySet["AuditLog"]):
+    def update(self, **kwargs):
+        raise PermissionDenied("AuditLog is append-only and cannot be updated.")
+
+    def bulk_update(self, objs, fields, **kwargs):
+        raise PermissionDenied("AuditLog is append-only and cannot be updated.")
+
     def delete(self) -> tuple[int, dict[str, int]]:
         raise PermissionDenied("AuditLog is append-only and cannot be deleted.")
 
@@ -169,3 +175,11 @@ class AuditLog(models.Model):
 
     def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
         raise PermissionDenied("AuditLog is append-only and cannot be deleted.")
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise PermissionDenied("AuditLog is append-only and cannot be updated.")
+        if not self.correlation_id:
+            from config.middleware import get_correlation_id
+            self.correlation_id = get_correlation_id()
+        return super().save(*args, **kwargs)

@@ -246,10 +246,15 @@ class AdminAuditLogListView(generics.ListAPIView):
 
 class MfaEnrollView(APIView):
     permission_classes = [IsAuthenticatedUser]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth_mfa'
 
     @extend_schema(summary="Generate TOTP secret and otpauth URI for MFA enrollment")
+    @transaction.atomic
     def post(self, request: Request) -> Response:
-        user: User = request.user
+        user = User.objects.select_for_update().get(pk=request.user.pk)
+        if user.mfa_secret and request.session.get('mfa_verified') is not True:
+            raise DomainError(detail='Xác minh MFA hiện tại trước khi thay thiết bị.', code='MFA_REQUIRED', status_code=403)
         secret = generate_totp_secret()
         user.mfa_secret = secret
         user.mfa_enabled = False
@@ -280,10 +285,11 @@ class MfaVerifyView(APIView):
     throttle_scope = "auth_mfa"
 
     @extend_schema(request=MfaVerifyRequestSerializer, summary="Verify TOTP code to complete MFA challenge")
+    @transaction.atomic
     def post(self, request: Request) -> Response:
         serializer = MfaVerifyRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user: User = request.user
+        user = User.objects.select_for_update().get(pk=request.user.pk)
         ok, matched_step = verify_totp_code(
             user.mfa_secret,
             serializer.validated_data["code"],

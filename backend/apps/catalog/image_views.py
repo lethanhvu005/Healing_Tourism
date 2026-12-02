@@ -3,12 +3,13 @@ from django.http import Http404, HttpResponse, HttpResponseNotModified
 from django.utils.http import parse_etags
 from django.views.decorators.http import require_safe
 
-from apps.catalog.models import TourImageContent, TourStatus
+from apps.catalog.models import TourImageContent
+from apps.catalog.discovery import public_tours
 
 
 @require_safe
 def tour_image(request, image_id):
-    images = TourImageContent.objects.filter(image_id=image_id, image__tour__status=TourStatus.PUBLISHED)
+    images = TourImageContent.objects.filter(image_id=image_id, image__tour__in=public_tours())
     if not getattr(settings, "ALLOW_DEMO_DATA", False):
         images = images.filter(image__tour__is_demo_data=False)
     image = images.first()

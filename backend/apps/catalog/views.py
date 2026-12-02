@@ -1,9 +1,10 @@
 from apps.catalog.safety import publish_tour, destination_verified
 from apps.catalog.discovery import public_tours, search_tours
 from django.conf import settings
+from django.db import transaction
 from django.db.models import F, Q
 from drf_spectacular.utils import extend_schema
-from rest_framework import generics, status
+from rest_framework import generics, status, serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -227,11 +228,25 @@ class AdminTourListCreateView(APIView):
         return Response({"data": data, "results": data, "count": len(data)})
 
 
+class AdminTourUpdateSerializer(serializers.Serializer):
+    base_price_vnd = serializers.IntegerField(min_value=0, max_value=9223372036854775807, required=False)
+    basePriceVnd = serializers.IntegerField(min_value=0, max_value=9223372036854775807, required=False)
+    cancellation_policy = serializers.CharField(max_length=10000, required=False, allow_blank=True)
+    cancellationPolicy = serializers.CharField(max_length=10000, required=False, allow_blank=True)
+    title = serializers.CharField(max_length=255, required=False)
+    status = serializers.ChoiceField(choices=TourStatus.choices, required=False)
+
+
 class AdminTourDetailView(APIView):
     permission_classes = [IsAdminOrSuperAdminUser]
 
+    @extend_schema(request=AdminTourUpdateSerializer, responses=TourDetailSerializer)
+    @transaction.atomic
     def patch(self, request: Request, tour_id: str) -> Response:
-        tour = Tour.objects.filter(id=tour_id).first()
+        form = AdminTourUpdateSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        changes = form.validated_data
+        tour = Tour.objects.select_for_update().filter(id=tour_id).first()
         if not tour:
             raise DomainError(
                 detail="Không tìm thấy tour.",
@@ -239,21 +254,13 @@ class AdminTourDetailView(APIView):
                 status_code=status.HTTP_404_NOT_FOUND,
             )
         old_price = tour.base_price_vnd
-        if "base_price_vnd" in request.data or "basePriceVnd" in request.data:
-            new_price = int(request.data.get("base_price_vnd") or request.data.get("basePriceVnd"))
-            if new_price < 0:
-                raise DomainError(detail="Giá tour không được âm.", code="VALIDATION_ERROR", status_code=400)
-            tour.base_price_vnd = new_price
-        if "cancellation_policy" in request.data or "cancellationPolicy" in request.data:
-            tour.cancellation_policy = str(
-                request.data.get("cancellation_policy") or request.data.get("cancellationPolicy")
-            )
-        if "title" in request.data:
-            tour.title = request.data["title"]
-        if "status" in request.data:
-            if request.data["status"] not in TourStatus.values:
-                raise DomainError(detail="Invalid tour status", code="VALIDATION_ERROR", status_code=400)
-            tour.status = request.data["status"]
+        for target, aliases in {'base_price_vnd': ('base_price_vnd', 'basePriceVnd'),
+                                'cancellation_policy': ('cancellation_policy', 'cancellationPolicy'),
+                                'title': ('title',), 'status': ('status',)}.items():
+            for key in aliases:
+                if key in changes:
+                    setattr(tour, target, changes[key])
+                    break
         tour.save(actor=request.user)
 
         record_security_audit(

@@ -19,6 +19,52 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/v1/auth/email/request/:
+    post:
+      operationId: auth_email_request_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/email/verify/:
+    post:
+      operationId: auth_email_verify_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
   /api/v1/auth/login/:
     post:
       operationId: auth_login_create
@@ -96,6 +142,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserMe'
           description: ''
+  /api/v1/auth/me/avatar/:
+    get:
+      operationId: auth_me_avatar_retrieve
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: auth_me_avatar_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/v1/auth/me/delete-request/:
     post:
       operationId: auth_me_delete_request_create
@@ -112,6 +177,7 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/DeleteAccountRequestRequest'
+        required: true
       security:
       - cookieAuth: []
       responses:
@@ -125,6 +191,108 @@ paths:
       - auth
       security:
       - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/mfa/enroll/:
+    post:
+      operationId: auth_mfa_enroll_create
+      summary: Generate TOTP secret and otpauth URI for MFA enrollment
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/mfa/verify/:
+    post:
+      operationId: auth_mfa_verify_create
+      summary: Verify TOTP code to complete MFA challenge
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaVerifyRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MfaVerifyRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MfaVerifyRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/password/change/:
+    post:
+      operationId: auth_password_change_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/password/forgot/:
+    post:
+      operationId: auth_password_forgot_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/password/reset/:
+    post:
+      operationId: auth_password_reset_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
       responses:
         '200':
           description: No response body
@@ -166,6 +334,61 @@ paths:
         required: true
       tags:
       - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/bookings/{booking_id}/cancel/:
+    post:
+      operationId: bookings_cancel_create
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelBookingRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancelBookingRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancelBookingRequestRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/bookings/{booking_id}/refunds/:
+    post:
+      operationId: bookings_refunds_create
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefundRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefundRequestRequest'
+        required: true
       security:
       - cookieAuth: []
       responses:
@@ -282,11 +505,26 @@ paths:
         required: true
       tags:
       - catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTourUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTourUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTourUpdateRequest'
       security:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TourDetail'
+          description: ''
   /api/v1/catalog/admin/tours/{tour_id}/approve/:
     post:
       operationId: catalog_admin_tours_approve_create
@@ -357,6 +595,19 @@ paths:
         schema:
           type: string
         required: true
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/catalog/home/:
+    get:
+      operationId: catalog_home_retrieve
+      description: Public homepage totals and recent persisted reviews of visible
+        tours.
       tags:
       - catalog
       security:
@@ -497,8 +748,585 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/operations/audit/:
+    get:
+      operationId: operations_audit_retrieve
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+      - in: query
+        name: report
+        schema:
+          enum:
+          - bookings
+          - receipts
+          - refunds
+          - customers
+          type: string
+          default: bookings
+          minLength: 1
+        description: |-
+          * `bookings` - bookings
+          * `receipts` - receipts
+          * `refunds` - refunds
+          * `customers` - customers
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - PENDING_PAYMENT
+          - PENDING_CONFIRMATION
+          - CONFIRMED
+          - IN_PROGRESS
+          - COMPLETED
+          - CANCELLED
+          - EXPIRED
+          - EXCEPTION_RECONCILE
+          type: string
+          minLength: 1
+        description: |-
+          * `PENDING_PAYMENT` - PENDING_PAYMENT
+          * `PENDING_CONFIRMATION` - PENDING_CONFIRMATION
+          * `CONFIRMED` - CONFIRMED
+          * `IN_PROGRESS` - IN_PROGRESS
+          * `COMPLETED` - COMPLETED
+          * `CANCELLED` - CANCELLED
+          * `EXPIRED` - EXPIRED
+          * `EXCEPTION_RECONCILE` - EXCEPTION_RECONCILE
+      tags:
+      - operations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/operations/bookings/:
+    get:
+      operationId: operations_bookings_list
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+      - in: query
+        name: report
+        schema:
+          enum:
+          - bookings
+          - receipts
+          - refunds
+          - customers
+          type: string
+          default: bookings
+          minLength: 1
+        description: |-
+          * `bookings` - bookings
+          * `receipts` - receipts
+          * `refunds` - refunds
+          * `customers` - customers
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - PENDING_PAYMENT
+          - PENDING_CONFIRMATION
+          - CONFIRMED
+          - IN_PROGRESS
+          - COMPLETED
+          - CANCELLED
+          - EXPIRED
+          - EXCEPTION_RECONCILE
+          type: string
+          minLength: 1
+        description: |-
+          * `PENDING_PAYMENT` - PENDING_PAYMENT
+          * `PENDING_CONFIRMATION` - PENDING_CONFIRMATION
+          * `CONFIRMED` - CONFIRMED
+          * `IN_PROGRESS` - IN_PROGRESS
+          * `COMPLETED` - COMPLETED
+          * `CANCELLED` - CANCELLED
+          * `EXPIRED` - EXPIRED
+          * `EXCEPTION_RECONCILE` - EXCEPTION_RECONCILE
+      tags:
+      - operations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/operations/bookings/{id}/:
+    get:
+      operationId: operations_bookings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: operations_bookings_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperationActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OperationActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OperationActionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/operations/customers/:
+    get:
+      operationId: operations_customers_list
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+      - in: query
+        name: report
+        schema:
+          enum:
+          - bookings
+          - receipts
+          - refunds
+          - customers
+          type: string
+          default: bookings
+          minLength: 1
+        description: |-
+          * `bookings` - bookings
+          * `receipts` - receipts
+          * `refunds` - refunds
+          * `customers` - customers
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - PENDING_PAYMENT
+          - PENDING_CONFIRMATION
+          - CONFIRMED
+          - IN_PROGRESS
+          - COMPLETED
+          - CANCELLED
+          - EXPIRED
+          - EXCEPTION_RECONCILE
+          type: string
+          minLength: 1
+        description: |-
+          * `PENDING_PAYMENT` - PENDING_PAYMENT
+          * `PENDING_CONFIRMATION` - PENDING_CONFIRMATION
+          * `CONFIRMED` - CONFIRMED
+          * `IN_PROGRESS` - IN_PROGRESS
+          * `COMPLETED` - COMPLETED
+          * `CANCELLED` - CANCELLED
+          * `EXPIRED` - EXPIRED
+          * `EXCEPTION_RECONCILE` - EXCEPTION_RECONCILE
+      tags:
+      - operations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/operations/customers/{id}/:
+    get:
+      operationId: operations_customers_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    patch:
+      operationId: operations_customers_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - operations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerAccessRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerAccessRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomerAccessRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/operations/dashboard/:
+    get:
+      operationId: operations_dashboard_retrieve
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+      - in: query
+        name: report
+        schema:
+          enum:
+          - bookings
+          - receipts
+          - refunds
+          - customers
+          type: string
+          default: bookings
+          minLength: 1
+        description: |-
+          * `bookings` - bookings
+          * `receipts` - receipts
+          * `refunds` - refunds
+          * `customers` - customers
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - PENDING_PAYMENT
+          - PENDING_CONFIRMATION
+          - CONFIRMED
+          - IN_PROGRESS
+          - COMPLETED
+          - CANCELLED
+          - EXPIRED
+          - EXCEPTION_RECONCILE
+          type: string
+          minLength: 1
+        description: |-
+          * `PENDING_PAYMENT` - PENDING_PAYMENT
+          * `PENDING_CONFIRMATION` - PENDING_CONFIRMATION
+          * `CONFIRMED` - CONFIRMED
+          * `IN_PROGRESS` - IN_PROGRESS
+          * `COMPLETED` - COMPLETED
+          * `CANCELLED` - CANCELLED
+          * `EXPIRED` - EXPIRED
+          * `EXCEPTION_RECONCILE` - EXCEPTION_RECONCILE
+      tags:
+      - operations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+          description: ''
+  /api/v1/operations/reports/:
+    get:
+      operationId: operations_reports_retrieve
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+      - in: query
+        name: report
+        schema:
+          enum:
+          - bookings
+          - receipts
+          - refunds
+          - customers
+          type: string
+          default: bookings
+          minLength: 1
+        description: |-
+          * `bookings` - bookings
+          * `receipts` - receipts
+          * `refunds` - refunds
+          * `customers` - customers
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - PENDING_PAYMENT
+          - PENDING_CONFIRMATION
+          - CONFIRMED
+          - IN_PROGRESS
+          - COMPLETED
+          - CANCELLED
+          - EXPIRED
+          - EXCEPTION_RECONCILE
+          type: string
+          minLength: 1
+        description: |-
+          * `PENDING_PAYMENT` - PENDING_PAYMENT
+          * `PENDING_CONFIRMATION` - PENDING_CONFIRMATION
+          * `CONFIRMED` - CONFIRMED
+          * `IN_PROGRESS` - IN_PROGRESS
+          * `COMPLETED` - COMPLETED
+          * `CANCELLED` - CANCELLED
+          * `EXPIRED` - EXPIRED
+          * `EXCEPTION_RECONCILE` - EXCEPTION_RECONCILE
+      tags:
+      - operations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/payments/departures/{departure_id}/weather-cancel/:
+    post:
+      operationId: payments_departures_weather_cancel_create
+      parameters:
+      - in: path
+        name: departure_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeatherCancelDepartureRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WeatherCancelDepartureRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WeatherCancelDepartureRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/payments/initiate/:
+    post:
+      operationId: payments_initiate_create
+      tags:
+      - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitiatePaymentRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InitiatePaymentRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InitiatePaymentRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/payments/sandbox/simulate/:
+    post:
+      operationId: payments_sandbox_simulate_create
+      description: Sandbox-only endpoint for local/test UI to trigger a real HMAC-signed
+        webhook callback.
+      tags:
+      - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SandboxSimulateWebhookRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SandboxSimulateWebhookRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SandboxSimulateWebhookRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/payments/vnpay/ipn/:
+    get:
+      operationId: payments_vnpay_ipn_retrieve
+      tags:
+      - payments
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/payments/vnpay/return/:
+    get:
+      operationId: payments_vnpay_return_retrieve
+      tags:
+      - payments
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/payments/webhooks/sandbox/:
+    post:
+      operationId: payments_webhooks_sandbox_create
+      tags:
+      - payments
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
 components:
   schemas:
+    ActionEnum:
+      enum:
+      - CONFIRM
+      - CANCEL
+      - START
+      - COMPLETE
+      type: string
+      description: |-
+        * `CONFIRM` - CONFIRM
+        * `CANCEL` - CANCEL
+        * `START` - START
+        * `COMPLETE` - COMPLETE
     Activity:
       type: object
       properties:
@@ -521,6 +1349,10 @@ components:
           readOnly: true
         summary:
           type: string
+        safety_guidance:
+          type: string
+        equipment_guidance:
+          type: string
         is_demo_data:
           type: boolean
         isDemoData:
@@ -532,6 +1364,13 @@ components:
       - isDemoData
       - name
       - slug
+    CancelBookingRequestRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
     CreateHoldRequestRequest:
       type: object
       properties:
@@ -559,12 +1398,74 @@ components:
           type: string
           minLength: 1
           maxLength: 30
+        termsAccepted:
+          type: boolean
+        expectedAmountVnd:
+          type: integer
+          minimum: 0
+        voucherCode:
+          type: string
+          default: ''
+          maxLength: 50
       required:
       - contactEmail
       - contactName
       - contactPhone
       - departureId
       - guests
+      - termsAccepted
+    Dashboard:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        orderCount:
+          type: integer
+        confirmedOrderValueVnd:
+          type: integer
+        receivedVnd:
+          type: integer
+        refundedVnd:
+          type: integer
+        netReceivedVnd:
+          type: integer
+        pendingRefundVnd:
+          type: integer
+        reconciliationVnd:
+          type: integer
+        cancellationRate:
+          type: number
+          format: double
+        customerCount:
+          type: integer
+        tourCount:
+          type: integer
+        partnerCount:
+          type: integer
+        bestsellers:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - bestsellers
+      - cancellationRate
+      - confirmedOrderValueVnd
+      - customerCount
+      - end
+      - netReceivedVnd
+      - orderCount
+      - partnerCount
+      - pendingRefundVnd
+      - receivedVnd
+      - reconciliationVnd
+      - refundedVnd
+      - start
+      - tourCount
     DeleteAccountRequestRequest:
       type: object
       properties:
@@ -574,12 +1475,19 @@ components:
           maxLength: 250
         currentPassword:
           type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - currentPassword
     Destination:
       type: object
       properties:
         id:
           type: string
           format: uuid
+          readOnly: true
+        openTourCount:
+          type: string
           readOnly: true
         name:
           type: string
@@ -598,6 +1506,14 @@ components:
           type: string
         description:
           type: string
+        climate:
+          type: string
+        best_season:
+          type: string
+          maxLength: 200
+        theme:
+          type: string
+          maxLength: 100
         hero_image_url:
           type: string
           maxLength: 500
@@ -605,20 +1521,24 @@ components:
           type: string
           readOnly: true
         latitude:
-          type: string
+          type:
+          - string
+          - 'null'
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
         longitude:
-          type: string
+          type:
+          - string
+          - 'null'
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
         is_verified_safe:
           type: boolean
         isVerifiedSafe:
-          type: boolean
+          type: string
           readOnly: true
         isSafetyVerifiedPoi:
-          type: boolean
+          type: string
           readOnly: true
         is_featured:
           type: boolean
@@ -638,8 +1558,38 @@ components:
       - isSafetyVerifiedPoi
       - isVerifiedSafe
       - name
+      - openTourCount
       - province
       - slug
+    EmailRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    ExpectedStatusEnum:
+      enum:
+      - PENDING_PAYMENT
+      - PENDING_CONFIRMATION
+      - CONFIRMED
+      - IN_PROGRESS
+      - COMPLETED
+      - CANCELLED
+      - EXPIRED
+      - EXCEPTION_RECONCILE
+      type: string
+      description: |-
+        * `PENDING_PAYMENT` - PENDING_PAYMENT
+        * `PENDING_CONFIRMATION` - PENDING_CONFIRMATION
+        * `CONFIRMED` - CONFIRMED
+        * `IN_PROGRESS` - IN_PROGRESS
+        * `COMPLETED` - COMPLETED
+        * `CANCELLED` - CANCELLED
+        * `EXPIRED` - EXPIRED
+        * `EXCEPTION_RECONCILE` - EXCEPTION_RECONCILE
     FavoriteCreateRequest:
       type: object
       properties:
@@ -681,9 +1631,21 @@ components:
         medicalNotes:
           type: string
           default: ''
+          maxLength: 2000
       required:
       - age
       - fullName
+    InitiatePaymentRequestRequest:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        payDeposit:
+          type: boolean
+          default: false
+      required:
+      - bookingId
     LoginRequestRequest:
       type: object
       properties:
@@ -698,6 +1660,40 @@ components:
       required:
       - email
       - password
+    MfaVerifyRequestRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 6
+          maxLength: 6
+      required:
+      - code
+    OperationActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        expectedStatus:
+          $ref: '#/components/schemas/ExpectedStatusEnum'
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - action
+      - expectedStatus
+      - reason
+    OutcomeEnum:
+      enum:
+      - SUCCEEDED
+      - FAILED
+      - MISMATCH
+      type: string
+      description: |-
+        * `SUCCEEDED` - SUCCEEDED
+        * `FAILED` - FAILED
+        * `MISMATCH` - MISMATCH
     PaginatedActivityList:
       type: object
       required:
@@ -797,6 +1793,54 @@ components:
               type: boolean
             correlationId:
               type: string
+    PasswordRequestRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 128
+        newPassword:
+          type: string
+          writeOnly: true
+          minLength: 8
+          maxLength: 128
+      required:
+      - currentPassword
+      - newPassword
+    PatchedAdminTourUpdateRequest:
+      type: object
+      properties:
+        base_price_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        basePriceVnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        cancellation_policy:
+          type: string
+          maxLength: 10000
+        cancellationPolicy:
+          type: string
+          maxLength: 10000
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+    PatchedCustomerAccessRequest:
+      type: object
+      properties:
+        active:
+          type: boolean
+        expectedActive:
+          type: boolean
     PatchedProfilePatchRequest:
       type: object
       properties:
@@ -906,9 +1950,28 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GuestInputRequest'
+        voucherCode:
+          type: string
+          default: ''
+          maxLength: 50
       required:
       - departureId
       - guests
+    RefundRequestRequest:
+      type: object
+      properties:
+        amountVnd:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
+        approveImmediately:
+          type: boolean
+          default: true
+      required:
+      - amountVnd
     RegisterRequestRequest:
       type: object
       properties:
@@ -999,6 +2062,23 @@ components:
       - supervisorRatio
       - verifiedOrganizer
       - weatherAlertActive
+    SandboxSimulateWebhookRequest:
+      type: object
+      properties:
+        paymentCode:
+          type: string
+          minLength: 1
+          maxLength: 64
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/OutcomeEnum'
+          default: SUCCEEDED
+        eventId:
+          type: string
+          default: ''
+          maxLength: 128
+      required:
+      - paymentCode
     StatusEnum:
       enum:
       - DRAFT
@@ -1013,6 +2093,21 @@ components:
         * `PUBLISHED` - Published
         * `ARCHIVED` - Archived
         * `SUSPENDED_SAFETY` - Suspended Safety
+    TokenRequestRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 1000
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+          maxLength: 128
+      required:
+      - token
     TourDetail:
       type: object
       properties:
@@ -1023,6 +2118,11 @@ components:
         code:
           type: string
           maxLength: 40
+        activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+          readOnly: true
         title:
           type: string
           maxLength: 220
@@ -1113,16 +2213,19 @@ components:
           readOnly: true
         description:
           type: string
-        pickup_point:
-          type: string
-          maxLength: 255
-        dropoff_point:
-          type: string
-          maxLength: 255
         max_group_size:
           type: integer
           maximum: 2147483647
           minimum: -2147483648
+        pickup_point:
+          type: string
+          maxLength: 255
+        departure_city:
+          type: string
+          maxLength: 100
+        dropoff_point:
+          type: string
+          maxLength: 255
         inclusions: {}
         exclusions: {}
         child_policy:
@@ -1136,11 +2239,6 @@ components:
         partner:
           type: object
           additionalProperties: {}
-          readOnly: true
-        activities:
-          type: array
-          items:
-            $ref: '#/components/schemas/Activity'
           readOnly: true
         images:
           type: array
@@ -1297,6 +2395,11 @@ components:
         code:
           type: string
           maxLength: 40
+        activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+          readOnly: true
         title:
           type: string
           maxLength: 220
@@ -1386,6 +2489,7 @@ components:
           additionalProperties: {}
           readOnly: true
       required:
+      - activities
       - basePriceVnd
       - base_price_vnd
       - coverImage
@@ -1431,6 +2535,20 @@ components:
         benefits: {}
         is_active:
           type: boolean
+        min_party_size:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        max_party_size:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        min_age:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        conditions:
+          type: string
       required:
       - adultPriceVnd
       - childPriceVnd
@@ -1479,11 +2597,20 @@ components:
           allOf:
           - $ref: '#/components/schemas/Profile'
           readOnly: true
+        email_verified_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        avatarUrl:
+          type: string
+          readOnly: true
         created_at:
           type: string
           format: date-time
           readOnly: true
       required:
+      - avatarUrl
       - created_at
       - email
       - fullName
@@ -1494,6 +2621,13 @@ components:
       - phone
       - profile
       - transactional_consent
+    WeatherCancelDepartureRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: Hủy do cảnh báo thời tiết / an toàn.
+          maxLength: 500
   securitySchemes:
     cookieAuth:
       type: apiKey

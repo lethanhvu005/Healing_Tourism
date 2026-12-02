@@ -183,6 +183,10 @@ class TestCatalogDatabaseDrivenAcceptance:
         # 1-2. Admin creates Destination & Tour via Django Admin
         admin_client = APIClient()
         admin_client.force_login(admin_user)
+        # Django Admin now enforces the same second factor as operational APIs.
+        session = admin_client.session
+        session['mfa_verified'] = True
+        session.save()
 
         dest_res = admin_client.post(
             "/admin/catalog/destination/add/",

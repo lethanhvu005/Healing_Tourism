@@ -13,12 +13,16 @@ import MyBookingsPage from "../features/booking/pages/MyBookingsPage";
 import BookingDetailPage from "../features/booking/pages/BookingDetailPage";
 import PaymentPage from "../features/booking/pages/PaymentPage";
 import RecoveryPage from '../features/auth/pages/RecoveryPage';
+import OperationsPage from '../features/operations/OperationsPage';
 import { ActivitiesPage, ActivityPage, ExplorePage, NotFoundPage } from '../features/catalog/pages/DiscoveryPages';
 
 export default function AppRoutes() {
   return (
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/management" element={<OperationsPage />} />
+        <Route path="/management/:section" element={<OperationsPage />} />
+        <Route path="/management/:section/:id" element={<OperationsPage />} />
         <Route path="/tours" element={<Tours />} />
         <Route path="/search" element={<Tours searchPage />} />
         <Route path="/explore" element={<ExplorePage />} />

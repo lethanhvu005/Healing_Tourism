@@ -105,9 +105,9 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
         </>
       )}
       {user && ['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role) && <li>
-        <a href="/admin/" className="ht-nav-link" onClick={closeMenu}>
+        <Link to="/management" className="ht-nav-link" onClick={closeMenu}>
           Quản trị
-        </a>
+        </Link>
       </li>}
     </>
   );

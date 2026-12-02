@@ -8,7 +8,7 @@ from apps.catalog.models import Destination, Activity
 
 
 def robots(request):
-    paths = ['/admin', '/partner', '/profile', '/login', '/register', '/forgot-password', '/reset-password', '/verify-email', '/favorites', '/checkout', '/payment', '/bookings', '/my-bookings', '/api/']
+    paths = ['/management', '/admin', '/partner', '/profile', '/login', '/register', '/forgot-password', '/reset-password', '/verify-email', '/favorites', '/checkout', '/payment', '/bookings', '/my-bookings', '/api/']
     body = 'User-agent: *\n' + ''.join(f'Disallow: {p}\n' for p in paths)
     return HttpResponse(body+f'Sitemap: {settings.PUBLIC_APP_URL}/sitemap.xml\n', content_type='text/plain')
 
@@ -60,7 +60,7 @@ def metadata(request):
     if schema and image:
         schema['image'] = image
     # Unknown paths and missing public slugs return an actual 404 HTML response.
-    private = re.match(r'^/(login|register|forgot-password|reset-password|verify-email|profile|favorites|checkout|payment|bookings|my-bookings|admin|partner)(/|$)', path)
+    private = re.match(r'^/(login|register|forgot-password|reset-password|verify-email|profile|favorites|checkout|payment|bookings|my-bookings|management|admin|partner)(/|$)', path)
     return JsonResponse({'title': (title or 'Không tìm thấy trang' if not private else 'Tài khoản') + ' | Healing Tourism',
         'description': description, 'canonical': canonical, 'image': image, 'schema': schema,
         'robots': 'index,follow' if indexed else 'noindex,follow' if path == '/search' else 'noindex,nofollow',

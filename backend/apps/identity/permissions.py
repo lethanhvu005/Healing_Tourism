@@ -31,7 +31,7 @@ def record_security_audit(
 
 def require_authenticated(request: Request) -> None:
     user = getattr(request, "user", None)
-    if not user or not user.is_authenticated or getattr(user, "is_deleted", False):
+    if not user or not user.is_authenticated or not user.is_active or getattr(user, "is_deleted", False):
         raise DomainError(
             detail="Vui lòng đăng nhập để thực hiện thao tác này.",
             code="UNAUTHENTICATED",

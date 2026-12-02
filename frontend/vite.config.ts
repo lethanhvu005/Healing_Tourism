@@ -14,7 +14,12 @@ export default defineConfig(({ mode }) => {
         'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';",
         'X-Content-Type-Options': 'nosniff',
       },
-      proxy: { '/api': { target: proxyTarget, changeOrigin: true }, '/robots.txt': { target: proxyTarget }, '/sitemap.xml': { target: proxyTarget } },
+      proxy: {
+        '/api': { target: proxyTarget, changeOrigin: true },
+        '/admin': { target: proxyTarget, changeOrigin: true },
+        '/static': { target: proxyTarget, changeOrigin: true },
+        '/robots.txt': { target: proxyTarget }, '/sitemap.xml': { target: proxyTarget },
+      },
     },
     server: {
       port: 5173,

@@ -6,6 +6,8 @@
 
 ---
 
+> Checkpoint 2026-12-02: PAGE-26 / FR-32..36, FR-40..41 đã có `/management` và operations API, xem [ISSUE-11-OPERATIONS-STATUS.md](ISSUE-11-OPERATIONS-STATUS.md). Trạng thái PARTIAL vì đổi lịch/provider refund còn ở #7. Bảng lịch sử phía dưới không thay thế bằng chứng checkpoint này.
+
 ## 1. Ma Trận Truy Vết 26 Trang Độc Lập (`PAGE-01` → `PAGE-26` — SRS Section 4)
 
 | Mã Trang | Tên Trang | Route URL | Vai trò truy cập | Yêu cầu FR liên quan | Thiết kế (Phase 04) | Triển khai Code (Phase 07) | Trạng thái hiện tại |
