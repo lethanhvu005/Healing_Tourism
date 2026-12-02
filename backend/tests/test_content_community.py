@@ -8,8 +8,9 @@ from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import transaction
+from django.db import transaction, connection
 from django.test import RequestFactory
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework.test import APIClient
 from apps.booking.models import Booking
@@ -89,7 +90,9 @@ def test_review_eligibility_moderation_images_reports_and_provider_isolation(boo
     operator = client_for(User.objects.create_user(email='review-moderator@example.test', role='ADMIN'))
     assert operator.get(image_url).content == png()
     assert operator.post(f'/admin/content/review/{review.pk}/change/', {'status': 'PUBLISHED'}).status_code == 302
-    row = APIClient().get(listing).json()['data'][0]
+    with CaptureQueriesContext(connection) as queries:
+        row = APIClient().get(listing).json()['data'][0]
+    assert not any('content_reviewimage' in q['sql'] and '."data"' in q['sql'] for q in queries)
     assert row['verifiedParticipant'] and row['rating'] == 5
     departure.tour.refresh_from_db()
     assert departure.tour.review_count == 1 and departure.tour.rating_avg == 5

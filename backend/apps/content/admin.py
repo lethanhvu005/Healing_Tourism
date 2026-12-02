@@ -76,7 +76,7 @@ class ReviewAdmin(CatalogAdminAccess, admin.ModelAdmin):
     list_filter = ['status']
     readonly_fields = ['tour', 'user', 'booking', 'rating', 'comment', 'photos', 'provider_reply', 'replied_by', 'created_at']
     def photos(self, obj):
-        return format_html_join(' ', '<a href="/api/v1/content/review-images/{}/" target="_blank" rel="noopener">Xem ảnh {}</a>', ((image.pk, i+1) for i, image in enumerate(obj.images.all())))
+        return format_html_join(' ', '<a href="/api/v1/content/review-images/{}/" target="_blank" rel="noopener">Xem ảnh {}</a>', ((image.pk, i+1) for i, image in enumerate(obj.images.only('id', 'review_id'))))
     def has_add_permission(self, request):
         return False
     def save_model(self, request, obj, form, change):

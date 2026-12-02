@@ -1,5 +1,6 @@
 import uuid
 from django.db import transaction
+from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -104,7 +105,9 @@ class ReviewListView(APIView):
     def get(self, request, slug):
         if not public_tours().filter(slug=slug).exists():
             missing()
-        qs = reviews_public().filter(tour__slug=slug).select_related('booking__departure', 'tour__partner').prefetch_related('images').order_by('-created_at', 'id')
+        qs = reviews_public().filter(tour__slug=slug).select_related('booking__departure', 'tour__partner').prefetch_related(
+            Prefetch('images', queryset=ReviewImage.objects.only('id', 'review_id'))
+        ).order_by('-created_at', 'id')
         pager = BoundedPageNumberPagination()
         return pager.get_paginated_response([review_data(row, request) for row in pager.paginate_queryset(qs, request)])
 
