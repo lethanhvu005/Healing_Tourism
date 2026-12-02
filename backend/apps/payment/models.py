@@ -117,6 +117,8 @@ class NotificationOutbox(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     dedup_key = models.CharField(max_length=160, unique=True)
     recipient_email = models.EmailField(max_length=255, blank=True, default="")
+    recipient_user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name='notifications')
+    read_at = models.DateTimeField(null=True, blank=True)
     event_type = models.CharField(max_length=64)
     payload_jsonb = models.JSONField(default=dict, blank=True)
     status = models.CharField(max_length=24, default="PENDING", db_index=True)

@@ -38,7 +38,8 @@ def history(booking, target, reason, actor=None):
 
 def notify(booking, event):
     NotificationOutbox.objects.get_or_create(dedup_key=f'{event}:{booking.pk}', defaults={
-        'recipient_email': booking.contact_email, 'event_type': event, 'payload_jsonb': {'bookingCode': booking.booking_code}})
+        'recipient_user': booking.user, 'recipient_email': booking.contact_email, 'event_type': event,
+        'payload_jsonb': {'bookingCode': booking.booking_code, 'bookingId': str(booking.pk)}})
 
 
 def release(booking, departure, hold):
@@ -158,6 +159,7 @@ def record_payment_event(data, *, provider):
         payment.amount_paid_vnd = data['amount_vnd']
         history(booking, 'CONFIRMED', 'Máy chủ đã xác minh thanh toán và chuyển chỗ giữ thành chỗ xác nhận.')
         notify(booking, 'BOOKING_CONFIRMED')
+        notify(booking, 'PAYMENT_CONFIRMED')
         outcome = 'CONFIRMED'
     payment.save(update_fields=['status', 'amount_paid_vnd', 'updated_at'])
     PaymentTransaction.objects.create(payment=payment, booking=booking, provider_event_id=event_id, payload_hash=digest,

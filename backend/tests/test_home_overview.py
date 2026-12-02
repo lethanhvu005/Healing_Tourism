@@ -25,7 +25,7 @@ def test_home_uses_persisted_reviews_and_excludes_unpublished_and_demo_when_disa
     client = APIClient()
     tour = Tour.objects.filter(status=TourStatus.PUBLISHED).first()
     user = User.objects.create_user(email="private-home-review@example.test")
-    review = Review.objects.create(user=user, tour=tour, rating=3, comment="Persisted review")
+    review = Review.objects.create(user=user, tour=tour, rating=3, comment="Persisted review", status='PUBLISHED')
     data = client.get("/api/v1/catalog/home/").data["data"]
     assert data["tourCount"] == Tour.objects.filter(status=TourStatus.PUBLISHED).count()
     assert data["reviewCount"] == 1

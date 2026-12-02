@@ -10,6 +10,8 @@
 
 ## 1. Ma Trận Truy Vết 26 Trang Độc Lập (`PAGE-01` → `PAGE-26` — SRS Section 4)
 
+Checkpoint issue #10 (2026-12-02): PAGE-19..24 đã có route CMS độc lập, DB publication/SEO, moderation review, ticket thread, inbox và newsletter double opt-in. Chi tiết code, quyền, dữ liệu và test ở [ISSUE-10-CONTENT-COMMUNITY.md](ISSUE-10-CONTENT-COMMUNITY.md). SMTP/hosting production vẫn thuộc #14; đổi lịch/tài chính provider thuộc #7. Các nhãn Prototype/Planned bên dưới là bảng lịch sử và chưa phải bằng chứng runtime hiện tại.
+
 | Mã Trang | Tên Trang | Route URL | Vai trò truy cập | Yêu cầu FR liên quan | Thiết kế (Phase 04) | Triển khai Code (Phase 07) | Trạng thái hiện tại |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | `PAGE-01` | Trang chủ | `/` | Public (`GUEST`+) | `FR-01`..`FR-07` | `TASK-0401` | `TASK-0701` | Prototype (`index.html`, `index_bottom.html`) |

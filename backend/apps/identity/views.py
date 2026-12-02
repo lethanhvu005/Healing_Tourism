@@ -218,6 +218,12 @@ class PrivacyExportView(APIView):
         export_data['refunds'] = list(Refund.objects.filter(booking__user=user).values('booking__booking_code', 'amount_vnd', 'status', 'created_at'))
         avatar = ProfileAvatar.objects.filter(user=user).first()
         export_data['avatarJpegBase64'] = base64.b64encode(bytes(avatar.data)).decode() if avatar else None
+        from apps.support.models import TicketMessage
+        from apps.content.models import ReviewImage, ReviewReport, NewsletterSubscription
+        export_data['ticketMessages'] = list(TicketMessage.objects.filter(ticket__user=user).values('ticket_id', 'body', 'from_status', 'to_status', 'created_at'))
+        export_data['reviewImages'] = [{'reviewId': str(image.review_id), 'contentType': image.content_type, 'base64': base64.b64encode(bytes(image.data)).decode()} for image in ReviewImage.objects.filter(review__user=user)]
+        export_data['reviewReports'] = list(ReviewReport.objects.filter(reporter=user).values('review_id', 'reason', 'status', 'created_at'))
+        export_data['newsletter'] = list(NewsletterSubscription.objects.filter(email=user.email).values('status', 'consent_at', 'confirmed_at')) if user.email_verified_at else []
         return Response({"data": export_data, **export_data})
 
 

@@ -48,7 +48,7 @@ def test_failed_then_success_and_reordered_duplicate_do_not_downgrade(payment_co
     assert webhook({**data, 'event_id': 'reordered', 'event_type': 'PAYMENT_FAILED'}).json()['paymentStatus'] == 'SUCCEEDED'
     dep.refresh_from_db()
     assert dep.confirmed_seats == 1 and dep.active_hold_seats == 0
-    assert NotificationOutbox.objects.count() == 1
+    assert sorted(NotificationOutbox.objects.values_list('event_type', flat=True)) == ['BOOKING_CONFIRMED', 'BOOKING_CREATED', 'PAYMENT_CONFIRMED']
     assert webhook({**data, 'amount_vnd': 1}).status_code == 409
 
 

@@ -270,6 +270,8 @@ def create_atomic_booking_hold(
             },
         )
 
+        from apps.payment.services import notify
+        notify(booking, 'BOOKING_CREATED')
     return booking, False
 
 

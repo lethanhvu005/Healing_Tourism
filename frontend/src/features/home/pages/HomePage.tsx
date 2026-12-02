@@ -6,8 +6,13 @@ import { fetchActivities, fetchDestinations, fetchToursPage } from "../../../ser
 import Header from "../../../components/layout/Header";
 import ReferenceExperience from "../components/ReferenceExperience";
 import QueryState from "../../../components/ui/QueryState";
+import { useSiteContent, contentRead, type Entry, type PageData } from '../../content/api';
+import { ContentBlocks } from '../../content/ContentPages';
 
 export default function Home() {
+  const siteContent = useSiteContent();
+  const heroContent = siteContent.data?.data.find(row => row.slug === 'home-hero');
+  const banners = useQuery({ queryKey: ['content', 'banners'], queryFn: ({ signal }) => contentRead<PageData<Entry>>('entries/?kind=BANNER&pageSize=50', signal) });
   const [activeSlide, setActiveSlide] = useState(0);
   const [autoplay, setAutoplay] = useState(true);
   const [interacting, setInteracting] = useState(false);
@@ -111,13 +116,11 @@ export default function Home() {
           </div>
 
           <h1 className="ht-hero-title">
-            Hành trình<br />
-            <span className="ht-hero-accent">chữa lành</span> tự nhiên
+            {heroContent ? heroContent.title : <>Hành trình<br /><span className="ht-hero-accent">chữa lành</span> tự nhiên</>}
           </h1>
 
           <p className="ht-hero-desc">
-            Bỏ lại những vội vã, tìm về những miền xanh bình yên.<br />{" "}
-            Một hành trình mới, một nhịp sống chậm hơn.
+            {heroContent ? heroContent.summary : <>Bỏ lại những vội vã, tìm về những miền xanh bình yên.<br /> Một hành trình mới, một nhịp sống chậm hơn.</>}
           </p>
 
           <div className="ht-hero-cta-wrap">
@@ -242,6 +245,7 @@ export default function Home() {
         <a className="ht-scroll-cue" href="#destinations">Cuộn xuống khám phá <span aria-hidden="true">↓</span></a>
       </section>
 
+      {banners.data?.data.map(banner => <section className="cms-banner detail-box" key={banner.id}>{banner.imageUrl && <img className="cms-cover" src={safeImageUrl(banner.imageUrl)} alt={banner.title} />}<h2>{banner.title}</h2><p>{banner.summary}</p><ContentBlocks blocks={banner.blocks} /></section>)}
       <ReferenceExperience tours={tours} activities={activities}>
         <section slot="catalog-status" aria-label="Trạng thái hành trình">
           <div className="ht-container">

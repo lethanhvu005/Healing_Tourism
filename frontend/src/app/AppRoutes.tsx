@@ -14,12 +14,21 @@ import BookingDetailPage from "../features/booking/pages/BookingDetailPage";
 import PaymentPage from "../features/booking/pages/PaymentPage";
 import RecoveryPage from '../features/auth/pages/RecoveryPage';
 import OperationsPage from '../features/operations/OperationsPage';
+import { BlogPage, ContentPage, NewsletterPage } from '../features/content/ContentPages';
+import { SupportPage } from '../features/content/CustomerContent';
 import { ActivitiesPage, ActivityPage, ExplorePage, NotFoundPage } from '../features/catalog/pages/DiscoveryPages';
 
 export default function AppRoutes() {
   return (
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/:slug" element={<ContentPage />} />
+        {['about', 'contact', 'faq', 'policies'].map(page => <Route key={page} path={`/${page}`} element={<ContentPage page={page} />} />)}
+        <Route path="/newsletter" element={<NewsletterPage />} />
+        <Route path="/support" element={<SupportPage key="support" />} />
+        <Route path="/support/:id" element={<SupportPage key="ticket" />} />
+        <Route path="/inbox" element={<SupportPage key="inbox" inbox />} />
         <Route path="/management" element={<OperationsPage />} />
         <Route path="/management/:section" element={<OperationsPage />} />
         <Route path="/management/:section/:id" element={<OperationsPage />} />

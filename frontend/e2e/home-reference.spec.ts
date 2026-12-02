@@ -82,7 +82,9 @@ test('review carousel renders supplied API reviews and handles keyboard navigati
   await expect(page.locator('#stories-track')).not.toContainText('API review 0');
   await page.locator('#newsletter-input').fill('preview@example.test');
   await page.locator('#newsletter-form button').click();
-  await expect(page.locator('#toast-root')).toContainText('Chưa gửi email');
+  await expect(page).toHaveURL(/\/newsletter$/);
+  await expect(page.getByRole('checkbox')).not.toBeChecked();
+  await expect(page.getByRole('heading', { name: 'Bản tin Healing Tourism' })).toBeVisible();
 });
 
 test('reduced motion disables decorative movement and route remount has no stale handlers', async ({ page }) => {

@@ -1,3 +1,5 @@
+import { useSiteContent } from '../../features/content/api';
+import { safeImageUrl } from '../../utils/safeImageUrl';
 import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -16,6 +18,8 @@ function BrandMark() {
 }
 
 export default function Header({ variant = "solid" }: { variant?: "hero" | "solid" }) {
+  const siteContent = useSiteContent();
+  const brand = siteContent.data?.data.find(row => row.slug === 'brand');
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const qc = useQueryClient();
@@ -116,8 +120,8 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
     return (
       <header className="ht-top-header">
         <Link to="/" className="ht-brand-logo" aria-label="Healing Tourism Home" onClick={closeMenu}>
-          <BrandMark />
-          <span className="ht-brand-text">Healing Tourism</span>
+          {brand?.imageUrl ? <img className="cms-brand-image" src={safeImageUrl(brand.imageUrl)} alt="" /> : <BrandMark />}
+          <span className="ht-brand-text">{brand?.title || 'Healing Tourism'}</span>
         </Link>
 
         <button
@@ -170,9 +174,9 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
   return (
     <header className="site-header">
       <Link className="brand site-brand" to="/" onClick={closeMenu}>
-        <BrandMark />
+        {brand?.imageUrl ? <img className="cms-brand-image" src={safeImageUrl(brand.imageUrl)} alt="" /> : <BrandMark />}
         <span>
-          Healing <strong>Tourism</strong>
+          {brand?.title || <>Healing <strong>Tourism</strong></>}
         </span>
       </Link>
 

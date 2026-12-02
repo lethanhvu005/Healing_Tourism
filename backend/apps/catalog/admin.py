@@ -105,6 +105,7 @@ class TourPackageInline(CatalogAdminAccess, admin.TabularInline):
 
 @admin.register(Tour)
 class TourAdmin(CatalogAdminAccess, admin.ModelAdmin):
+    readonly_fields = ('rating_avg', 'review_count')
     list_display = ("title", "destination", "partner", "status", "base_price_vnd", "is_demo_data")
     list_filter = ("status", "fitness_level", "is_demo_data")
     search_fields = ("title", "slug", "code", "destination__name")

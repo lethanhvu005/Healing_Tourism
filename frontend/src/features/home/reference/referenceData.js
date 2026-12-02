@@ -12,6 +12,21 @@ export function toCard(t){return {
  description:t.summary,highlights:(t.packages?.[0]?.benefits||[])
 };}
 export function hydrateReference(root,data,cards,map){
+ const brand=data.siteEntries?.find(row=>row.slug==='brand');
+ const footer=data.siteEntries?.find(row=>row.slug==='footer');
+ const footerBrand=root.querySelector('footer a span.font-display');
+ if(brand&&footerBrand){footerBrand.textContent=brand.title;if(brand.imageUrl){const logo=root.querySelector('footer a svg');const img=globalThis.document.createElement('img');setImageSource(img,brand.imageUrl);img.alt='';img.width=36;img.height=28;logo?.replaceWith(img);}}
+ const footerCopy=root.querySelector('footer .lg\\:col-span-4 > p');
+ if(footer&&footerCopy){
+  footerCopy.textContent=footer.summary;
+  footer.blocks.forEach(block=>{
+   const tag={heading:'h3',quote:'blockquote',bullet:'p',link:'a'}[block.type]||'p';
+   const element=globalThis.document.createElement(tag);
+   element.textContent=block.text;
+   if(block.type==='link'&&typeof block.url==='string'&&(/^(\/[^/\\]|\/$|https:\/\/)/.test(block.url))&&!/[\\\u0000-\u0020]/.test(block.url))element.setAttribute('href',block.url);
+   footerCopy.parentElement.append(element);
+  });
+ }
  const text=(id,value)=>{const el=root.getElementById(id);if(el)el.textContent=value;};
  const stats=data.overview;
  const counts=[stats?.destinationCount,stats?.tourCount,stats?.reviewCount,stats?.activityCount];

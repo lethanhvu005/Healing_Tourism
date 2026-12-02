@@ -754,8 +754,7 @@ export function mountReference(root, navigate, data) {
       e.preventDefault();
       const input = document.getElementById('newsletter-input');
       if (!input.value.trim()) return;
-      input.value = '';
-      showToast('Chức năng đăng ký nhận tin chưa kết nối. Chưa gửi email hoặc lưu đăng ký.');
+      navigate('/newsletter');
     });
 
     /* -----------------------------------------------------------------------

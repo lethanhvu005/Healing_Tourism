@@ -1,3 +1,4 @@
+import { TourReviews } from '../../content/CustomerContent';
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -169,6 +170,7 @@ export default function TourDetails() {
           </div>
         </section>
       )}
+      <TourReviews slug={tour.slug} />
       <section className="detail-section"><h2>Hành trình cùng điểm đến</h2>
         {related.isLoading && <p role="status">Đang tải hành trình liên quan…</p>}
         <QueryState error={related.error} empty={related.data?.length === 0} onRetry={() => void related.refetch()} />

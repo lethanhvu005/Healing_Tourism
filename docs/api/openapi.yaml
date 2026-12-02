@@ -682,6 +682,435 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/v1/content/assets/{id}/:
+    get:
+      operationId: content_assets_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/content/categories/:
+    get:
+      operationId: content_categories_retrieve
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/entries/:
+    get:
+      operationId: content_entries_retrieve
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/entries/{slug}/:
+    get:
+      operationId: content_entry_detail
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/inbox/:
+    get:
+      operationId: content_inbox_retrieve
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/inbox/{id}/:
+    get:
+      operationId: content_inbox_detail
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: content_inbox_read
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/newsletter/:
+    post:
+      operationId: content_newsletter_create
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewsletterInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewsletterInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewsletterInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/newsletter/confirm/:
+    post:
+      operationId: content_newsletter_confirm_create
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewsletterTokenInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewsletterTokenInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewsletterTokenInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/review-images/{id}/:
+    get:
+      operationId: content_review_images_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/content/reviews/:
+    post:
+      operationId: content_reviews_create
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/reviews/{id}/reply/:
+    post:
+      operationId: content_reviews_reply_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TextInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TextInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TextInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/reviews/{id}/report/:
+    post:
+      operationId: content_reviews_report_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TextInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TextInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TextInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/reviews/tour/{slug}/:
+    get:
+      operationId: content_reviews_tour_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/tickets/:
+    get:
+      operationId: content_tickets_retrieve
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: content_tickets_create
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TicketInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TicketInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/content/tickets/{id}/:
+    get:
+      operationId: support_ticket_detail
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: support_ticket_reply
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - content
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplyInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReplyInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReplyInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/me/bookings/:
     get:
       operationId: me_bookings_retrieve
@@ -1315,18 +1744,6 @@ paths:
           description: No response body
 components:
   schemas:
-    ActionEnum:
-      enum:
-      - CONFIRM
-      - CANCEL
-      - START
-      - COMPLETE
-      type: string
-      description: |-
-        * `CONFIRM` - CONFIRM
-        * `CANCEL` - CANCEL
-        * `START` - START
-        * `COMPLETE` - COMPLETE
     Activity:
       type: object
       properties:
@@ -1570,26 +1987,6 @@ components:
           minLength: 1
       required:
       - email
-    ExpectedStatusEnum:
-      enum:
-      - PENDING_PAYMENT
-      - PENDING_CONFIRMATION
-      - CONFIRMED
-      - IN_PROGRESS
-      - COMPLETED
-      - CANCELLED
-      - EXPIRED
-      - EXCEPTION_RECONCILE
-      type: string
-      description: |-
-        * `PENDING_PAYMENT` - PENDING_PAYMENT
-        * `PENDING_CONFIRMATION` - PENDING_CONFIRMATION
-        * `CONFIRMED` - CONFIRMED
-        * `IN_PROGRESS` - IN_PROGRESS
-        * `COMPLETED` - COMPLETED
-        * `CANCELLED` - CANCELLED
-        * `EXPIRED` - EXPIRED
-        * `EXCEPTION_RECONCILE` - EXCEPTION_RECONCILE
     FavoriteCreateRequest:
       type: object
       properties:
@@ -1669,13 +2066,78 @@ components:
           maxLength: 6
       required:
       - code
+    NewsletterInputRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        consent:
+          type: boolean
+      required:
+      - consent
+      - email
+    NewsletterTokenInputActionEnum:
+      enum:
+      - CONFIRM
+      - UNSUBSCRIBE
+      type: string
+      description: |-
+        * `CONFIRM` - CONFIRM
+        * `UNSUBSCRIBE` - UNSUBSCRIBE
+    NewsletterTokenInputRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        action:
+          $ref: '#/components/schemas/NewsletterTokenInputActionEnum'
+      required:
+      - action
+      - token
+    OperationActionActionEnum:
+      enum:
+      - CONFIRM
+      - CANCEL
+      - START
+      - COMPLETE
+      type: string
+      description: |-
+        * `CONFIRM` - CONFIRM
+        * `CANCEL` - CANCEL
+        * `START` - START
+        * `COMPLETE` - COMPLETE
+    OperationActionExpectedStatusEnum:
+      enum:
+      - PENDING_PAYMENT
+      - PENDING_CONFIRMATION
+      - CONFIRMED
+      - IN_PROGRESS
+      - COMPLETED
+      - CANCELLED
+      - EXPIRED
+      - EXCEPTION_RECONCILE
+      type: string
+      description: |-
+        * `PENDING_PAYMENT` - PENDING_PAYMENT
+        * `PENDING_CONFIRMATION` - PENDING_CONFIRMATION
+        * `CONFIRMED` - CONFIRMED
+        * `IN_PROGRESS` - IN_PROGRESS
+        * `COMPLETED` - COMPLETED
+        * `CANCELLED` - CANCELLED
+        * `EXPIRED` - EXPIRED
+        * `EXCEPTION_RECONCILE` - EXCEPTION_RECONCILE
     OperationActionRequest:
       type: object
       properties:
         action:
-          $ref: '#/components/schemas/ActionEnum'
+          $ref: '#/components/schemas/OperationActionActionEnum'
         expectedStatus:
-          $ref: '#/components/schemas/ExpectedStatusEnum'
+          $ref: '#/components/schemas/OperationActionExpectedStatusEnum'
         reason:
           type: string
           minLength: 3
@@ -1833,7 +2295,7 @@ components:
           minLength: 1
           maxLength: 255
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/TourStatus'
     PatchedCustomerAccessRequest:
       type: object
       properties:
@@ -2004,6 +2466,38 @@ components:
       required:
       - email
       - password
+    ReplyInputRequest:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 3
+          maxLength: 5000
+        expectedStatus:
+          $ref: '#/components/schemas/SupportTicketStatus'
+        status:
+          $ref: '#/components/schemas/SupportTicketStatus'
+      required:
+      - expectedStatus
+      - message
+    ReviewInputRequest:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          minLength: 3
+          maxLength: 5000
+      required:
+      - bookingId
+      - comment
+      - rating
     RoleEnum:
       enum:
       - GUEST
@@ -2079,20 +2573,46 @@ components:
           maxLength: 128
       required:
       - paymentCode
-    StatusEnum:
+    SupportTicketStatus:
       enum:
-      - DRAFT
-      - PENDING_REVIEW
-      - PUBLISHED
-      - ARCHIVED
-      - SUSPENDED_SAFETY
+      - OPEN
+      - IN_PROGRESS
+      - CLOSED
       type: string
       description: |-
-        * `DRAFT` - Draft
-        * `PENDING_REVIEW` - Pending Review
-        * `PUBLISHED` - Published
-        * `ARCHIVED` - Archived
-        * `SUSPENDED_SAFETY` - Suspended Safety
+        * `OPEN` - OPEN
+        * `IN_PROGRESS` - IN_PROGRESS
+        * `CLOSED` - CLOSED
+    TextInputRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 3
+          maxLength: 1000
+      required:
+      - text
+    TicketInputRequest:
+      type: object
+      properties:
+        subject:
+          type: string
+          minLength: 3
+          maxLength: 200
+        message:
+          type: string
+          minLength: 3
+          maxLength: 5000
+        email:
+          type: string
+          format: email
+          minLength: 1
+        bookingId:
+          type: string
+          format: uuid
+      required:
+      - message
+      - subject
     TokenRequestRequest:
       type: object
       properties:
@@ -2171,7 +2691,7 @@ components:
         fitness_level:
           $ref: '#/components/schemas/FitnessLevelEnum'
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/TourStatus'
         is_featured:
           type: boolean
         isFeatured:
@@ -2448,7 +2968,7 @@ components:
         fitness_level:
           $ref: '#/components/schemas/FitnessLevelEnum'
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/TourStatus'
         is_featured:
           type: boolean
         isFeatured:
@@ -2556,6 +3076,20 @@ components:
       - id
       - name
       - priceDeltaVnd
+    TourStatus:
+      enum:
+      - DRAFT
+      - PENDING_REVIEW
+      - PUBLISHED
+      - ARCHIVED
+      - SUSPENDED_SAFETY
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `PENDING_REVIEW` - Pending Review
+        * `PUBLISHED` - Published
+        * `ARCHIVED` - Archived
+        * `SUSPENDED_SAFETY` - Suspended Safety
     UserMe:
       type: object
       properties:

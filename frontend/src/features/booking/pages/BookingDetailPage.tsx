@@ -1,3 +1,4 @@
+import { ReviewForm } from '../../content/CustomerContent';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -83,6 +84,8 @@ export default function BookingDetailPage() {
       <p>{booking.policySnapshot?.cancellationPolicy}</p><p>{booking.policySnapshot?.weatherPolicy}</p>
       <p>{booking.policySnapshot?.childPolicy}</p>
     </section>
+    {booking.status === 'COMPLETED' && <ReviewForm bookingId={booking.id} />}
+    <Link to="/support">Liên hệ hỗ trợ về đơn đặt tour</Link>
     <section className="detail-box"><h2>Lịch sử đơn</h2>
       <ol className="booking-history">{booking.history?.map((event, index) => <li key={index}>
         <strong>{bookingStatusLabel(event.status)}</strong> · {new Date(event.createdAt).toLocaleString('vi-VN')}<p>{event.reason}</p>

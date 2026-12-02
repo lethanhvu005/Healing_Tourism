@@ -346,8 +346,8 @@ class TestCatalogDatabaseDrivenAcceptance:
         TourActivity.objects.create(tour=t_low, activity=act, is_primary=True)
 
         # Create real Review rows and verify rating_avg & review_count derive from DB
-        Review.objects.create(tour=t_low, user=customer_user, rating=5, comment="Tuyệt vời")
-        Review.objects.create(tour=t_low, user=customer_user, rating=4, comment="Rất tốt")
+        Review.objects.create(tour=t_low, user=customer_user, rating=5, comment="Tuyệt vời", status='PUBLISHED')
+        Review.objects.create(tour=t_low, user=customer_user, rating=4, comment="Rất tốt", status='PUBLISHED')
         t_low.recalculate_rating()
         t_low.refresh_from_db()
         assert t_low.review_count == 2

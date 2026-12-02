@@ -3,7 +3,7 @@ from typing import Any
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.utils.text import slugify
 
 
@@ -203,11 +203,13 @@ class Tour(models.Model):
             except DomainError as exc:
                 raise ValidationError({"status": str(exc.detail)}) from exc
 
+    @transaction.atomic
     def recalculate_rating(self) -> None:
         """Recalculate rating_avg and review_count strictly from persisted Review rows."""
         from django.db.models import Avg, Count
 
-        agg = self.reviews.aggregate(avg=Avg("rating"), cnt=Count("id"))
+        Tour.objects.select_for_update().get(pk=self.pk)
+        agg = self.reviews.filter(status='PUBLISHED', user__is_deleted=False).aggregate(avg=Avg("rating"), cnt=Count("id"))
         self.review_count = int(agg["cnt"] or 0)
         self.rating_avg = round(float(agg["avg"] or 0.0), 2) if self.review_count > 0 else "0.00"
         # Updating an aggregate is not a publication attempt (e.g. a completed trip later suspended).

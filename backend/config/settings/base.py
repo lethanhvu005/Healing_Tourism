@@ -159,10 +159,16 @@ REST_FRAMEWORK = {
         "auth_recovery": "10/min",
         "auth_mfa": "10/min",
         "booking_hold": "15/min",
+        "community_write": "10/min",
     },
 }
 
 SPECTACULAR_SETTINGS = {
+    'ENUM_NAME_OVERRIDES': {
+        'SupportTicketStatus': ['OPEN', 'IN_PROGRESS', 'CLOSED'],
+        'BookingStatus': 'apps.booking.models.BookingStatus.choices',
+        'TourStatus': 'apps.catalog.models.TourStatus.choices',
+    },
     "OAS_VERSION": "3.1.0",
     "TITLE": "Healing Tourism Vietnam API",
     "DESCRIPTION": (

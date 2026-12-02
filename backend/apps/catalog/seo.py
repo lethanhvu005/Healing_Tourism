@@ -5,10 +5,11 @@ from django.http import JsonResponse
 import re
 from apps.catalog.discovery import public_tours
 from apps.catalog.models import Destination, Activity
+from apps.content.models import ContentEntry
 
 
 def robots(request):
-    paths = ['/management', '/admin', '/partner', '/profile', '/login', '/register', '/forgot-password', '/reset-password', '/verify-email', '/favorites', '/checkout', '/payment', '/bookings', '/my-bookings', '/api/']
+    paths = ['/management', '/admin', '/partner', '/profile', '/login', '/register', '/forgot-password', '/reset-password', '/verify-email', '/favorites', '/checkout', '/payment', '/bookings', '/my-bookings', '/support', '/inbox', '/newsletter', '/api/']
     body = 'User-agent: *\n' + ''.join(f'Disallow: {p}\n' for p in paths)
     return HttpResponse(body+f'Sitemap: {settings.PUBLIC_APP_URL}/sitemap.xml\n', content_type='text/plain')
 
@@ -19,6 +20,9 @@ def sitemap(request):
     paths += [f'/tours/{slug}' for slug in public_tours().filter(is_demo_data=False).values_list('slug', flat=True)]
     paths += [f'/destinations/{slug}' for slug in Destination.objects.filter(is_demo_data=False).values_list('slug', flat=True)]
     paths += [f'/activities/{slug}' for slug in Activity.objects.filter(is_demo_data=False).values_list('slug', flat=True)]
+    paths += ['/blog']
+    paths += [f'/blog/{slug}' for slug in ContentEntry.objects.filter(kind='POST', status='PUBLISHED').values_list('slug', flat=True)]
+    paths += [f'/{slug}' for slug in ContentEntry.objects.filter(kind='PAGE', status='PUBLISHED', slug__in=['about', 'contact', 'faq', 'policies']).values_list('slug', flat=True)]
     for path in paths:
         SubElement(SubElement(root, 'url'), 'loc').text = settings.PUBLIC_APP_URL + path
     return HttpResponse(tostring(root, encoding='utf-8', xml_declaration=True), content_type='application/xml')
@@ -35,6 +39,18 @@ def metadata(request):
     image = ''
     schema_type = 'WebSite' if path == '/' else 'CollectionPage'
     demo = False
+    if path == '/blog':
+        title = 'Cẩm nang hành trình'
+    cms_page = path in ('/about', '/contact', '/faq', '/policies')
+    cms_post = re.fullmatch(r'/blog/([a-zA-Z0-9_-]+)', path)
+    if cms_page or cms_post or path == '/':
+        slug = path.lstrip('/') if cms_page else cms_post.group(1) if cms_post else 'home-hero'
+        entry = ContentEntry.objects.filter(slug=slug, status='PUBLISHED', kind='PAGE' if cms_page else 'POST' if cms_post else 'CONFIG').first()
+        if entry:
+            title = entry.seo_title or entry.title
+            description = entry.seo_description or entry.summary
+            image = f'/api/v1/content/assets/{entry.image_id}/' if entry.image_id else ''
+            schema_type = 'Article' if cms_post else 'WebPage'
     match = re.fullmatch(r'/(tours|destinations|activities)/([a-zA-Z0-9_-]+)', path)
     if match:
         kind, slug = match.groups()
@@ -60,8 +76,8 @@ def metadata(request):
     if schema and image:
         schema['image'] = image
     # Unknown paths and missing public slugs return an actual 404 HTML response.
-    private = re.match(r'^/(login|register|forgot-password|reset-password|verify-email|profile|favorites|checkout|payment|bookings|my-bookings|management|admin|partner)(/|$)', path)
+    private = re.match(r'^/(login|register|forgot-password|reset-password|verify-email|profile|favorites|checkout|payment|bookings|my-bookings|management|admin|partner|support|inbox|newsletter)(/|$)', path)
     return JsonResponse({'title': (title or 'Không tìm thấy trang' if not private else 'Tài khoản') + ' | Healing Tourism',
         'description': description, 'canonical': canonical, 'image': image, 'schema': schema,
         'robots': 'index,follow' if indexed else 'noindex,follow' if path == '/search' else 'noindex,nofollow',
-        'status': 200 if title or private else 404})
+        'status': 200 if title or private or cms_page else 404})

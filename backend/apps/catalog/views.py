@@ -34,7 +34,7 @@ class HomeOverviewView(APIView):
         tours = public_tours()
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
             tours = tours.filter(is_demo_data=False)
-        reviews = Review.objects.filter(tour__in=tours)
+        reviews = Review.objects.filter(tour__in=tours, status='PUBLISHED', user__is_deleted=False)
         totals = reviews.aggregate(count=Count("id"), rating=Avg("rating"))
         return Response({"data": {
             "tourCount": tours.count(),

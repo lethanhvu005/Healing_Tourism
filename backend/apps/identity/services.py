@@ -3,6 +3,7 @@ from typing import Any
 
 from django.contrib.auth import authenticate
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework import status
 
@@ -130,12 +131,27 @@ def request_account_deletion(*, user: User, current_password: str, reason: str =
     ProfileAvatar.objects.filter(user=user).delete()
     Favorite.objects.filter(user=user).delete()
     Review.objects.filter(user=user).update(comment='')
-    SupportTicket.objects.filter(user=user).update(subject='Nội dung đã ẩn danh')
+    from apps.content.models import ReviewImage, ReviewReport, NewsletterSubscription
+    from apps.support.models import TicketMessage
+    ReviewImage.objects.filter(review__user=user).delete()
+    ReviewReport.objects.filter(reporter=user).update(reason='Nội dung đã ẩn danh')
+    Review.objects.filter(replied_by=user).update(provider_reply='')
+    for review in Review.objects.filter(user=user).select_related('tour'):
+        review.tour.recalculate_rating()
+    SupportTicket.objects.filter(user=user).update(subject='Nội dung đã ẩn danh', contact_email='')
+    TicketMessage.objects.filter(ticket__user=user).update(body='Nội dung đã ẩn danh')
+    if user.email_verified_at:
+        NewsletterSubscription.objects.filter(email=old_email).update(status='UNSUBSCRIBED', email=user.email)
     Booking.objects.filter(user=user).update(contact_name='Đã ẩn danh', contact_email='', contact_phone='')
     BookingGuest.objects.filter(booking__user=user).update(full_name='Đã ẩn danh', guardian_name='', medical_notes='')
     BookingStatusHistory.objects.filter(booking__user=user).update(reason='Lịch sử trạng thái được lưu sau khi ẩn danh')
     Refund.objects.filter(booking__user=user).update(reason='Nội dung đã ẩn danh')
-    NotificationOutbox.objects.filter(recipient_email=old_email).update(recipient_email='', payload_jsonb={}, status='CANCELLED')
+    owned_notices = Q(recipient_user=user)
+    owned_notices |= Q(payload_jsonb__bookingId__in=[str(pk) for pk in Booking.objects.filter(user=user).values_list('pk', flat=True)])
+    owned_notices |= Q(event_type='ACCOUNT_ACTION', payload_jsonb__actionId__in=[str(pk) for pk in user.account_actions.values_list('pk', flat=True)])
+    if user.email_verified_at:
+        owned_notices |= Q(recipient_email=old_email)
+    NotificationOutbox.objects.filter(owned_notices).update(recipient_email='', payload_jsonb={}, status='CANCELLED')
     user.account_actions.filter(used_at__isnull=True).update(used_at=now)
     user.mfa_secret = ''
     user.mfa_enabled = False
