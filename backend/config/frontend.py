@@ -47,6 +47,11 @@ def frontend(request, path=''):
                 f'<meta property="og:url" content="{canonical}"><meta property="og:type" content="website">')
         if data['image']:
             head += f'<meta property="og:image" content="{escape(data["image"])}">'
+        if not path.strip('/'):
+            head += ('<link rel="preload" as="fetch" crossorigin="use-credentials" '
+                     'href="/api/v1/catalog/tours/?pageSize=6">'
+                     '<link rel="preload" as="fetch" crossorigin="use-credentials" '
+                     'href="/api/v1/catalog/activities/?pageSize=50&amp;page=1">')
         if data.get('heroImage'):
             head += f'<link rel="preload" as="image" fetchpriority="high" data-home-hero href="{escape(data["heroImage"])}">'
         if data['schema']:

@@ -1,5 +1,30 @@
 import { expect, test } from '@playwright/test';
 
+test('tour data loads before the application script and is reused once', async ({ page }) => {
+  let releaseScript!: () => void;
+  const scriptGate = new Promise<void>(resolve => { releaseScript = resolve; });
+  let tourRequests = 0;
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/v1/catalog/tours/') tourRequests++;
+  });
+  await page.route(/\/assets\/index-[^/]+\.js$/, async route => {
+    await scriptGate;
+    await route.continue();
+  });
+  try {
+    const earlyTours = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/catalog/tours/');
+    await page.goto('/', { waitUntil: 'commit' });
+    const rows = (await (await earlyTours).json()).data;
+    expect(rows.length).toBeGreaterThan(0);
+    await expect(page.locator('.tilt-card')).toHaveCount(0);
+    releaseScript();
+    await expect(page.locator('.tilt-card')).toHaveCount(rows.length);
+    expect(tourRequests).toBe(1);
+  } finally {
+    releaseScript();
+  }
+});
+
 test('the current original stays visible while the next slide image loads', async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const tours = (await (await request.get('/api/v1/catalog/tours/?pageSize=6')).json()).data;
@@ -41,9 +66,13 @@ test('the DB hero renders while the tour listing is still pending', async ({ pag
     await expect(preview).toBeVisible();
     await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect(page.locator('.ht-feature-card')).toHaveCount(0);
+    await expect(page.locator('#destinations-grid')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('.catalog-skeleton')).toHaveCount(6);
+    await expect(page.getByText('Chưa có hành trình phù hợp.', { exact: true })).toHaveCount(0);
     releaseListing();
     await expect(page.locator('.ht-feature-card')).toBeVisible();
     await expect(preview).toHaveCount(0);
+    await expect(page.locator('.catalog-skeleton')).toHaveCount(0);
   } finally {
     releaseListing();
   }

@@ -8,7 +8,7 @@ import { mountReference } from "../reference/referenceRuntime";
 import { useSiteContent } from '../../content/api';
 
 /** Isolate the supplied design from legacy global nav/footer/CSS rules, without an iframe. */
-export default function ReferenceExperience({ children, tours, activities }: PropsWithChildren<{ tours: Tour[]; activities: Activity[] }>) {
+export default function ReferenceExperience({ children, tours, activities, catalogStatus }: PropsWithChildren<{ tours: Tour[]; activities: Activity[]; catalogStatus: 'loading' | 'error' | 'ready' }>) {
   const hostRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const site = useSiteContent();
@@ -19,12 +19,12 @@ export default function ReferenceExperience({ children, tours, activities }: Pro
     if (!host) return;
     const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
     mountReferenceShell(root, styles);
-    const dispose = mountReference(root, navigate, { tours, activities, overview: overview.data, overviewError: overview.isError, siteEntries: site.data?.data });
+    const dispose = mountReference(root, navigate, { tours, activities, catalogStatus, overview: overview.data, overviewError: overview.isError, siteEntries: site.data?.data });
     return () => {
       dispose();
       root.replaceChildren();
     };
-  }, [navigate, tours, activities, overview.data, overview.isError, site.data]);
+  }, [navigate, tours, activities, catalogStatus, overview.data, overview.isError, site.data]);
 
   return <div ref={hostRef} className="home-reference">{children}</div>;
 }

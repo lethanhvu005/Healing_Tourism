@@ -221,6 +221,18 @@ export function mountReference(root, navigate, data) {
     function renderDestinations() {
       const items = destinations;
 
+      if (!items.length && data.catalogStatus === 'loading') {
+        visibleCountEl.textContent = '…';
+        destGrid.setAttribute('aria-busy', 'true');
+        destGrid.replaceChildren(...Array.from({length: 6}, () => dom`<div class="catalog-skeleton" aria-hidden="true"><div></div><span></span><span></span></div>`));
+        return;
+      }
+      destGrid.removeAttribute('aria-busy');
+      if (!items.length && data.catalogStatus === 'error') {
+        visibleCountEl.textContent = '—';
+        destGrid.replaceChildren();
+        return;
+      }
       visibleCountEl.textContent = items.length;
 
       if(!items.length){destGrid.replaceChildren(dom`<p class="text-slateink py-8 col-span-full" role="status">Chưa có hành trình phù hợp.</p>`);return;}

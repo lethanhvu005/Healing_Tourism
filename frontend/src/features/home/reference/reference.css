@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+.catalog-skeleton { padding: 14px; border: 1px solid #dce5d8; border-radius: 12px; background: #fff; min-height: 380px; }
+.catalog-skeleton > div { height: 240px; border-radius: 8px; background: #e5ece3; }
+.catalog-skeleton > span { display: block; height: 18px; width: 80%; margin-top: 20px; border-radius: 4px; background: #edf2eb; }
+.catalog-skeleton > span:last-child { width: 55%; }
+
     :host {
       /* Refined Crisp Light & Botanical Surfaces */
       --tn-canvas: #FAFBF8;

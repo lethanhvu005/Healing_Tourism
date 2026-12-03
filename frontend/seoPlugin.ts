@@ -13,7 +13,8 @@ export function seoPlugin(apiOrigin: string): Plugin {
     const head = `<title>${escape(data.title)}</title><meta name="description" content="${escape(data.description)}"><meta name="robots" content="${data.robots}"><link rel="canonical" href="${escape(data.canonical)}"><meta property="og:title" content="${escape(data.title)}"><meta property="og:description" content="${escape(data.description)}"><meta property="og:url" content="${escape(data.canonical)}"><meta property="og:type" content="website">${data.image ? `<meta property="og:image" content="${escape(data.image)}">` : ''}${data.schema ? `<script id="catalog-structured-data" type="application/ld+json">${JSON.stringify(data.schema).replace(/</g, '\\u003c')}</script>` : ''}`;
     const hero = data.heroImage && /^\/(?:api\/v1\/catalog\/images\/|assets\/)/.test(data.heroImage)
       ? `<link rel="preload" as="image" fetchpriority="high" data-home-hero href="${escape(data.heroImage)}">` : '';
-    return { html: html.replace(/<title>[\s\S]*?<\/title>/i, '').replace(/<meta name="(?:description|robots)"[^>]*>/g, '').replace('</head>', `${head}${hero}</head>`), data };
+    const catalog = path === '/' ? '<link rel="preload" as="fetch" crossorigin="use-credentials" href="/api/v1/catalog/tours/?pageSize=6"><link rel="preload" as="fetch" crossorigin="use-credentials" href="/api/v1/catalog/activities/?pageSize=50&amp;page=1">' : '';
+    return { html: html.replace(/<title>[\s\S]*?<\/title>/i, '').replace(/<meta name="(?:description|robots)"[^>]*>/g, '').replace('</head>', `${head}${catalog}${hero}</head>`), data };
   }
   return {
     name: 'catalog-db-metadata',

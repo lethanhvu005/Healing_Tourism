@@ -163,7 +163,8 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`/api/v1${path}`, {
     credentials: "include",
     signal,
-    headers: { Accept: "application/json" },
+    // Match the browser's fetch preload headers (DRF varies responses on Accept).
+    // JSON is this API's default representation for Accept: */*.
   });
   if (!response.ok) {
     let detail = `API request failed (${response.status})`;

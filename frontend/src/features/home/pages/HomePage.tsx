@@ -2,12 +2,15 @@ import { safeImageUrl } from '../reference/safeDom';
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { fetchActivities, fetchDestinations, fetchToursPage } from "../../../services/api/catalogApi";
+import { fetchActivities, fetchHomeOverview, fetchToursPage, type Tour, type Activity } from "../../../services/api/catalogApi";
 import Header from "../../../components/layout/Header";
 import ReferenceExperience from "../components/ReferenceExperience";
 import QueryState from "../../../components/ui/QueryState";
 import { useSiteContent, contentRead, type Entry, type PageData } from '../../content/api';
 import { ContentBlocks } from '../../content/ContentBlocks';
+
+const EMPTY_TOURS: Tour[] = [];
+const EMPTY_ACTIVITIES: Activity[] = [];
 
 export default function Home() {
   // The server supplies this public DB image before the catalog API completes.
@@ -15,7 +18,6 @@ export default function Home() {
     document.querySelector<HTMLLinkElement>('link[data-home-hero]')?.href));
   const siteContent = useSiteContent();
   const heroContent = siteContent.data?.data.find(row => row.slug === 'home-hero');
-  const banners = useQuery({ queryKey: ['content', 'banners'], queryFn: ({ signal }) => contentRead<PageData<Entry>>('entries/?kind=BANNER&pageSize=50', signal) });
   const [activeSlide, setActiveSlide] = useState(0);
   const [visitedSlides, setVisitedSlides] = useState<number[]>([0]);
   const [loadedHeroIds, setLoadedHeroIds] = useState<string[]>([]);
@@ -34,18 +36,18 @@ export default function Home() {
     queryKey: ["tours", "featured", selectedActivity],
     queryFn: ({ signal }) => fetchToursPage({ pageSize: 6, activity: selectedActivity || undefined }, signal),
   });
-  const destinationsQuery = useQuery({
-    queryKey: ["destinations", "home"],
-    queryFn: ({ signal }) => fetchDestinations(signal),
+  const overviewQuery = useQuery({
+    queryKey: ["home", "overview"],
+    queryFn: ({ signal }) => fetchHomeOverview(signal),
   });
+  const banners = useQuery({ queryKey: ['content', 'banners'], queryFn: ({ signal }) => contentRead<PageData<Entry>>('entries/?kind=BANNER&pageSize=50', signal), enabled: toursQuery.isFetched });
   const activitiesQuery = useQuery({
     queryKey: ["activities", "home"],
     queryFn: ({ signal }) => fetchActivities(signal),
   });
 
-  const tours = toursQuery.data?.items ?? [];
-  const destinations = destinationsQuery.data ?? [];
-  const activities = activitiesQuery.data ?? [];
+  const tours = toursQuery.data?.items ?? EMPTY_TOURS;
+  const activities = activitiesQuery.data ?? EMPTY_ACTIVITIES;
   const featuredTours = tours.slice(0, 4);
   const currentFeatured = featuredTours[activeSlide % Math.max(1, featuredTours.length)];
   const slideCount = featuredTours.length;
@@ -177,7 +179,7 @@ export default function Home() {
                 <path d="M1.5 16.5L8.5 4.5L13 12L15.5 8L20.5 16.5H1.5Z" stroke="#b9f27c" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M6.2 8.5L8.5 10L10.8 8.5" stroke="#b9f27c" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span className="ht-stat-number">{destinationsQuery.isLoading ? "…" : destinations.length}</span>
+              <span className="ht-stat-number">{overviewQuery.data?.destinationCount ?? "…"}</span>
             </div>
             <div className="ht-stat-label">Destinations</div>
           </div>
@@ -265,7 +267,7 @@ export default function Home() {
       </section>
 
       {banners.data?.data.map(banner => <section className="cms-banner detail-box" key={banner.id}>{banner.imageUrl && <img className="cms-cover" src={safeImageUrl(banner.imageUrl)} loading="lazy" decoding="async" alt={banner.title} />}<h2>{banner.title}</h2><p>{banner.summary}</p><ContentBlocks blocks={banner.blocks} /></section>)}
-      <ReferenceExperience tours={tours} activities={activities}>
+      <ReferenceExperience tours={tours} activities={activities} catalogStatus={toursQuery.isLoading ? 'loading' : toursQuery.isError ? 'error' : 'ready'}>
         <section slot="catalog-status" aria-label="Trạng thái hành trình">
           <div className="ht-container">
             {toursQuery.isLoading && <p role="status">Đang tải hành trình…</p>}

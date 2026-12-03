@@ -197,6 +197,10 @@ def test_built_html_uses_db_metadata_escapes_scripts_and_handles_private_missing
         assert '<script>alert(1)</script>' not in html and '&lt;script&gt;' in html
         assert '\\u003cscript' in html and '/assets/app.js' in html
         assert 'no-store' in response['Cache-Control'] and 'unsafe-inline' not in response['Content-Security-Policy'].split('style-src')[0]
+        assert 'as="fetch"' not in html
+        home = client.get('/').content.decode()
+        assert 'as="fetch" crossorigin="use-credentials" href="/api/v1/catalog/tours/?pageSize=6"' in home
+        assert 'href="/api/v1/catalog/activities/?pageSize=50&amp;page=1"' in home
         assert client.get('/profile')['X-Robots-Tag'] == 'noindex,nofollow'
         assert client.get('/blog/missing').status_code == 404
         assert client.get('/api/v1/missing/').status_code == 404
