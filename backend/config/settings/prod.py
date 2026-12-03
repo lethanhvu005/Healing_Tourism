@@ -31,7 +31,10 @@ WHITENOISE_ADD_HEADERS_FUNCTION = asset_headers
 SERVE_FRONTEND = True
 
 DEBUG = False
-ALLOW_DEMO_DATA = False
+ALLOW_DEMO_DATA = (
+    _deployment['stage'] == 'staging'
+    and os.environ.get('ALLOW_DEMO_DATA', 'false').lower() == 'true'
+)
 
 
 SESSION_COOKIE_SECURE = True

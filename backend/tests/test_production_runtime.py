@@ -159,7 +159,8 @@ def test_staging_provider_requires_explicit_credentials_and_same_origin(deployme
     assert configuration()['payment']['VNPAY_TMN_CODE'] == 'test-merchant'
 
 
-def test_production_settings_pass_django_deployment_checks_and_disable_fallbacks(deployment_env):
+def test_production_settings_pass_django_deployment_checks_and_disable_fallbacks(deployment_env, monkeypatch):
+    monkeypatch.setenv('ALLOW_DEMO_DATA', 'true')  # Production must ignore the staging opt-in.
     backend = Path(__file__).resolve().parents[1]
     env = {**os.environ, 'DJANGO_SETTINGS_MODULE': 'config.settings.prod'}
     result = subprocess.run([sys.executable, 'manage.py', 'check', '--deploy', '--fail-level', 'WARNING'], cwd=backend, env=env, capture_output=True, text=True)
@@ -167,6 +168,19 @@ def test_production_settings_pass_django_deployment_checks_and_disable_fallbacks
     code = "from django.conf import settings as s; import json; print(json.dumps([s.DEBUG,s.ALLOW_DEMO_DATA,s.PAYMENT_SANDBOX_ENABLED,bool(s.VNPAY_TMN_CODE),s.SESSION_COOKIE_SECURE,s.CSRF_COOKIE_SECURE,s.SECURE_SSL_REDIRECT,s.CSRF_TRUSTED_ORIGINS,s.CORS_ALLOWED_ORIGINS]))"
     result = subprocess.run([sys.executable, '-c', code], cwd=backend, env=env, capture_output=True, text=True, check=True)
     assert json.loads(result.stdout) == [False, False, False, False, True, True, True, [deployment_env['PUBLIC_APP_URL']], []]
+
+
+@pytest.mark.parametrize('flag,expected', [(None, False), ('false', False), ('true', True)])
+def test_demo_catalog_requires_explicit_staging_opt_in(deployment_env, monkeypatch, flag, expected):
+    monkeypatch.setenv('DEPLOYMENT_STAGE', 'staging')
+    monkeypatch.delenv('ALLOW_DEMO_DATA', raising=False)
+    if flag is not None:
+        monkeypatch.setenv('ALLOW_DEMO_DATA', flag)
+    env = {**os.environ, 'DJANGO_SETTINGS_MODULE': 'config.settings.prod'}
+    code = 'from django.conf import settings as s; import json; print(json.dumps([s.ALLOW_DEMO_DATA,s.DEBUG,s.PAYMENT_SANDBOX_ENABLED]))'
+    result = subprocess.run([sys.executable, '-c', code], cwd=Path(__file__).resolve().parents[1],
+                            env=env, text=True, capture_output=True, check=True)
+    assert json.loads(result.stdout) == [expected, False, False]
 
 
 @pytest.mark.django_db

@@ -165,6 +165,8 @@ Health/ready/home/static phải 200, URL sai 404. Trình duyệt cần kiểm tr
 
 ## 7. Lỗi thường gặp
 
+Nếu đã nhập catalog local có `is_demo_data=true`, staging mặc định vẫn ẩn các bản ghi này. Để trình diễn dữ liệu tổng hợp, đặt đồng thời `DEPLOYMENT_STAGE=staging` và `ALLOW_DEMO_DATA=true`, rồi redeploy code có hỗ trợ tùy chọn này. Production luôn chặn demo, kể cả khi biến opt-in được đặt true. Không sửa cờ demo thành dữ liệu thật để vượt bộ lọc. Kiểm tra `POSTGRES_DB` trỏ đúng database vừa nhập; API rỗng không tự chứng minh DB chưa có bản ghi.
+
 | Triệu chứng | Kiểm tra |
 |---|---|
 | Startup báo thiếu cấu hình | Tên biến trong lỗi, environment group đã gắn đúng service; không in toàn bộ env |
