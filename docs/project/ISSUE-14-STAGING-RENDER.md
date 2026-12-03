@@ -78,6 +78,16 @@ Thêm riêng các giá trị từ provider/secret store: `DJANGO_SECRET_KEY`, `P
 
 Lệnh này dành cho database staging mới. Những lần release tiếp theo phải xem migration plan và có backup trước migration theo [runbook](ISSUE-14-DEPLOYMENT-RUNBOOK.md). Không đặt migration trong command khởi động các worker.
 
+Nếu đang xem thử bằng **Render Free**, không có Pre-Deploy/Shell: để tạo bảng cho DB staging mới, đặt **Docker Command** thành đúng một dòng, không thêm dấu nháy:
+
+```sh
+python start_staging.py
+```
+
+Deploy commit có script này. Script yêu cầu `DEPLOYMENT_STAGE=staging`, `DJANGO_SETTINGS_MODULE=config.settings.prod`, chạy deploy checks và migration trước khi chuyển sang Gunicorn; nếu một bước lỗi sẽ không khởi động web. Dùng cho lần bootstrap một web instance, chưa chạy các worker; không dùng cho production hoặc rollout nhiều instance. Khi migration thành công, xóa Docker Command để trở về CMD mặc định. Những release sau cần bước migration riêng và backup theo runbook. Cách này chỉ giúp xem thử, không khắc phục giới hạn SMTP/worker/backup của Free.
+
+Nếu log có `/bin/sh: ... python manage.py ... && ...: not found`, shell đã nhận cả chuỗi thành một tên lệnh; dùng script trên thay cho chuỗi `/bin/sh -c` trong Docker Command.
+
 Deploy ứng viên SHA ở đầu tài liệu (hoặc SHA mới hơn đã có CI xanh), ghi SHA và Deploy ID thực tế. Tại Render Shell của web chạy:
 
 ```sh

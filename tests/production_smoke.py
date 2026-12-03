@@ -78,7 +78,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def main(image):
+def main(image, staging_bootstrap=False):
     suffix = uuid.uuid4().hex[:10]
     network, database, web = (f'ht-smoke-{suffix}-{kind}' for kind in ('net', 'db', 'web'))
     env = {'DJANGO_SETTINGS_MODULE': 'config.settings.prod', 'DEPLOYMENT_STAGE': 'production',
@@ -88,6 +88,8 @@ def main(image):
            'TRUST_PROXY_HEADERS': 'true', 'PAYMENT_DEPLOYMENT_MODE': 'disabled',
            'EMAIL_HOST': 'smtp.invalid', 'EMAIL_HOST_USER': 'smoke', 'EMAIL_HOST_PASSWORD': secrets.token_urlsafe(24),
            'DEFAULT_FROM_EMAIL': 'smoke@example.test', 'WEB_CONCURRENCY': '1', 'WEB_THREADS': '2'}
+    if staging_bootstrap:
+        env['DEPLOYMENT_STAGE'] = 'staging'
     fd, env_name = tempfile.mkstemp(prefix='ht-smoke-', suffix='.env')
     with os.fdopen(fd, 'w', encoding='utf-8') as file:
         file.write('\n'.join(f'{key}={value}' for key, value in env.items()))
@@ -99,11 +101,11 @@ def main(image):
         eventually(lambda: docker('exec', database, 'pg_isready', '-U', 'app', '-d', 'app', check=False).returncode == 0)
         common = ['run', '--rm', '--network', network, '--env-file', env_name, image, 'python', 'manage.py']
         docker(*common, 'check', '--deploy', '--fail-level', 'WARNING')
-        docker(*common, 'migrate', '--noinput')
-        docker(*common, 'shell', '-c', FIXTURE)
-        print('PASS: deployment checks and release migrations', flush=True)
+        if not staging_bootstrap:
+            docker(*common, 'migrate', '--noinput')
+        command = ['python', 'start_staging.py'] if staging_bootstrap else []
         docker('run', '-d', '--name', web, '--network', network, '--env-file', env_name, '--read-only', '--tmpfs', '/tmp',
-               '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true', '-p', '127.0.0.1::8000', image)
+               '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true', '-p', '127.0.0.1::8000', image, *command)
         created.append(web)
         port = docker('port', web, '8000/tcp').stdout.strip().rsplit(':', 1)[1]
         opener = urllib.request.build_opener(NoRedirect, urllib.request.ProxyHandler({}))
@@ -119,6 +121,9 @@ def main(image):
             with response:
                 return response.status, response.headers, response.read()
         eventually(lambda: get('/api/v1/ready/')[0] == 200)
+        docker(*common, 'migrate', '--check')
+        docker(*common, 'shell', '-c', FIXTURE)
+        print('PASS: deployment checks and ' + ('single-instance staging bootstrap' if staging_bootstrap else 'release migrations'), flush=True)
         status, headers, html = get('/')
         assert status == 200 and b'<div id="root">' in html
         assert 'no-store' in headers['Cache-Control'] and 'script-src' in headers['Content-Security-Policy']
@@ -170,4 +175,6 @@ def main(image):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--image', required=True)
-    main(parser.parse_args().image)
+    parser.add_argument('--staging-bootstrap', action='store_true')
+    args = parser.parse_args()
+    main(args.image, args.staging_bootstrap)

@@ -204,3 +204,5 @@ jobs:
         run: docker build -f infrastructure/backend/Dockerfile.production -t healing-tourism:${{ github.sha }} .
       - name: Verify deployment runtime and restore in disposable containers
         run: python tests/production_smoke.py --image healing-tourism:${{ github.sha }}
+      - name: Verify first staging boot migrates an empty database
+        run: python tests/production_smoke.py --image healing-tourism:${{ github.sha }} --staging-bootstrap
