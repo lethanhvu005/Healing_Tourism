@@ -1,3 +1,5 @@
+from apps.support import schemas as api_schemas
+from config.schema_parameters import PAGES, TICKET_PARAMETERS
 from django.db import transaction
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
@@ -48,7 +50,7 @@ class TicketListView(APIView):
     throttle_scope = 'community_write'
     def get_throttles(self):
         return super().get_throttles() if self.request.method == 'POST' else []
-    @extend_schema(responses=dict)
+    @extend_schema(responses=api_schemas.Tickets, parameters=TICKET_PARAMETERS)
     def get(self, request):
         qs = scope(request).order_by('-created_at', 'id')
         status = request.query_params.get('status')
@@ -58,7 +60,7 @@ class TicketListView(APIView):
             qs = qs.filter(status=status)
         pager = BoundedPageNumberPagination()
         return pager.get_paginated_response([summary(t) for t in pager.paginate_queryset(qs, request)])
-    @extend_schema(request=TicketInput, responses=dict)
+    @extend_schema(request=TicketInput, responses={201: api_schemas.Ticket})
     @transaction.atomic
     def post(self, request):
         form = TicketInput(data=request.data); form.is_valid(raise_exception=True)
@@ -80,7 +82,7 @@ class TicketListView(APIView):
 
 class TicketDetailView(APIView):
     permission_classes = [IsAuthenticatedUser]
-    @extend_schema(operation_id='support_ticket_detail', responses=dict)
+    @extend_schema(operation_id='support_ticket_detail', responses=api_schemas.TicketDetail, parameters=PAGES)
     def get(self, request, pk):
         ticket = scope(request).filter(pk=pk).first()
         if not ticket:
@@ -90,7 +92,7 @@ class TicketDetailView(APIView):
         messages = pager.get_paginated_response([{'id': str(m.pk), 'message': m.body, 'role': m.actor.role if m.actor else 'GUEST',
             'fromStatus': m.from_status, 'toStatus': m.to_status, 'createdAt': m.created_at.isoformat()} for m in rows]).data
         return Response({**summary(ticket), 'messages': messages})
-    @extend_schema(operation_id='support_ticket_reply', request=ReplyInput, responses=dict)
+    @extend_schema(operation_id='support_ticket_reply', request=ReplyInput, responses=api_schemas.Ticket)
     @transaction.atomic
     def post(self, request, pk):
         form = ReplyInput(data=request.data); form.is_valid(raise_exception=True)

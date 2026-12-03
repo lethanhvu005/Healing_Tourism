@@ -5,4 +5,5 @@ drf-spectacular>=0.28
 django-cors-headers>=4.6
 pytest>=8.3
 pytest-django>=4.9
+jsonschema>=4.23
 Pillow>=11

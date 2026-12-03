@@ -252,7 +252,7 @@ export async function fetchActivities(signal?: AbortSignal): Promise<Activity[]>
 async function fetchTaxonomy<T>(resource: 'activities' | 'destinations', signal?: AbortSignal): Promise<T[]> {
   const items: T[] = [];
   let page = 1;
-  let pages = 1;
+  let pages: number;
   do {
     const result = await request<ApiEnvelope<T[]>>(`/catalog/${resource}/?pageSize=50&page=${page}`, signal);
     items.push(...(result.data ?? result.results ?? []));

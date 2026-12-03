@@ -18,7 +18,18 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/email/request/:
     post:
       operationId: auth_email_request_create
@@ -40,8 +51,19 @@ paths:
       - cookieAuth: []
       - {}
       responses:
-        '200':
-          description: No response body
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/email/verify/:
     post:
       operationId: auth_email_verify_create
@@ -64,7 +86,18 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/login/:
     post:
       operationId: auth_login_create
@@ -90,8 +123,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserMe'
+                $ref: '#/components/schemas/LoginEnvelope'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/logout/:
     post:
       operationId: auth_logout_create
@@ -103,7 +143,18 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/me/:
     get:
       operationId: auth_me_retrieve
@@ -116,8 +167,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserMe'
+                $ref: '#/components/schemas/UserEnvelope'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     patch:
       operationId: auth_me_partial_update
       tags:
@@ -140,8 +198,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserMe'
+                $ref: '#/components/schemas/UserEnvelope'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/me/avatar/:
     get:
       operationId: auth_me_avatar_retrieve
@@ -151,16 +216,47 @@ paths:
       - cookieAuth: []
       responses:
         '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '404':
           description: No response body
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     post:
       operationId: auth_me_avatar_create
       tags:
       - auth
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvatarUploadRequest'
+        required: true
       security:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvatarResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/me/delete-request/:
     post:
       operationId: auth_me_delete_request_create
@@ -182,7 +278,18 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountDeletionEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/me/export/:
     get:
       operationId: auth_me_export_retrieve
@@ -193,7 +300,18 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivacyExportEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/mfa/enroll/:
     post:
       operationId: auth_mfa_enroll_create
@@ -204,7 +322,18 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaEnrollmentResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/mfa/verify/:
     post:
       operationId: auth_mfa_verify_create
@@ -227,7 +356,39 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaVerifiedResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Response
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/Problem'
+                - type: object
+                  properties:
+                    code:
+                      type: string
+                      enum:
+                      - INVALID_MFA_CODE
+                    title:
+                      type: string
+                    detail:
+                      type: string
+                  required:
+                  - code
+                  - title
+                  - detail
   /api/v1/auth/password/change/:
     post:
       operationId: auth_password_change_create
@@ -249,7 +410,18 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/password/forgot/:
     post:
       operationId: auth_password_forgot_create
@@ -271,8 +443,19 @@ paths:
       - cookieAuth: []
       - {}
       responses:
-        '200':
-          description: No response body
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/password/reset/:
     post:
       operationId: auth_password_reset_create
@@ -295,7 +478,18 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/auth/register/:
     post:
       operationId: auth_register_create
@@ -321,8 +515,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserMe'
+                $ref: '#/components/schemas/UserEnvelope'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/bookings/{booking_id}/:
     get:
       operationId: bookings_retrieve
@@ -338,7 +539,18 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/bookings/{booking_id}/cancel/:
     post:
       operationId: bookings_cancel_create
@@ -365,11 +577,30 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancellationEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/bookings/{booking_id}/refunds/:
     post:
       operationId: bookings_refunds_create
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Stable key for one attempt. A replay returns the original resource;
+          conflicting payloads return 409. X-Idempotency-Key is accepted by hold/payment
+          initiation as a legacy alias.
+        required: true
       - in: path
         name: booking_id
         schema:
@@ -392,11 +623,31 @@ paths:
       security:
       - cookieAuth: []
       responses:
-        '200':
-          description: No response body
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/bookings/holds/:
     post:
       operationId: bookings_holds_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Stable key for one attempt. A replay returns the original resource;
+          conflicting payloads return 409. X-Idempotency-Key is accepted by hold/payment
+          initiation as a legacy alias.
+        required: true
       tags:
       - bookings
       requestBody:
@@ -415,7 +666,24 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingHoldEnvelope'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingHoldEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/bookings/quote/:
     post:
       operationId: bookings_quote_create
@@ -438,7 +706,18 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/activities/:
     get:
       operationId: catalog_activities_list
@@ -467,6 +746,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedActivityList'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/activities/{slug}/:
     get:
       operationId: catalog_activities_retrieve
@@ -483,7 +769,18 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/admin/tours/:
     get:
       operationId: catalog_admin_tours_retrieve
@@ -493,7 +790,18 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminToursResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/admin/tours/{tour_id}/:
     patch:
       operationId: catalog_admin_tours_partial_update
@@ -523,8 +831,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TourDetail'
+                $ref: '#/components/schemas/TourDetailEnvelope'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/admin/tours/{tour_id}/approve/:
     post:
       operationId: catalog_admin_tours_approve_create
@@ -540,7 +855,18 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TourDetailEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/destinations/:
     get:
       operationId: catalog_destinations_list
@@ -557,6 +883,14 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: region
+        schema:
+          type: string
       tags:
       - catalog
       security:
@@ -569,6 +903,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedDestinationList'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/destinations/{slug}/:
     get:
       operationId: catalog_destinations_retrieve
@@ -585,7 +926,18 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DestinationEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/destinations/{slug}/pois/:
     get:
       operationId: catalog_destinations_pois_retrieve
@@ -602,7 +954,18 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DestinationPoisResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/home/:
     get:
       operationId: catalog_home_retrieve
@@ -615,11 +978,95 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeOverviewResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/tours/:
     get:
       operationId: catalog_tours_list
       parameters:
+      - in: query
+        name: activity
+        schema:
+          type: string
+          maxLength: 200
+      - in: query
+        name: age
+        schema:
+          type: integer
+          maximum: 120
+          minimum: 0
+      - in: query
+        name: availableOnly
+        schema:
+          type: boolean
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: departureCity
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: destination
+        schema:
+          type: string
+          maxLength: 200
+      - in: query
+        name: durationDays
+        schema:
+          type: integer
+          maximum: 365
+          minimum: 1
+      - in: query
+        name: featured
+        schema:
+          type: boolean
+      - in: query
+        name: fitnessLevel
+        schema:
+          enum:
+          - EASY
+          - MODERATE
+          - CHALLENGING
+          type: string
+          minLength: 1
+        description: |-
+          * `EASY` - EASY
+          * `MODERATE` - MODERATE
+          * `CHALLENGING` - CHALLENGING
+      - in: query
+        name: maxPriceVnd
+        schema:
+          type: integer
+          maximum: 1000000000000
+          minimum: 0
+          format: int64
+      - in: query
+        name: minPriceVnd
+        schema:
+          type: integer
+          maximum: 1000000000000
+          minimum: 0
+          format: int64
+      - in: query
+        name: minSeats
+        schema:
+          type: integer
+          maximum: 1000
+          minimum: 1
       - name: page
         required: false
         in: query
@@ -632,6 +1079,42 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: province
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 200
+      - in: query
+        name: rating
+        schema:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+      - in: query
+        name: sort
+        schema:
+          enum:
+          - popular
+          - price_asc
+          - price_desc
+          - rating_desc
+          - newest
+          - departure_asc
+          type: string
+          default: popular
+          minLength: 1
+        description: |-
+          * `popular` - popular
+          * `price_asc` - price_asc
+          * `price_desc` - price_desc
+          * `rating_desc` - rating_desc
+          * `newest` - newest
+          * `departure_asc` - departure_asc
       tags:
       - catalog
       security:
@@ -644,6 +1127,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedTourListList'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/tours/{slug_or_id}/:
     get:
       operationId: catalog_tours_retrieve
@@ -663,8 +1153,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TourDetail'
+                $ref: '#/components/schemas/TourDetailEnvelope'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/catalog/tours/{slug_or_id}/related/:
     get:
       operationId: catalog_tours_related_retrieve
@@ -681,7 +1178,18 @@ paths:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelatedToursResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/assets/{id}/:
     get:
       operationId: content_assets_retrieve
@@ -700,14 +1208,40 @@ paths:
       responses:
         '200':
           content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
             image/png:
               schema:
                 type: string
                 format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/categories/:
     get:
       operationId: content_categories_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
       tags:
       - content
       security:
@@ -718,12 +1252,43 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/ContentCategoriesPage'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/entries/:
     get:
       operationId: content_entries_retrieve
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - BANNER
+          - CONFIG
+          - PAGE
+          - POST
+        description: Default POST.
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
       tags:
       - content
       security:
@@ -734,13 +1299,43 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/ContentEntriesPage'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/entries/{slug}/:
     get:
       operationId: content_entry_detail
       parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - BANNER
+          - CONFIG
+          - PAGE
+          - POST
+        description: Default POST.
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
       - in: path
         name: slug
         schema:
@@ -756,12 +1351,29 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/ContentEntryResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/inbox/:
     get:
       operationId: content_inbox_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
       tags:
       - content
       security:
@@ -771,9 +1383,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/InboxPage'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/inbox/{id}/:
     get:
       operationId: content_inbox_detail
@@ -784,6 +1402,16 @@ paths:
           type: string
           format: uuid
         required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
       tags:
       - content
       security:
@@ -793,9 +1421,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/InboxPage'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     post:
       operationId: content_inbox_read
       parameters:
@@ -814,9 +1448,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/StatusResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/newsletter/:
     post:
       operationId: content_newsletter_create
@@ -838,13 +1478,19 @@ paths:
       - cookieAuth: []
       - {}
       responses:
-        '200':
+        '202':
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/NewsletterRequestResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/newsletter/confirm/:
     post:
       operationId: content_newsletter_confirm_create
@@ -870,9 +1516,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/StatusResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/review-images/{id}/:
     get:
       operationId: content_review_images_retrieve
@@ -891,11 +1543,26 @@ paths:
       responses:
         '200':
           content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
             image/png:
               schema:
                 type: string
                 format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/reviews/:
     post:
       operationId: content_reviews_create
@@ -906,23 +1573,26 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReviewInputRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ReviewInputRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ReviewInputRequest'
+              $ref: '#/components/schemas/ReviewUploadRequest'
         required: true
       security:
       - cookieAuth: []
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/IdStatusResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/reviews/{id}/reply/:
     post:
       operationId: content_reviews_reply_create
@@ -954,9 +1624,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/StatusResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/reviews/{id}/report/:
     post:
       operationId: content_reviews_report_create
@@ -984,17 +1660,33 @@ paths:
       security:
       - cookieAuth: []
       responses:
-        '200':
+        '202':
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/StatusResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/reviews/tour/{slug}/:
     get:
       operationId: content_reviews_tour_retrieve
       parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
       - in: path
         name: slug
         schema:
@@ -1010,12 +1702,37 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/ReviewsPage'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/tickets/:
     get:
       operationId: content_tickets_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - CLOSED
+          - IN_PROGRESS
+          - OPEN
       tags:
       - content
       security:
@@ -1026,9 +1743,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/SupportTicketsPage'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     post:
       operationId: content_tickets_create
       tags:
@@ -1049,13 +1772,19 @@ paths:
       - cookieAuth: []
       - {}
       responses:
-        '200':
+        '201':
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/SupportTicketResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/content/tickets/{id}/:
     get:
       operationId: support_ticket_detail
@@ -1066,6 +1795,16 @@ paths:
           type: string
           format: uuid
         required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
       tags:
       - content
       security:
@@ -1075,9 +1814,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/SupportTicketDetail'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     post:
       operationId: support_ticket_reply
       parameters:
@@ -1108,9 +1853,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/SupportTicketResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/me/bookings/:
     get:
       operationId: me_bookings_retrieve
@@ -1120,10 +1871,21 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyBookingsResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/me/favorites/:
     get:
-      operationId: me_favorites_list
+      operationId: me_favorites_retrieve
       tags:
       - me
       security:
@@ -1133,10 +1895,15 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TourList'
+                $ref: '#/components/schemas/AdminToursResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     post:
       operationId: me_favorites_create
       tags:
@@ -1159,8 +1926,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TourList'
+                $ref: '#/components/schemas/TourListItemEnvelope'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/me/favorites/{tour_id}/:
     delete:
       operationId: me_favorites_destroy
@@ -1177,6 +1951,13 @@ paths:
       responses:
         '204':
           description: No response body
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/operations/audit/:
     get:
       operationId: operations_audit_retrieve
@@ -1187,6 +1968,16 @@ paths:
           type: string
           format: date
       - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
+      - in: query
         name: q
         schema:
           type: string
@@ -1245,9 +2036,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/OperationAuditPage'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/operations/bookings/:
     get:
       operationId: operations_bookings_list
@@ -1258,6 +2055,16 @@ paths:
           type: string
           format: date
       - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
+      - in: query
         name: q
         schema:
           type: string
@@ -1316,9 +2123,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/OperationOrdersPage'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/operations/bookings/{id}/:
     get:
       operationId: operations_bookings_retrieve
@@ -1338,9 +2151,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/BookingResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     post:
       operationId: operations_bookings_create
       parameters:
@@ -1371,9 +2190,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/OperationOrderRow'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/operations/customers/:
     get:
       operationId: operations_customers_list
@@ -1383,6 +2208,16 @@ paths:
         schema:
           type: string
           format: date
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
       - in: query
         name: q
         schema:
@@ -1442,9 +2277,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/OperationCustomersPage'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/operations/customers/{id}/:
     get:
       operationId: operations_customers_retrieve
@@ -1455,6 +2296,16 @@ paths:
           type: string
           format: uuid
         required: true
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: One-based page number.
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+        description: Default 12, maximum 50. page_size is a legacy alias.
       tags:
       - operations
       security:
@@ -1464,9 +2315,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/OperationCustomerDetail'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     patch:
       operationId: operations_customers_partial_update
       parameters:
@@ -1496,9 +2353,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/OperationCustomerRow'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/operations/dashboard/:
     get:
       operationId: operations_dashboard_retrieve
@@ -1569,6 +2432,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Dashboard'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/operations/reports/:
     get:
       operationId: operations_reports_retrieve
@@ -1639,6 +2509,13 @@ paths:
               schema:
                 type: string
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/payments/departures/{departure_id}/weather-cancel/:
     post:
       operationId: payments_departures_weather_cancel_create
@@ -1665,10 +2542,30 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherCancellationEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/payments/initiate/:
     post:
       operationId: payments_initiate_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Stable key for one attempt. A replay returns the original resource;
+          conflicting payloads return 409. X-Idempotency-Key is accepted by hold/payment
+          initiation as a legacy alias.
+        required: true
       tags:
       - payments
       requestBody:
@@ -1686,8 +2583,19 @@ paths:
       security:
       - cookieAuth: []
       responses:
-        '200':
-          description: No response body
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/payments/sandbox/simulate/:
     post:
       operationId: payments_sandbox_simulate_create
@@ -1711,39 +2619,446 @@ paths:
       - cookieAuth: []
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/payments/vnpay/ipn/:
     get:
       operationId: payments_vnpay_ipn_retrieve
+      parameters:
+      - in: query
+        name: vnp_Amount
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_BankCode
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+      - in: query
+        name: vnp_CardType
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+      - in: query
+        name: vnp_OrderInfo
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+      - in: query
+        name: vnp_PayDate
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+      - in: query
+        name: vnp_ResponseCode
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_SecureHash
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_TmnCode
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_TransactionNo
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_TransactionStatus
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_TxnRef
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
       tags:
       - payments
       security:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VNPayIPNResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/payments/vnpay/return/:
     get:
       operationId: payments_vnpay_return_retrieve
+      parameters:
+      - in: query
+        name: vnp_Amount
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_BankCode
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+      - in: query
+        name: vnp_CardType
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+      - in: query
+        name: vnp_OrderInfo
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+      - in: query
+        name: vnp_PayDate
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+      - in: query
+        name: vnp_ResponseCode
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_SecureHash
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_TmnCode
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_TransactionNo
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_TransactionStatus
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
+      - in: query
+        name: vnp_TxnRef
+        schema:
+          type: string
+        description: Provider-signed callback value; browser return never confirms
+          a payment.
+        required: true
       tags:
       - payments
       security:
       - {}
       responses:
-        '200':
+        '302':
           description: No response body
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/payments/webhooks/sandbox/:
     post:
       operationId: payments_webhooks_sandbox_create
+      parameters:
+      - in: header
+        name: X-Payment-Signature
+        schema:
+          type: string
+        description: HMAC of the exact request body. Internal test adapter only.
+        required: true
       tags:
       - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InternalWebhookInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InternalWebhookInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InternalWebhookInputRequest'
+        required: true
       security:
       - {}
       responses:
         '200':
-          description: No response body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/health/:
+    get:
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  service:
+                    type: string
+                required:
+                - status
+                - service
+  /api/v1/ready/:
+    get:
+      operationId: readiness
+      security: []
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  database:
+                    type: string
+                  service:
+                    type: string
+                required:
+                - status
+                - database
+                - service
+        '503':
+          description: Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  database:
+                    type: string
+                  service:
+                    type: string
+                required:
+                - status
+                - database
+                - service
+  /api/v1/health/ready/:
+    get:
+      operationId: readiness_legacy
+      security: []
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  database:
+                    type: string
+                  service:
+                    type: string
+                required:
+                - status
+                - database
+                - service
+        '503':
+          description: Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  database:
+                    type: string
+                  service:
+                    type: string
+                required:
+                - status
+                - database
+                - service
+  /api/v1/catalog/metadata/:
+    get:
+      operationId: public_metadata
+      security: []
+      parameters:
+      - name: path
+        in: query
+        schema:
+          type: string
+        description: Public frontend path, default /.
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  title:
+                    type: string
+                  description:
+                    type: string
+                  canonical:
+                    type: string
+                  image:
+                    type: string
+                  schema:
+                    type:
+                    - object
+                    - 'null'
+                    additionalProperties: true
+                  robots:
+                    type: string
+                  status:
+                    type: integer
+                required:
+                - title
+                - description
+                - canonical
+                - image
+                - schema
+                - robots
+                - status
+  /api/v1/catalog/images/{image_id}/:
+    get:
+      operationId: catalog_image_bytes
+      security: []
+      parameters:
+      - name: image_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-None-Match
+        in: header
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Original image stored in PostgreSQL
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '304':
+          description: ETag unchanged
+        '404':
+          description: Image is missing or its tour is not public
 components:
   schemas:
+    AccountDeletionEnvelope:
+      type: object
+      properties:
+        status:
+          type: string
+        deletedAt:
+          type: string
+          format: date-time
+        data:
+          $ref: '#/components/schemas/AccountDeletionResponse'
+      required:
+      - data
+      - deletedAt
+      - status
+    AccountDeletionResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        deletedAt:
+          type: string
+          format: date-time
+      required:
+      - deletedAt
+      - status
     Activity:
       type: object
       properties:
@@ -1781,6 +3096,529 @@ components:
       - isDemoData
       - name
       - slug
+    ActivityDetailResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          type: string
+          maxLength: 140
+          pattern: ^[-a-zA-Z0-9_]+$
+        icon_name:
+          type: string
+          maxLength: 60
+        iconName:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+        safety_guidance:
+          type: string
+        equipment_guidance:
+          type: string
+        is_demo_data:
+          type: boolean
+        isDemoData:
+          type: boolean
+          readOnly: true
+        tours:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourList'
+      required:
+      - iconName
+      - id
+      - isDemoData
+      - name
+      - slug
+      - tours
+    ActivityEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          type: string
+          maxLength: 140
+          pattern: ^[-a-zA-Z0-9_]+$
+        icon_name:
+          type: string
+          maxLength: 60
+        iconName:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+        safety_guidance:
+          type: string
+        equipment_guidance:
+          type: string
+        is_demo_data:
+          type: boolean
+        isDemoData:
+          type: boolean
+          readOnly: true
+        tours:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourList'
+        data:
+          $ref: '#/components/schemas/ActivityDetailResponse'
+      required:
+      - data
+      - iconName
+      - id
+      - isDemoData
+      - name
+      - slug
+      - tours
+    AdminToursResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourList'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourList'
+        count:
+          type: integer
+      required:
+      - count
+      - data
+      - results
+    AvatarResponse:
+      type: object
+      properties:
+        avatarUrl:
+          type: string
+      required:
+      - avatarUrl
+    AvatarUploadRequest:
+      type: object
+      properties:
+        avatar:
+          type: string
+          format: binary
+      required:
+      - avatar
+    BookingEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingCode:
+          type: string
+        status:
+          type: string
+        guestCount:
+          type: integer
+        totalAmountVnd:
+          type: integer
+        discountAmountVnd:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        priceSnapshot:
+          type: object
+          additionalProperties: {}
+        policySnapshot:
+          type: object
+          additionalProperties: {}
+        contactName:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        holdExpiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        guests:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingGuestResponse'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingHistoryResponse'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingPaymentResponse'
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingRefundResponse'
+        paymentAvailable:
+          type: boolean
+        paymentSimulation:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/BookingResponse'
+      required:
+      - bookingCode
+      - contactEmail
+      - contactName
+      - contactPhone
+      - createdAt
+      - data
+      - discountAmountVnd
+      - finalAmountVnd
+      - guestCount
+      - guests
+      - history
+      - holdExpiresAt
+      - id
+      - paymentAvailable
+      - paymentSimulation
+      - policySnapshot
+      - priceSnapshot
+      - status
+      - totalAmountVnd
+    BookingGuestResponse:
+      type: object
+      properties:
+        fullName:
+          type: string
+        age:
+          type: integer
+        guardianName:
+          type: string
+        guardianConsentConfirmed:
+          type: boolean
+      required:
+      - age
+      - fullName
+      - guardianConsentConfirmed
+      - guardianName
+    BookingHistoryResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        reason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - reason
+      - status
+    BookingHoldEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingCode:
+          type: string
+        status:
+          type: string
+        guestCount:
+          type: integer
+        totalAmountVnd:
+          type: integer
+        discountAmountVnd:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        priceSnapshot:
+          type: object
+          additionalProperties: {}
+        policySnapshot:
+          type: object
+          additionalProperties: {}
+        contactName:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        holdExpiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        guests:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingGuestResponse'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingHistoryResponse'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingPaymentResponse'
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingRefundResponse'
+        paymentAvailable:
+          type: boolean
+        paymentSimulation:
+          type: boolean
+        idempotentReplay:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/BookingHoldResponse'
+      required:
+      - bookingCode
+      - contactEmail
+      - contactName
+      - contactPhone
+      - createdAt
+      - data
+      - discountAmountVnd
+      - finalAmountVnd
+      - guestCount
+      - guests
+      - history
+      - holdExpiresAt
+      - id
+      - idempotentReplay
+      - paymentAvailable
+      - paymentSimulation
+      - policySnapshot
+      - priceSnapshot
+      - status
+      - totalAmountVnd
+    BookingHoldResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingCode:
+          type: string
+        status:
+          type: string
+        guestCount:
+          type: integer
+        totalAmountVnd:
+          type: integer
+        discountAmountVnd:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        priceSnapshot:
+          type: object
+          additionalProperties: {}
+        policySnapshot:
+          type: object
+          additionalProperties: {}
+        contactName:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        holdExpiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        guests:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingGuestResponse'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingHistoryResponse'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingPaymentResponse'
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingRefundResponse'
+        paymentAvailable:
+          type: boolean
+        paymentSimulation:
+          type: boolean
+        idempotentReplay:
+          type: boolean
+      required:
+      - bookingCode
+      - contactEmail
+      - contactName
+      - contactPhone
+      - createdAt
+      - discountAmountVnd
+      - finalAmountVnd
+      - guestCount
+      - guests
+      - history
+      - holdExpiresAt
+      - id
+      - idempotentReplay
+      - paymentAvailable
+      - paymentSimulation
+      - policySnapshot
+      - priceSnapshot
+      - status
+      - totalAmountVnd
+    BookingPaymentResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentCode:
+          type: string
+        amountDueVnd:
+          type: integer
+        amountPaidVnd:
+          type: integer
+        isDeposit:
+          type: boolean
+        status:
+          type: string
+        checkoutUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - amountDueVnd
+      - amountPaidVnd
+      - checkoutUrl
+      - createdAt
+      - id
+      - isDeposit
+      - paymentCode
+      - status
+    BookingRefundResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        amountVnd:
+          type: integer
+        status:
+          type: string
+        reason:
+          type: string
+        providerRefundRef:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - amountVnd
+      - createdAt
+      - id
+      - providerRefundRef
+      - reason
+      - status
+    BookingResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingCode:
+          type: string
+        status:
+          type: string
+        guestCount:
+          type: integer
+        totalAmountVnd:
+          type: integer
+        discountAmountVnd:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        priceSnapshot:
+          type: object
+          additionalProperties: {}
+        policySnapshot:
+          type: object
+          additionalProperties: {}
+        contactName:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        holdExpiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        guests:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingGuestResponse'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingHistoryResponse'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingPaymentResponse'
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingRefundResponse'
+        paymentAvailable:
+          type: boolean
+        paymentSimulation:
+          type: boolean
+      required:
+      - bookingCode
+      - contactEmail
+      - contactName
+      - contactPhone
+      - createdAt
+      - discountAmountVnd
+      - finalAmountVnd
+      - guestCount
+      - guests
+      - history
+      - holdExpiresAt
+      - id
+      - paymentAvailable
+      - paymentSimulation
+      - policySnapshot
+      - priceSnapshot
+      - status
+      - totalAmountVnd
     CancelBookingRequestRequest:
       type: object
       properties:
@@ -1788,6 +3626,150 @@ components:
           type: string
           default: ''
           maxLength: 500
+    CancellationEnvelope:
+      type: object
+      properties:
+        status:
+          type: string
+        refundPercent:
+          type:
+          - integer
+          - 'null'
+        expectedRefundVnd:
+          type: integer
+        refundReviewRequired:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/CancellationResponse'
+      required:
+      - data
+      - expectedRefundVnd
+      - refundPercent
+      - refundReviewRequired
+      - status
+    CancellationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        refundPercent:
+          type:
+          - integer
+          - 'null'
+        expectedRefundVnd:
+          type: integer
+        refundReviewRequired:
+          type: boolean
+      required:
+      - expectedRefundVnd
+      - refundPercent
+      - refundReviewRequired
+      - status
+    ContentBlock:
+      type: object
+      properties:
+        type:
+          type: string
+        text:
+          type: string
+        url:
+          type: string
+      required:
+      - text
+      - type
+    ContentCategoriesPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentCategoryResponse'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentCategoryResponse'
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
+    ContentCategoryResponse:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+      required:
+      - name
+      - slug
+    ContentEntriesPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentEntryResponse'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentEntryResponse'
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
+    ContentEntryResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentBlock'
+        category:
+          type:
+          - string
+          - 'null'
+        imageUrl:
+          type: string
+        seoTitle:
+          type: string
+        seoDescription:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - blocks
+      - category
+      - id
+      - imageUrl
+      - kind
+      - seoDescription
+      - seoTitle
+      - slug
+      - summary
+      - title
+      - updatedAt
     CreateHoldRequestRequest:
       type: object
       properties:
@@ -1831,6 +3813,16 @@ components:
       - departureId
       - guests
       - termsAccepted
+    CsrfResponse:
+      type: object
+      properties:
+        csrfToken:
+          type: string
+        csrf_token:
+          type: string
+      required:
+      - csrfToken
+      - csrf_token
     Dashboard:
       type: object
       properties:
@@ -1866,8 +3858,7 @@ components:
         bestsellers:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/OperationBestseller'
       required:
       - bestsellers
       - cancellationRate
@@ -1904,7 +3895,7 @@ components:
           format: uuid
           readOnly: true
         openTourCount:
-          type: string
+          type: integer
           readOnly: true
         name:
           type: string
@@ -1952,10 +3943,10 @@ components:
         is_verified_safe:
           type: boolean
         isVerifiedSafe:
-          type: string
+          type: boolean
           readOnly: true
         isSafetyVerifiedPoi:
-          type: string
+          type: boolean
           readOnly: true
         is_featured:
           type: boolean
@@ -1978,6 +3969,235 @@ components:
       - openTourCount
       - province
       - slug
+    DestinationDetailResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        openTourCount:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        slug:
+          type: string
+          maxLength: 180
+          pattern: ^[-a-zA-Z0-9_]+$
+        province:
+          type: string
+          maxLength: 100
+        region:
+          type: string
+          maxLength: 50
+        summary:
+          type: string
+        description:
+          type: string
+        climate:
+          type: string
+        best_season:
+          type: string
+          maxLength: 200
+        theme:
+          type: string
+          maxLength: 100
+        hero_image_url:
+          type: string
+          maxLength: 500
+        heroImageUrl:
+          type: string
+          readOnly: true
+        latitude:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        is_verified_safe:
+          type: boolean
+        isVerifiedSafe:
+          type: boolean
+          readOnly: true
+        isSafetyVerifiedPoi:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+        isFeatured:
+          type: boolean
+          readOnly: true
+        is_demo_data:
+          type: boolean
+        isDemoData:
+          type: boolean
+          readOnly: true
+        tours:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourList'
+      required:
+      - heroImageUrl
+      - id
+      - isDemoData
+      - isFeatured
+      - isSafetyVerifiedPoi
+      - isVerifiedSafe
+      - name
+      - openTourCount
+      - province
+      - slug
+      - tours
+    DestinationEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        openTourCount:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        slug:
+          type: string
+          maxLength: 180
+          pattern: ^[-a-zA-Z0-9_]+$
+        province:
+          type: string
+          maxLength: 100
+        region:
+          type: string
+          maxLength: 50
+        summary:
+          type: string
+        description:
+          type: string
+        climate:
+          type: string
+        best_season:
+          type: string
+          maxLength: 200
+        theme:
+          type: string
+          maxLength: 100
+        hero_image_url:
+          type: string
+          maxLength: 500
+        heroImageUrl:
+          type: string
+          readOnly: true
+        latitude:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        is_verified_safe:
+          type: boolean
+        isVerifiedSafe:
+          type: boolean
+          readOnly: true
+        isSafetyVerifiedPoi:
+          type: boolean
+          readOnly: true
+        is_featured:
+          type: boolean
+        isFeatured:
+          type: boolean
+          readOnly: true
+        is_demo_data:
+          type: boolean
+        isDemoData:
+          type: boolean
+          readOnly: true
+        tours:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourList'
+        data:
+          $ref: '#/components/schemas/DestinationDetailResponse'
+      required:
+      - data
+      - heroImageUrl
+      - id
+      - isDemoData
+      - isFeatured
+      - isSafetyVerifiedPoi
+      - isVerifiedSafe
+      - name
+      - openTourCount
+      - province
+      - slug
+      - tours
+    DestinationPoi:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        province:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        isVerifiedSafe:
+          type: boolean
+        isSafetyVerifiedPoi:
+          type: boolean
+      required:
+      - id
+      - isSafetyVerifiedPoi
+      - isVerifiedSafe
+      - latitude
+      - longitude
+      - name
+      - province
+      - slug
+    DestinationPoisResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/DestinationPoi'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DestinationPoi'
+      required:
+      - data
+      - results
+    DetailResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
     EmailRequestRequest:
       type: object
       properties:
@@ -1987,6 +4207,184 @@ components:
           minLength: 1
       required:
       - email
+    ExportBooking:
+      type: object
+      properties:
+        booking_code:
+          type: string
+        status:
+          type: string
+        total_amount_vnd:
+          type: integer
+        final_amount_vnd:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        contact_name:
+          type: string
+        contact_email:
+          type: string
+        contact_phone:
+          type: string
+        price_snapshot_jsonb:
+          type: object
+          additionalProperties: {}
+        policy_snapshot_jsonb:
+          type: object
+          additionalProperties: {}
+      required:
+      - booking_code
+      - contact_email
+      - contact_name
+      - contact_phone
+      - created_at
+      - final_amount_vnd
+      - policy_snapshot_jsonb
+      - price_snapshot_jsonb
+      - status
+      - total_amount_vnd
+    ExportGuest:
+      type: object
+      properties:
+        booking__booking_code:
+          type: string
+        full_name:
+          type: string
+        age:
+          type: integer
+        guardian_name:
+          type: string
+        guardian_consent_confirmed:
+          type: boolean
+        medical_notes:
+          type: string
+      required:
+      - age
+      - booking__booking_code
+      - full_name
+      - guardian_consent_confirmed
+      - guardian_name
+      - medical_notes
+    ExportNewsletter:
+      type: object
+      properties:
+        status:
+          type: string
+        consent_at:
+          type: string
+          format: date-time
+        confirmed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - confirmed_at
+      - consent_at
+      - status
+    ExportRefund:
+      type: object
+      properties:
+        booking__booking_code:
+          type: string
+        amount_vnd:
+          type: integer
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - amount_vnd
+      - booking__booking_code
+      - created_at
+      - status
+    ExportReview:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+        comment:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - comment
+      - created_at
+      - id
+      - rating
+    ExportReviewImage:
+      type: object
+      properties:
+        reviewId:
+          type: string
+          format: uuid
+        contentType:
+          type: string
+        base64:
+          type: string
+      required:
+      - base64
+      - contentType
+      - reviewId
+    ExportReviewReport:
+      type: object
+      properties:
+        review_id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        status:
+          type: string
+      required:
+      - reason
+      - review_id
+      - status
+    ExportTicket:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - status
+      - subject
+    ExportTicketMessage:
+      type: object
+      properties:
+        ticket_id:
+          type: string
+          format: uuid
+        body:
+          type: string
+        from_status:
+          type: string
+        to_status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - body
+      - created_at
+      - from_status
+      - ticket_id
+      - to_status
     FavoriteCreateRequest:
       type: object
       properties:
@@ -2032,6 +4430,127 @@ components:
       required:
       - age
       - fullName
+    HomeOverviewData:
+      type: object
+      properties:
+        tourCount:
+          type: integer
+        destinationCount:
+          type: integer
+        activityCount:
+          type: integer
+        reviewCount:
+          type: integer
+        ratingAvg:
+          type:
+          - number
+          - 'null'
+          format: double
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeReview'
+      required:
+      - activityCount
+      - destinationCount
+      - ratingAvg
+      - reviewCount
+      - reviews
+      - tourCount
+    HomeOverviewResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HomeOverviewData'
+      required:
+      - data
+    HomeReview:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+        comment:
+          type: string
+        tourTitle:
+          type: string
+        tourSlug:
+          type: string
+        destinationName:
+          type: string
+      required:
+      - comment
+      - destinationName
+      - id
+      - rating
+      - tourSlug
+      - tourTitle
+    IdStatusResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+      required:
+      - id
+      - status
+    InboxNotice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        event:
+          type: string
+        read:
+          type: boolean
+        emailStatus:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        bookingId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        ticketId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - bookingId
+      - createdAt
+      - emailStatus
+      - event
+      - id
+      - read
+      - ticketId
+    InboxPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/InboxNotice'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/InboxNotice'
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
     InitiatePaymentRequestRequest:
       type: object
       properties:
@@ -2043,6 +4562,111 @@ components:
           default: false
       required:
       - bookingId
+    InternalWebhookInputRequest:
+      type: object
+      properties:
+        event_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        payment_code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        booking_code:
+          type: string
+        merchant_id:
+          type: string
+        currency:
+          type: string
+        amount_vnd:
+          type: integer
+          minimum: 0
+        event_type:
+          type: string
+        provider_txn_ref:
+          type: string
+      required:
+      - amount_vnd
+      - booking_code
+      - currency
+      - event_id
+      - event_type
+      - merchant_id
+      - payment_code
+      - provider_txn_ref
+    LoginEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        mfa_enabled:
+          type: boolean
+        is_deleted:
+          type: boolean
+        is_demo_data:
+          type: boolean
+        full_name:
+          type: string
+          readOnly: true
+        fullName:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        marketing_consent:
+          type: boolean
+          readOnly: true
+        marketingConsentAccepted:
+          type: boolean
+          readOnly: true
+        transactional_consent:
+          type: boolean
+          readOnly: true
+        profile:
+          oneOf:
+          - $ref: '#/components/schemas/Profile'
+          - type: 'null'
+          readOnly: true
+        email_verified_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        avatarUrl:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        data:
+          $ref: '#/components/schemas/UserMe'
+        mfa_verified:
+          type: boolean
+      required:
+      - avatarUrl
+      - created_at
+      - data
+      - email
+      - fullName
+      - full_name
+      - id
+      - marketingConsentAccepted
+      - marketing_consent
+      - mfa_verified
+      - phone
+      - profile
+      - transactional_consent
     LoginRequestRequest:
       type: object
       properties:
@@ -2057,6 +4681,29 @@ components:
       required:
       - email
       - password
+    MfaEnrollmentResponse:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauthUri:
+          type: string
+        mfaEnabled:
+          type: boolean
+      required:
+      - mfaEnabled
+      - otpauthUri
+      - secret
+    MfaVerifiedResponse:
+      type: object
+      properties:
+        mfaVerified:
+          type: boolean
+        mfaEnabled:
+          type: boolean
+      required:
+      - mfaEnabled
+      - mfaVerified
     MfaVerifyRequestRequest:
       type: object
       properties:
@@ -2066,6 +4713,23 @@ components:
           maxLength: 6
       required:
       - code
+    MyBookingsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingResponse'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingResponse'
+        count:
+          type: integer
+      required:
+      - count
+      - data
+      - results
     NewsletterInputRequest:
       type: object
       properties:
@@ -2079,6 +4743,16 @@ components:
       required:
       - consent
       - email
+    NewsletterRequestResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        detail:
+          type: string
+      required:
+      - detail
+      - status
     NewsletterTokenInputActionEnum:
       enum:
       - CONFIRM
@@ -2099,6 +4773,21 @@ components:
       required:
       - action
       - token
+    NextOpenDeparture:
+      type: object
+      properties:
+        departureId:
+          type: string
+          format: uuid
+        startDate:
+          type: string
+          format: date
+        remainingSeats:
+          type: integer
+      required:
+      - departureId
+      - remainingSeats
+      - startDate
     OperationActionActionEnum:
       enum:
       - CONFIRM
@@ -2146,6 +4835,173 @@ components:
       - action
       - expectedStatus
       - reason
+    OperationAuditPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationAuditRow'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationAuditRow'
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
+    OperationAuditRow:
+      type: object
+      properties:
+        id:
+          type: string
+        actorId:
+          type: string
+        action:
+          type: string
+        targetType:
+          type: string
+        targetId:
+          type: string
+        correlationId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        changes:
+          type: object
+          additionalProperties: {}
+      required:
+      - action
+      - actorId
+      - changes
+      - correlationId
+      - createdAt
+      - id
+      - targetId
+      - targetType
+    OperationBestseller:
+      type: object
+      properties:
+        tourId:
+          type: string
+        title:
+          type: string
+        orders:
+          type: integer
+        guests:
+          type: integer
+      required:
+      - guests
+      - orders
+      - title
+      - tourId
+    OperationCustomerDetail:
+      type: object
+      properties:
+        customer:
+          $ref: '#/components/schemas/OperationCustomerRow'
+        bookings:
+          $ref: '#/components/schemas/OperationOrdersPage'
+      required:
+      - bookings
+      - customer
+    OperationCustomerRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        active:
+          type: boolean
+        deleted:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - active
+      - createdAt
+      - deleted
+      - email
+      - id
+      - name
+    OperationCustomersPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationCustomerRow'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationCustomerRow'
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
+    OperationOrderRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingCode:
+          type: string
+        status:
+          type: string
+        tourTitle:
+          type: string
+        guestCount:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - bookingCode
+      - createdAt
+      - finalAmountVnd
+      - guestCount
+      - id
+      - status
+      - tourTitle
+    OperationOrdersPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationOrderRow'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationOrderRow'
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
     OutcomeEnum:
       enum:
       - SUCCEEDED
@@ -2156,6 +5012,31 @@ components:
         * `SUCCEEDED` - SUCCEEDED
         * `FAILED` - FAILED
         * `MISMATCH` - MISMATCH
+    PageMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+        hasNextPage:
+          type: boolean
+        hasPreviousPage:
+          type: boolean
+        correlationId:
+          type: string
+      required:
+      - correlationId
+      - hasNextPage
+      - hasPreviousPage
+      - page
+      - pageSize
+      - totalItems
+      - totalPages
     PaginatedActivityList:
       type: object
       required:
@@ -2344,6 +5225,214 @@ components:
           type: boolean
         marketingConsentAccepted:
           type: boolean
+    PaymentEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingId:
+          type: string
+          format: uuid
+        provider:
+          type: string
+        paymentCode:
+          type: string
+        amountDueVnd:
+          type: integer
+        amountPaidVnd:
+          type: integer
+        currency:
+          type: string
+        isDeposit:
+          type: boolean
+        status:
+          type: string
+        checkoutUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        data:
+          $ref: '#/components/schemas/PaymentResponse'
+      required:
+      - amountDueVnd
+      - amountPaidVnd
+      - bookingId
+      - checkoutUrl
+      - createdAt
+      - currency
+      - data
+      - id
+      - isDeposit
+      - paymentCode
+      - provider
+      - status
+    PaymentResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingId:
+          type: string
+          format: uuid
+        provider:
+          type: string
+        paymentCode:
+          type: string
+        amountDueVnd:
+          type: integer
+        amountPaidVnd:
+          type: integer
+        currency:
+          type: string
+        isDeposit:
+          type: boolean
+        status:
+          type: string
+        checkoutUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - amountDueVnd
+      - amountPaidVnd
+      - bookingId
+      - checkoutUrl
+      - createdAt
+      - currency
+      - id
+      - isDeposit
+      - paymentCode
+      - provider
+      - status
+    PrivacyExportEnvelope:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/UserMe'
+        bookings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportBooking'
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportReview'
+        supportTickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportTicket'
+        exportedAt:
+          type: string
+          format: date-time
+        guests:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportGuest'
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportRefund'
+        avatarJpegBase64:
+          type:
+          - string
+          - 'null'
+        ticketMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportTicketMessage'
+        reviewImages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportReviewImage'
+        reviewReports:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportReviewReport'
+        newsletter:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportNewsletter'
+        data:
+          $ref: '#/components/schemas/PrivacyExportResponse'
+      required:
+      - avatarJpegBase64
+      - bookings
+      - data
+      - exportedAt
+      - guests
+      - newsletter
+      - refunds
+      - reviewImages
+      - reviewReports
+      - reviews
+      - supportTickets
+      - ticketMessages
+      - user
+    PrivacyExportResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/UserMe'
+        bookings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportBooking'
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportReview'
+        supportTickets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportTicket'
+        exportedAt:
+          type: string
+          format: date-time
+        guests:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportGuest'
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportRefund'
+        avatarJpegBase64:
+          type:
+          - string
+          - 'null'
+        ticketMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportTicketMessage'
+        reviewImages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportReviewImage'
+        reviewReports:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportReviewReport'
+        newsletter:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExportNewsletter'
+      required:
+      - avatarJpegBase64
+      - bookings
+      - exportedAt
+      - guests
+      - newsletter
+      - refunds
+      - reviewImages
+      - reviewReports
+      - reviews
+      - supportTickets
+      - ticketMessages
+      - user
     Profile:
       type: object
       properties:
@@ -2397,6 +5486,115 @@ components:
       required:
       - full_name
       - transactionalConsent
+    QuoteEnvelope:
+      type: object
+      properties:
+        currency:
+          type: string
+        adultUnitVnd:
+          type: integer
+        childUnitVnd:
+          type: integer
+        adultCount:
+          type: integer
+        childCount:
+          type: integer
+        guestCount:
+          type: integer
+        subtotalAmountVnd:
+          type: integer
+        surchargeVnd:
+          type: integer
+        taxAmountVnd:
+          type: integer
+        totalAmountVnd:
+          type: integer
+        discountAmountVnd:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        depositAmountVnd:
+          type: integer
+        pricingRules:
+          $ref: '#/components/schemas/QuotePricingRules'
+        packageConditions:
+          oneOf:
+          - $ref: '#/components/schemas/QuotePackageConditions'
+          - type: 'null'
+        voucher:
+          type:
+          - object
+          - 'null'
+          additionalProperties: {}
+        data:
+          $ref: '#/components/schemas/QuoteResponse'
+      required:
+      - adultCount
+      - adultUnitVnd
+      - childCount
+      - childUnitVnd
+      - currency
+      - data
+      - depositAmountVnd
+      - discountAmountVnd
+      - finalAmountVnd
+      - guestCount
+      - packageConditions
+      - pricingRules
+      - subtotalAmountVnd
+      - surchargeVnd
+      - taxAmountVnd
+      - totalAmountVnd
+      - voucher
+    QuotePackageConditions:
+      type: object
+      properties:
+        text:
+          type: string
+        minPartySize:
+          type: integer
+        maxPartySize:
+          type: integer
+        minAge:
+          type: integer
+        quota:
+          type:
+          - integer
+          - 'null'
+      required:
+      - maxPartySize
+      - minAge
+      - minPartySize
+      - quota
+      - text
+    QuotePricingRules:
+      type: object
+      properties:
+        basePriceVnd:
+          type: integer
+        departureModifierVnd:
+          type: integer
+        packageDeltaVnd:
+          type: integer
+        childMaxAge:
+          type: integer
+        childPricePercent:
+          type: integer
+        taxBasisPoints:
+          type: integer
+        depositBasisPoints:
+          type: integer
+        rounding:
+          type: string
+      required:
+      - basePriceVnd
+      - childMaxAge
+      - childPricePercent
+      - departureModifierVnd
+      - depositBasisPoints
+      - packageDeltaVnd
+      - rounding
+      - taxBasisPoints
     QuoteRequestRequest:
       type: object
       properties:
@@ -2419,6 +5617,90 @@ components:
       required:
       - departureId
       - guests
+    QuoteResponse:
+      type: object
+      properties:
+        currency:
+          type: string
+        adultUnitVnd:
+          type: integer
+        childUnitVnd:
+          type: integer
+        adultCount:
+          type: integer
+        childCount:
+          type: integer
+        guestCount:
+          type: integer
+        subtotalAmountVnd:
+          type: integer
+        surchargeVnd:
+          type: integer
+        taxAmountVnd:
+          type: integer
+        totalAmountVnd:
+          type: integer
+        discountAmountVnd:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        depositAmountVnd:
+          type: integer
+        pricingRules:
+          $ref: '#/components/schemas/QuotePricingRules'
+        packageConditions:
+          oneOf:
+          - $ref: '#/components/schemas/QuotePackageConditions'
+          - type: 'null'
+        voucher:
+          type:
+          - object
+          - 'null'
+          additionalProperties: {}
+      required:
+      - adultCount
+      - adultUnitVnd
+      - childCount
+      - childUnitVnd
+      - currency
+      - depositAmountVnd
+      - discountAmountVnd
+      - finalAmountVnd
+      - guestCount
+      - packageConditions
+      - pricingRules
+      - subtotalAmountVnd
+      - surchargeVnd
+      - taxAmountVnd
+      - totalAmountVnd
+      - voucher
+    RefundEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingId:
+          type: string
+          format: uuid
+        amountVnd:
+          type: integer
+        status:
+          type: string
+        providerRefundRef:
+          type: string
+        reason:
+          type: string
+        data:
+          $ref: '#/components/schemas/RefundResponse'
+      required:
+      - amountVnd
+      - bookingId
+      - data
+      - id
+      - providerRefundRef
+      - reason
+      - status
     RefundRequestRequest:
       type: object
       properties:
@@ -2434,6 +5716,30 @@ components:
           default: true
       required:
       - amountVnd
+    RefundResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingId:
+          type: string
+          format: uuid
+        amountVnd:
+          type: integer
+        status:
+          type: string
+        providerRefundRef:
+          type: string
+        reason:
+          type: string
+      required:
+      - amountVnd
+      - bookingId
+      - id
+      - providerRefundRef
+      - reason
+      - status
     RegisterRequestRequest:
       type: object
       properties:
@@ -2466,6 +5772,20 @@ components:
       required:
       - email
       - password
+    RelatedToursResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourList'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourList'
+      required:
+      - data
+      - results
     ReplyInputRequest:
       type: object
       properties:
@@ -2498,6 +5818,84 @@ components:
       - bookingId
       - comment
       - rating
+    ReviewResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+        verifiedParticipant:
+          type: boolean
+        providerReply:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        canReply:
+          type: boolean
+        images:
+          type: array
+          items:
+            type: string
+      required:
+      - canReply
+      - comment
+      - createdAt
+      - id
+      - images
+      - providerReply
+      - rating
+      - verifiedParticipant
+    ReviewUploadRequest:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          minLength: 3
+          maxLength: 5000
+        images:
+          type: array
+          items:
+            type: string
+            format: binary
+          maxItems: 3
+      required:
+      - bookingId
+      - comment
+      - rating
+    ReviewsPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewResponse'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewResponse'
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
     RoleEnum:
       enum:
       - GUEST
@@ -2573,6 +5971,52 @@ components:
           maxLength: 128
       required:
       - paymentCode
+    StatusResponse:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    SupportTicketDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          $ref: '#/components/schemas/TicketMessagesPage'
+      required:
+      - createdAt
+      - id
+      - messages
+      - status
+      - subject
+    SupportTicketResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - id
+      - status
+      - subject
     SupportTicketStatus:
       enum:
       - OPEN
@@ -2583,6 +6027,26 @@ components:
         * `OPEN` - OPEN
         * `IN_PROGRESS` - IN_PROGRESS
         * `CLOSED` - CLOSED
+    SupportTicketsPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportTicketResponse'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportTicketResponse'
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
     TextInputRequest:
       type: object
       properties:
@@ -2613,6 +6077,50 @@ components:
       required:
       - message
       - subject
+    TicketMessageResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        message:
+          type: string
+        role:
+          type: string
+        fromStatus:
+          type: string
+        toStatus:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - fromStatus
+      - id
+      - message
+      - role
+      - toStatus
+    TicketMessagesPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketMessageResponse'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketMessageResponse'
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
     TokenRequestRequest:
       type: object
       properties:
@@ -2628,6 +6136,86 @@ components:
           maxLength: 128
       required:
       - token
+    TourCoverImage:
+      type: object
+      properties:
+        url:
+          type: string
+        altText:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+      required:
+      - altText
+      - height
+      - url
+      - width
+    TourDeparture:
+      type: object
+      properties:
+        departureId:
+          type: string
+          format: uuid
+          readOnly: true
+        startDate:
+          type: string
+          format: date
+          readOnly: true
+        endDate:
+          type: string
+          format: date
+          readOnly: true
+        max_capacity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        confirmed_seats:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        active_hold_seats:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        price_modifier_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        remainingSeats:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/TourDepartureStatusEnum'
+        bookingCutoffAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+      required:
+      - bookingCutoffAt
+      - departureId
+      - endDate
+      - max_capacity
+      - remainingSeats
+      - startDate
+    TourDepartureStatusEnum:
+      enum:
+      - DRAFT
+      - OPEN
+      - FULL
+      - CANCELLED
+      - COMPLETED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `OPEN` - Open
+        * `FULL` - Full
+        * `CANCELLED` - Cancelled
+        * `COMPLETED` - Completed
     TourDetail:
       type: object
       properties:
@@ -2718,18 +6306,17 @@ components:
           type: boolean
           readOnly: true
         safetySummary:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/TourSafetySummary'
           readOnly: true
         coverImage:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/TourCoverImage'
           readOnly: true
         nextOpenDeparture:
-          type:
-          - object
-          - 'null'
-          additionalProperties: {}
+          oneOf:
+          - $ref: '#/components/schemas/NextOpenDeparture'
+          - type: 'null'
           readOnly: true
         description:
           type: string
@@ -2757,8 +6344,8 @@ components:
         insurance_info:
           type: string
         partner:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/TourPublicPartner'
           readOnly: true
         images:
           type: array
@@ -2780,20 +6367,205 @@ components:
           - $ref: '#/components/schemas/SafetyRequirement'
           readOnly: true
         safetyRequirements:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/TourSafetyRequirements'
           readOnly: true
         departures:
           type: array
           items:
-            type: object
-            additionalProperties: {}
+            $ref: '#/components/schemas/TourDeparture'
           readOnly: true
       required:
       - activities
       - basePriceVnd
       - base_price_vnd
       - coverImage
+      - departures
+      - destination
+      - durationDays
+      - durationNights
+      - id
+      - images
+      - isDemoData
+      - isFeatured
+      - itineraries
+      - nextOpenDeparture
+      - packages
+      - partner
+      - safetyRequirements
+      - safetySummary
+      - safety_requirement
+      - slug
+      - title
+      - verifiedRatingAvg
+      - verifiedReviewCount
+    TourDetailEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+          readOnly: true
+        title:
+          type: string
+          maxLength: 220
+        slug:
+          type: string
+          maxLength: 250
+          pattern: ^[-a-zA-Z0-9_]+$
+        summary:
+          type: string
+        destination:
+          allOf:
+          - $ref: '#/components/schemas/Destination'
+          readOnly: true
+        duration_days:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        durationDays:
+          type: integer
+          readOnly: true
+        duration_nights:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        durationNights:
+          type: integer
+          readOnly: true
+        base_price_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        basePriceVnd:
+          type: integer
+          readOnly: true
+        min_age:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        max_age:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        require_guardian_consent:
+          type: boolean
+        fitness_level:
+          $ref: '#/components/schemas/FitnessLevelEnum'
+        status:
+          $ref: '#/components/schemas/TourStatus'
+        is_featured:
+          type: boolean
+        isFeatured:
+          type: boolean
+          readOnly: true
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        verifiedRatingAvg:
+          type: number
+          format: double
+          readOnly: true
+        review_count:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        verifiedReviewCount:
+          type: integer
+          readOnly: true
+        is_demo_data:
+          type: boolean
+        isDemoData:
+          type: boolean
+          readOnly: true
+        safetySummary:
+          allOf:
+          - $ref: '#/components/schemas/TourSafetySummary'
+          readOnly: true
+        coverImage:
+          allOf:
+          - $ref: '#/components/schemas/TourCoverImage'
+          readOnly: true
+        nextOpenDeparture:
+          oneOf:
+          - $ref: '#/components/schemas/NextOpenDeparture'
+          - type: 'null'
+          readOnly: true
+        description:
+          type: string
+        max_group_size:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        pickup_point:
+          type: string
+          maxLength: 255
+        departure_city:
+          type: string
+          maxLength: 100
+        dropoff_point:
+          type: string
+          maxLength: 255
+        inclusions: {}
+        exclusions: {}
+        child_policy:
+          type: string
+        cancellation_policy:
+          type: string
+        weather_policy:
+          type: string
+        insurance_info:
+          type: string
+        partner:
+          allOf:
+          - $ref: '#/components/schemas/TourPublicPartner'
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourImage'
+          readOnly: true
+        itineraries:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourItinerary'
+          readOnly: true
+        packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourPackage'
+          readOnly: true
+        safety_requirement:
+          allOf:
+          - $ref: '#/components/schemas/SafetyRequirement'
+          readOnly: true
+        safetyRequirements:
+          allOf:
+          - $ref: '#/components/schemas/TourSafetyRequirements'
+          readOnly: true
+        departures:
+          type: array
+          items:
+            $ref: '#/components/schemas/TourDeparture'
+          readOnly: true
+        data:
+          $ref: '#/components/schemas/TourDetail'
+      required:
+      - activities
+      - basePriceVnd
+      - base_price_vnd
+      - coverImage
+      - data
       - departures
       - destination
       - durationDays
@@ -2995,24 +6767,145 @@ components:
           type: boolean
           readOnly: true
         safetySummary:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/TourSafetySummary'
           readOnly: true
         coverImage:
-          type: object
-          additionalProperties: {}
+          allOf:
+          - $ref: '#/components/schemas/TourCoverImage'
           readOnly: true
         nextOpenDeparture:
-          type:
-          - object
-          - 'null'
-          additionalProperties: {}
+          oneOf:
+          - $ref: '#/components/schemas/NextOpenDeparture'
+          - type: 'null'
           readOnly: true
       required:
       - activities
       - basePriceVnd
       - base_price_vnd
       - coverImage
+      - destination
+      - durationDays
+      - durationNights
+      - id
+      - isDemoData
+      - isFeatured
+      - nextOpenDeparture
+      - safetySummary
+      - slug
+      - title
+      - verifiedRatingAvg
+      - verifiedReviewCount
+    TourListItemEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          maxLength: 40
+        activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Activity'
+          readOnly: true
+        title:
+          type: string
+          maxLength: 220
+        slug:
+          type: string
+          maxLength: 250
+          pattern: ^[-a-zA-Z0-9_]+$
+        summary:
+          type: string
+        destination:
+          allOf:
+          - $ref: '#/components/schemas/Destination'
+          readOnly: true
+        duration_days:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        durationDays:
+          type: integer
+          readOnly: true
+        duration_nights:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        durationNights:
+          type: integer
+          readOnly: true
+        base_price_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        basePriceVnd:
+          type: integer
+          readOnly: true
+        min_age:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        max_age:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        require_guardian_consent:
+          type: boolean
+        fitness_level:
+          $ref: '#/components/schemas/FitnessLevelEnum'
+        status:
+          $ref: '#/components/schemas/TourStatus'
+        is_featured:
+          type: boolean
+        isFeatured:
+          type: boolean
+          readOnly: true
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        verifiedRatingAvg:
+          type: number
+          format: double
+          readOnly: true
+        review_count:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        verifiedReviewCount:
+          type: integer
+          readOnly: true
+        is_demo_data:
+          type: boolean
+        isDemoData:
+          type: boolean
+          readOnly: true
+        safetySummary:
+          allOf:
+          - $ref: '#/components/schemas/TourSafetySummary'
+          readOnly: true
+        coverImage:
+          allOf:
+          - $ref: '#/components/schemas/TourCoverImage'
+          readOnly: true
+        nextOpenDeparture:
+          oneOf:
+          - $ref: '#/components/schemas/NextOpenDeparture'
+          - type: 'null'
+          readOnly: true
+        data:
+          $ref: '#/components/schemas/TourList'
+      required:
+      - activities
+      - basePriceVnd
+      - base_price_vnd
+      - coverImage
+      - data
       - destination
       - durationDays
       - durationNights
@@ -3076,6 +6969,82 @@ components:
       - id
       - name
       - priceDeltaVnd
+    TourPublicPartner:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyName:
+          type: string
+        company_name:
+          type: string
+        travelLicenseNo:
+          type: string
+        verificationStatus:
+          type: string
+      required:
+      - companyName
+      - company_name
+      - id
+      - travelLicenseNo
+      - verificationStatus
+    TourSafetyRequirements:
+      type: object
+      properties:
+        fitnessLevel:
+          type: string
+        minAge:
+          type: integer
+        maxAge:
+          type: integer
+        requireGuardianConsent:
+          type: boolean
+        verifiedOrganizer:
+          type: boolean
+        supervisorRatio:
+          type: string
+        insuranceIncluded:
+          type: boolean
+        weatherAlertActive:
+          type: boolean
+        emergencyContact:
+          type: string
+        weatherCancellationPolicy:
+          type: string
+        medicalDisclaimer:
+          type: string
+      required:
+      - emergencyContact
+      - fitnessLevel
+      - insuranceIncluded
+      - maxAge
+      - medicalDisclaimer
+      - minAge
+      - requireGuardianConsent
+      - supervisorRatio
+      - verifiedOrganizer
+      - weatherAlertActive
+      - weatherCancellationPolicy
+    TourSafetySummary:
+      type: object
+      properties:
+        fitnessLevel:
+          type: string
+        minAge:
+          type: integer
+        maxAge:
+          type: integer
+        requireGuardianConsent:
+          type: boolean
+        organizerVerified:
+          type: boolean
+      required:
+      - fitnessLevel
+      - maxAge
+      - minAge
+      - organizerVerified
+      - requireGuardianConsent
     TourStatus:
       enum:
       - DRAFT
@@ -3090,6 +7059,75 @@ components:
         * `PUBLISHED` - Published
         * `ARCHIVED` - Archived
         * `SUSPENDED_SAFETY` - Suspended Safety
+    UserEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        mfa_enabled:
+          type: boolean
+        is_deleted:
+          type: boolean
+        is_demo_data:
+          type: boolean
+        full_name:
+          type: string
+          readOnly: true
+        fullName:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        marketing_consent:
+          type: boolean
+          readOnly: true
+        marketingConsentAccepted:
+          type: boolean
+          readOnly: true
+        transactional_consent:
+          type: boolean
+          readOnly: true
+        profile:
+          oneOf:
+          - $ref: '#/components/schemas/Profile'
+          - type: 'null'
+          readOnly: true
+        email_verified_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        avatarUrl:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        data:
+          $ref: '#/components/schemas/UserMe'
+      required:
+      - avatarUrl
+      - created_at
+      - data
+      - email
+      - fullName
+      - full_name
+      - id
+      - marketingConsentAccepted
+      - marketing_consent
+      - phone
+      - profile
+      - transactional_consent
     UserMe:
       type: object
       properties:
@@ -3128,8 +7166,9 @@ components:
           type: boolean
           readOnly: true
         profile:
-          allOf:
+          oneOf:
           - $ref: '#/components/schemas/Profile'
+          - type: 'null'
           readOnly: true
         email_verified_at:
           type:
@@ -3155,6 +7194,16 @@ components:
       - phone
       - profile
       - transactional_consent
+    VNPayIPNResponse:
+      type: object
+      properties:
+        RspCode:
+          type: string
+        Message:
+          type: string
+      required:
+      - Message
+      - RspCode
     WeatherCancelDepartureRequest:
       type: object
       properties:
@@ -3162,6 +7211,145 @@ components:
           type: string
           default: Hủy do cảnh báo thời tiết / an toàn.
           maxLength: 500
+    WeatherCancellationEnvelope:
+      type: object
+      properties:
+        departureId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        cancelledBookingsCount:
+          type: integer
+        refundsCreatedCount:
+          type: integer
+        data:
+          $ref: '#/components/schemas/WeatherCancellationResponse'
+      required:
+      - cancelledBookingsCount
+      - data
+      - departureId
+      - refundsCreatedCount
+      - status
+    WeatherCancellationResponse:
+      type: object
+      properties:
+        departureId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        cancelledBookingsCount:
+          type: integer
+        refundsCreatedCount:
+          type: integer
+      required:
+      - cancelledBookingsCount
+      - departureId
+      - refundsCreatedCount
+      - status
+    WebhookEnvelope:
+      type: object
+      properties:
+        duplicate:
+          type: boolean
+        outcome:
+          type: string
+        bookingStatus:
+          type: string
+        paymentStatus:
+          type: string
+        data:
+          $ref: '#/components/schemas/WebhookResult'
+      required:
+      - bookingStatus
+      - data
+      - duplicate
+      - outcome
+      - paymentStatus
+    WebhookResult:
+      type: object
+      properties:
+        duplicate:
+          type: boolean
+        outcome:
+          type: string
+        bookingStatus:
+          type: string
+        paymentStatus:
+          type: string
+      required:
+      - bookingStatus
+      - duplicate
+      - outcome
+      - paymentStatus
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string
+        errorCode:
+          type: string
+        correlation_id:
+          type: string
+        correlationId:
+          type: string
+        instance:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+              code:
+                type: string
+            required:
+            - field
+            - message
+            - code
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+              code:
+                type: string
+            required:
+            - field
+            - message
+            - code
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - code
+      - errorCode
+      - correlation_id
+      - correlationId
+      - instance
+      - timestamp
+      - errors
+      - fieldErrors
   securitySchemes:
     cookieAuth:
       type: apiKey

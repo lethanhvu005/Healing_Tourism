@@ -1,3 +1,5 @@
+from apps.payment import schemas as api_schemas
+from config.schema_parameters import IDEMPOTENCY, PAYMENT_SIGNATURE, VNPAY_PARAMETERS
 import json
 import uuid
 
@@ -70,7 +72,7 @@ def serialize_payment(p: Payment) -> dict:
 class PaymentInitiateView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
-    @extend_schema(request=InitiatePaymentRequestSerializer)
+    @extend_schema(request=InitiatePaymentRequestSerializer, parameters=[IDEMPOTENCY], responses={201: api_schemas.PaymentEnvelope})
     def post(self, request: Request) -> Response:
         ser = InitiatePaymentRequestSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -92,6 +94,7 @@ class SandboxPaymentWebhookView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(request=api_schemas.WebhookInput, parameters=[PAYMENT_SIGNATURE], responses=api_schemas.WebhookEnvelope)
     def post(self, request: Request) -> Response:
         sig = (
             request.headers.get("X-Payment-Signature")
@@ -107,7 +110,7 @@ class SandboxSimulateWebhookView(APIView):
 
     permission_classes = [IsAuthenticatedUser]
 
-    @extend_schema(request=SandboxSimulateWebhookSerializer)
+    @extend_schema(request=SandboxSimulateWebhookSerializer, responses=api_schemas.WebhookEnvelope)
     def post(self, request: Request) -> Response:
         if not settings.PAYMENT_SANDBOX_ENABLED:
             raise DomainError(
@@ -144,7 +147,7 @@ class SandboxSimulateWebhookView(APIView):
 class BookingCancelView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
-    @extend_schema(request=CancelBookingRequestSerializer)
+    @extend_schema(request=CancelBookingRequestSerializer, responses=api_schemas.CancellationEnvelope)
     def post(self, request: Request, booking_id: str) -> Response:
         ser = CancelBookingRequestSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -159,7 +162,7 @@ class BookingCancelView(APIView):
 class BookingRefundCreateView(APIView):
     permission_classes = [IsStaffOrAdminUser]
 
-    @extend_schema(request=RefundRequestSerializer)
+    @extend_schema(request=RefundRequestSerializer, parameters=[IDEMPOTENCY], responses={201: api_schemas.RefundEnvelope})
     def post(self, request: Request, booking_id: str) -> Response:
         if request.session.get('mfa_verified') is not True:
             raise DomainError(detail='Yêu cầu xác thực MFA.', code='MFA_REQUIRED', status_code=403)
@@ -188,7 +191,7 @@ class BookingRefundCreateView(APIView):
 class DepartureWeatherCancelView(APIView):
     permission_classes = [IsStaffOrAdminUser]
 
-    @extend_schema(request=WeatherCancelDepartureSerializer)
+    @extend_schema(request=WeatherCancelDepartureSerializer, responses=api_schemas.WeatherEnvelope)
     def post(self, request: Request, departure_id: str) -> Response:
         if request.session.get('mfa_verified') is not True:
             raise DomainError(detail='Yêu cầu xác thực MFA.', code='MFA_REQUIRED', status_code=403)
@@ -206,6 +209,7 @@ class VNPayIPNView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(parameters=VNPAY_PARAMETERS, responses=api_schemas.IPN)
     def get(self, request):
         from apps.payment.vnpay import handle_ipn
         try:
@@ -223,6 +227,7 @@ class VNPayReturnView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(parameters=VNPAY_PARAMETERS, responses={302: None})
     def get(self, request):
         from apps.payment.vnpay import verify
         if any(len(request.query_params.getlist(k)) != 1 for k in request.query_params):

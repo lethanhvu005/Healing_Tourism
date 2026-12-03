@@ -1,5 +1,7 @@
 # AGENT HANDOFF & EXCLUSIVE LEASE REGISTRY — HEALING TOURISM
 
+> **Checkpoint hiện hành (2026-12-03):** xem [PROJECT_STATUS](PROJECT_STATUS.md), [TASK_BOARD](TASK_BOARD.md) và [RTM](TRACEABILITY_MATRIX.md). Issue #10 đã đóng; #13 đang triển khai quality gates. #7/#11/#12/#14 còn thiếu phần ghi trong RTM. Các lease và handoff bên dưới là **lịch sử**, không phải trạng thái active hiện tại; không có lease hoặc sub-agent mới được tạo trong phiên này. Không dùng bằng chứng SHA cũ để chứng nhận HEAD.
+
 > **Quản lý bởi**: `architect-leader`  
 > **Mục đích**: Cấp quyền nhận nhiệm vụ độc quyền có thời hạn (Time-Bounded Exclusive Lease) để ngăn hai phiên Automation hoặc hai Agent chỉnh sửa cùng một vùng file, đồng thời lưu trữ nhật ký bàn giao (**Handoff Packets**) giữa các Agent.
 

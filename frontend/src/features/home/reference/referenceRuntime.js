@@ -218,7 +218,7 @@ export function mountReference(root, navigate, data) {
       });
     }
 
-    function renderDestinations(filter = 'all') {
+    function renderDestinations() {
       const items = destinations;
 
       visibleCountEl.textContent = items.length;
@@ -481,7 +481,6 @@ export function mountReference(root, navigate, data) {
     }
 
     function stepHotspot(delta) {
-      const idx = hotspotOrder.indexOf(activeHotspotKey);
       const available = hotspotOrder.filter(key=>hotspotData[key]);
       if(!available.length)return;
       selectHotspot(available[(available.indexOf(activeHotspotKey)+delta+available.length)%available.length]);
@@ -602,12 +601,17 @@ export function mountReference(root, navigate, data) {
     /* -----------------------------------------------------------------------
        8. MODALS (DESTINATION DETAIL & INTERACTIVE TRIP PLANNER)
     ----------------------------------------------------------------------- */
+    let returnFocus;
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      returnFocus = root.activeElement || globalThis.document.activeElement;
       el.classList.add('open');
       document.body.style.overflow = 'hidden';
       bindMagneticButtons();
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      el.querySelector('button,input,select')?.focus();
     }
 
     function closeModal(id) {
@@ -617,6 +621,7 @@ export function mountReference(root, navigate, data) {
       if (!document.querySelector('.modal-backdrop.open')) {
         document.body.style.overflow = '';
       }
+      returnFocus?.focus();
     }
 
     document.querySelectorAll('.modal-backdrop').forEach(modal => {
@@ -798,9 +803,6 @@ export function mountReference(root, navigate, data) {
  listen(root,'error',e=>{if(e.target.tagName==='IMG')e.target.style.opacity='0';},true);
  // Resolve anchors from the hero while retaining one document scroll surface.
  listen(globalThis.document,'click',e=>{const a=e.target.closest?.('.ht-scroll-cue');if(a){e.preventDefault();root.getElementById('destinations')?.scrollIntoView({behavior:motion?'auto':'smooth'});}});
- const baseOpenModal=openModal;let returnFocus;
- openModal=id=>{returnFocus=root.activeElement||globalThis.document.activeElement;baseOpenModal(id);const modal=root.getElementById(id);modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.querySelector('button,input,select')?.focus();};
- const baseCloseModal=closeModal;closeModal=id=>{baseCloseModal(id);returnFocus?.focus();};
  listen(root,'keydown',e=>{if(e.key!=='Tab')return;const modal=root.querySelector('.modal-backdrop.open');if(!modal)return;const nodes=[...modal.querySelectorAll('button,input,select,a[href],[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&root.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&root.activeElement===last){e.preventDefault();first?.focus();}});
  if(motion){root.querySelectorAll('.reveal-item').forEach(el=>el.classList.add('visible'));}
  return()=>{disposed=true;cleanups.forEach(fn=>fn());frames.forEach(globalThis.cancelAnimationFrame);timers.forEach(globalThis.clearTimeout);intervals.forEach(globalThis.clearInterval);revealObserver.disconnect();counterObserver.disconnect();mapResizeObserver?.disconnect();globalThis.document.body.style.overflow=previousOverflow;};

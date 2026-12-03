@@ -6,7 +6,7 @@ test('API HTML remains literal across cards, reviews and dialogs under the produ
   const body = await response.json();
   const rows = body.data ?? body.results;
   expect(rows.length).toBeGreaterThan(0);
-  const attack = '\"><img src=x onerror="window.__xss=1"><svg onload="window.__xss=2">&amp;';
+  const attack = '"><img src=x onerror="window.__xss=1"><svg onload="window.__xss=2">&amp;';
   const title = 'HTML title ' + attack;
   const summary = 'HTML summary ' + attack;
   const comment = 'HTML review ' + attack;

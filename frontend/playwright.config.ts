@@ -8,5 +8,7 @@ export default defineConfig({
     baseURL: process.env.E2E_BASE_URL || 'http://127.0.0.1:5173',
     channel: process.env.CI ? undefined : 'msedge',
     headless: true,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
 });

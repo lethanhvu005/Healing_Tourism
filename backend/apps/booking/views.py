@@ -1,3 +1,5 @@
+from apps.booking import schemas as api_schemas
+from config.schema_parameters import IDEMPOTENCY
 from django.db import transaction
 from django.conf import settings
 from apps.payment.vnpay import configured as payment_configured
@@ -98,7 +100,7 @@ def _serialize_booking(booking: Booking) -> dict:
 class BookingQuoteView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(request=QuoteRequestSerializer)
+    @extend_schema(request=QuoteRequestSerializer, responses=api_schemas.QuoteEnvelope)
     @transaction.atomic
     def post(self, request: Request) -> Response:
         ser = QuoteRequestSerializer(data=request.data)
@@ -122,7 +124,7 @@ class BookingQuoteView(APIView):
 class BookingHoldCreateView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
-    @extend_schema(request=CreateHoldRequestSerializer)
+    @extend_schema(request=CreateHoldRequestSerializer, parameters=[IDEMPOTENCY], responses={200: api_schemas.HoldEnvelope, 201: api_schemas.HoldEnvelope})
     def post(self, request: Request) -> Response:
         ser = CreateHoldRequestSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -150,6 +152,7 @@ class BookingHoldCreateView(APIView):
 class BookingDetailView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
+    @extend_schema(responses=api_schemas.BookingEnvelope)
     def get(self, request: Request, booking_id: str) -> Response:
         booking = Booking.objects.select_related("hold", "departure", "departure__tour").prefetch_related("guests", "status_history").filter(id=booking_id).first()
         if not booking:
@@ -171,6 +174,7 @@ class BookingDetailView(APIView):
 class MyBookingsListView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
+    @extend_schema(responses=api_schemas.Bookings)
     def get(self, request: Request) -> Response:
         bookings = Booking.objects.select_related("hold", "departure", "departure__tour").prefetch_related("guests", "status_history").filter(user=request.user)
         data = [_serialize_booking(b) for b in bookings]

@@ -1,3 +1,6 @@
+from apps.content import schemas as api_schemas
+from config.schema_helpers import StatusResponse
+from apps.catalog import schemas as catalog_schemas
 from django.conf import settings
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
@@ -20,7 +23,7 @@ class FavoriteCreateSerializer(serializers.Serializer):
 class FavoriteListCreateView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
-    @extend_schema(responses={200: TourListSerializer(many=True)})
+    @extend_schema(responses=catalog_schemas.AdminTours)
     def get(self, request: Request) -> Response:
         qs = Favorite.objects.filter(user=request.user).select_related(
             "tour", "tour__destination", "tour__partner", "tour__safety_requirement"
@@ -31,7 +34,7 @@ class FavoriteListCreateView(APIView):
         data = TourListSerializer(tours, many=True).data
         return Response({"data": data, "results": data, "count": len(data)})
 
-    @extend_schema(request=FavoriteCreateSerializer, responses={201: TourListSerializer})
+    @extend_schema(request=FavoriteCreateSerializer, responses={201: catalog_schemas.TourListEnvelope})
     def post(self, request: Request) -> Response:
         ser = FavoriteCreateSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -55,6 +58,7 @@ class FavoriteListCreateView(APIView):
 class FavoriteDeleteView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
+    @extend_schema(responses=StatusResponse)
     def delete(self, request: Request, tour_id: str) -> Response:
         deleted, _ = Favorite.objects.filter(user=request.user, tour_id=tour_id).delete()
         if not deleted:

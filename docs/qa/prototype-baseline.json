@@ -1,0 +1,17 @@
+{
+  "sourceCommit": "671c573623c81b5d595875505f86a1db4e7b5f75",
+  "textNormalization": "CRLF to LF for HTML/CSS only; binary bytes unchanged",
+  "sha256": {
+    "index.html": "e516a8004d08d285e81a4a139a25a1248def756f52b1991a99052acf313b888f",
+    "index_bottom.html": "8e3de3e5c4ad82988f8358799d6b9948e8be94df654c48e49df6d72f87b58657",
+    "styles.css": "b03a03500e60d50c034277506bce67ed23ecd2b9e417abfe5e130e3bb990711a",
+    "background.jpg": "87f21fb62690257498794d2b85c32ed025a59dc833b0737216aaaa0f31db29fd",
+    "SRS.docx": "ff5b05ddf0ae121d4e0cde6e9fbb42c68344d6845561c0e97ed84eb657bdd017",
+    "assets/alpine-bg.jpg": "8ee1f7982ea8347b092574d59d2c99b5de71be9a4975f7dd497f389cd6942008",
+    "assets/alpine-inner.jpg": "b9a842d117cb0b6099707f70c813c82ce140dac73939f9bf8f0bb8e072685cfe",
+    "assets/card-thumb.jpg": "eb32ab784f02be38ae23123d7f93dae4f2674564468fbf3ceb51434b9eb9e368",
+    "assets/hero-bg.jpg": "9541a7102511fd68198d0e443d1d24cc26df66de2a21537f2444828062322b0a",
+    "assets/reference-ui.jpg": "760de5068e85c4883ad3ae9240515f13ab7fddd4385a43e46e56d279bfa53f4d",
+    "assets/tea-hills-bg.jpg": "d05d1489bdc3207b3582672826d01dc7953b3a15c4367b4618dc706193e33741"
+  }
+}

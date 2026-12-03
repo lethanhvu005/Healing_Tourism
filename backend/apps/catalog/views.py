@@ -1,9 +1,10 @@
+from apps.catalog import schemas as api_schemas
 from apps.catalog.safety import publish_tour, destination_verified
-from apps.catalog.discovery import public_tours, search_tours
+from apps.catalog.discovery import public_tours, search_tours, DiscoveryFilters
 from django.conf import settings
 from django.db import transaction
 from django.db.models import F, Q
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter
 from rest_framework import generics, status, serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -27,6 +28,7 @@ class HomeOverviewView(APIView):
     """Public homepage totals and recent persisted reviews of visible tours."""
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=api_schemas.Home)
     def get(self, request: Request) -> Response:
         from django.db.models import Avg, Count
         from apps.content.models import Review
@@ -51,6 +53,7 @@ class HomeOverviewView(APIView):
         }})
 
 
+@extend_schema_view(get=extend_schema(parameters=[DiscoveryFilters]))
 class TourListSearchView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = TourListSerializer
@@ -72,7 +75,7 @@ class TourListSearchView(generics.ListAPIView):
 class TourDetailView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(responses={200: TourDetailSerializer})
+    @extend_schema(responses=api_schemas.TourEnvelope)
     def get(self, request: Request, slug_or_id: str) -> Response:
         qs = (
             public_tours().select_related("destination", "partner__user", "safety_requirement")
@@ -101,6 +104,7 @@ class TourDetailView(APIView):
 class TourRelatedView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=api_schemas.Related)
     def get(self, request: Request, slug_or_id: str) -> Response:
         tour = public_tours().filter(slug=slug_or_id).first()
         if not tour:
@@ -126,6 +130,7 @@ class TourRelatedView(APIView):
         return Response({"data": data, "results": data})
 
 
+@extend_schema_view(get=extend_schema(parameters=[OpenApiParameter('q', str), OpenApiParameter('region', str)]))
 class DestinationListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = DestinationSerializer
@@ -146,6 +151,7 @@ class DestinationListView(generics.ListAPIView):
 class DestinationDetailView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=api_schemas.DestinationEnvelope)
     def get(self, request: Request, slug: str) -> Response:
         dest = Destination.objects.filter(slug=slug).first()
         if not dest or (dest.is_demo_data and not getattr(settings, "ALLOW_DEMO_DATA", False)):
@@ -167,6 +173,7 @@ class DestinationDetailView(APIView):
 class DestinationMapPoisView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=api_schemas.Pois)
     def get(self, request: Request, slug: str) -> Response:
         qs = Destination.objects.filter(slug=slug, is_verified_safe=True)
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
@@ -201,6 +208,7 @@ class ActivityListView(generics.ListAPIView):
 class ActivityDetailView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=api_schemas.ActivityEnvelope)
     def get(self, request: Request, slug: str) -> Response:
         act = Activity.objects.filter(slug=slug).first()
         if not act or (act.is_demo_data and not getattr(settings, "ALLOW_DEMO_DATA", False)):
@@ -222,6 +230,7 @@ class ActivityDetailView(APIView):
 class AdminTourListCreateView(APIView):
     permission_classes = [IsAdminOrSuperAdminUser]
 
+    @extend_schema(responses=api_schemas.AdminTours)
     def get(self, request: Request) -> Response:
         tours = Tour.objects.select_related("destination", "partner__user", "safety_requirement").all()
         data = TourListSerializer(tours, many=True).data
@@ -240,7 +249,7 @@ class AdminTourUpdateSerializer(serializers.Serializer):
 class AdminTourDetailView(APIView):
     permission_classes = [IsAdminOrSuperAdminUser]
 
-    @extend_schema(request=AdminTourUpdateSerializer, responses=TourDetailSerializer)
+    @extend_schema(request=AdminTourUpdateSerializer, responses=api_schemas.TourEnvelope)
     @transaction.atomic
     def patch(self, request: Request, tour_id: str) -> Response:
         form = AdminTourUpdateSerializer(data=request.data)
@@ -277,6 +286,7 @@ class AdminTourDetailView(APIView):
 class AdminTourApproveView(APIView):
     permission_classes = [IsAdminOrSuperAdminUser]
 
+    @extend_schema(request=None, responses=api_schemas.TourEnvelope)
     def post(self, request: Request, tour_id: str) -> Response:
         tour = Tour.objects.select_related("partner").filter(id=tour_id).first()
         if not tour:

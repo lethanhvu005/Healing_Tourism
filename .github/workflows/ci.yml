@@ -31,20 +31,10 @@ jobs:
           python-version: "3.13"
 
       - name: Verify Golden Prototype preservation (ADR-004)
-        run: |
-          python -c "
-          import pathlib, sys
-          required = [
-              'index.html', 'index_bottom.html', 'styles.css', 'background.jpg', 'SRS.docx',
-              'assets/alpine-bg.jpg', 'assets/alpine-inner.jpg', 'assets/card-thumb.jpg',
-              'assets/hero-bg.jpg', 'assets/reference-ui.jpg', 'assets/tea-hills-bg.jpg'
-          ]
-          missing = [p for p in required if not pathlib.Path(p).exists()]
-          if missing:
-              print(f'CRITICAL: Missing Golden Prototype files: {missing}')
-              sys.exit(1)
-          print('PASS: All 11 Golden Prototype files preserved.')
-          "
+        run: python tests/verify_prototypes.py
+
+      - name: Verify requirement and scenario traceability
+        run: python tests/verify_traceability.py
 
       - name: Run QA Baseline, Secret Scan & Infrastructure Audit
         run: python tests/qa_baseline_runner.py
@@ -108,7 +98,9 @@ jobs:
 
       - name: Validate OpenAPI 3.1 schema (drf-spectacular)
         working-directory: backend
-        run: python manage.py spectacular --file ../docs/api/openapi.yaml --validate
+        run: |
+          python manage.py spectacular --file ../docs/api/openapi.yaml --validate --fail-on-warn
+          git diff --exit-code -- ../docs/api/openapi.yaml
 
       - name: Run Pytest suite (Unit, Integration, RBAC & Concurrency)
         working-directory: backend
@@ -184,7 +176,7 @@ jobs:
 
       - name: Run ESLint check
         working-directory: frontend
-        run: npm run lint --if-present
+        run: npm run lint
 
       - name: Run Vitest unit & component tests
         working-directory: frontend

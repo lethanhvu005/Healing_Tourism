@@ -1,0 +1,1141 @@
+{
+  "date": "2026-12-03",
+  "baseline": {
+    "sha": "0b61b1e8ef139c92ef987497249241ff9bac1cbf",
+    "ci": "https://github.com/lethanhvu005/Healing_Tourism/actions/runs/46846483732",
+    "backend": 121,
+    "frontend": 17,
+    "browser": 32,
+    "baselineChecks": 10,
+    "exitCode": 0
+  },
+  "groups": {
+    "HOME": {
+      "code": [
+        "frontend/src/features/home/pages/HomePage.tsx",
+        "frontend/src/features/home/reference/referenceRuntime.js",
+        "backend/apps/catalog/views.py"
+      ],
+      "ui": [
+        "frontend/src/components/layout/Header.tsx"
+      ],
+      "api": [
+        "GET:/api/v1/catalog/home/"
+      ],
+      "tests": [
+        "frontend/e2e/home-reference.spec.ts",
+        "frontend/e2e/hero-carousel.spec.ts",
+        "frontend/e2e/home-security.spec.ts",
+        "backend/tests/test_home_overview.py"
+      ],
+      "phase": "MVP",
+      "issues": [
+        3,
+        9,
+        10
+      ]
+    },
+    "CATALOG": {
+      "code": [
+        "backend/apps/catalog/discovery.py",
+        "backend/apps/catalog/views.py"
+      ],
+      "ui": [
+        "frontend/src/features/catalog/pages/ToursPage.tsx",
+        "frontend/src/features/catalog/pages/DiscoveryPages.tsx"
+      ],
+      "api": [
+        "GET:/api/v1/catalog/tours/",
+        "GET:/api/v1/catalog/activities/",
+        "GET:/api/v1/catalog/destinations/"
+      ],
+      "tests": [
+        "backend/tests/test_discovery.py",
+        "frontend/e2e/discovery.spec.ts",
+        "frontend/e2e-empty/catalog-empty.spec.ts"
+      ],
+      "phase": "MVP",
+      "issues": [
+        9
+      ]
+    },
+    "TOUR": {
+      "code": [
+        "backend/apps/catalog/serializers.py",
+        "backend/apps/catalog/safety.py"
+      ],
+      "ui": [
+        "frontend/src/features/catalog/pages/TourDetailsPage.tsx"
+      ],
+      "api": [
+        "GET:/api/v1/catalog/tours/{slug_or_id}/",
+        "GET:/api/v1/catalog/tours/{slug_or_id}/related/"
+      ],
+      "tests": [
+        "backend/tests/test_safety_publication.py",
+        "backend/tests/test_discovery.py",
+        "frontend/e2e/safety-publication.spec.ts"
+      ],
+      "phase": "MVP",
+      "issues": [
+        4,
+        9
+      ]
+    },
+    "INVENTORY": {
+      "code": [
+        "backend/apps/inventory/services.py",
+        "backend/apps/inventory/admin.py",
+        "backend/apps/booking/services.py"
+      ],
+      "ui": [
+        "frontend/src/features/booking/pages/CheckoutPage.tsx"
+      ],
+      "api": [
+        "POST:/api/v1/bookings/holds/",
+        "ADMIN:/admin/inventory/tourdeparture/"
+      ],
+      "tests": [
+        "backend/tests/test_auth_and_booking_holds.py",
+        "backend/tests/test_checkout_recovery_and_worker.py",
+        "backend/tests/test_operations.py"
+      ],
+      "phase": "MVP",
+      "issues": [
+        5,
+        11
+      ]
+    },
+    "BOOKING": {
+      "code": [
+        "backend/apps/booking/services.py",
+        "backend/apps/booking/views.py"
+      ],
+      "ui": [
+        "frontend/src/features/booking/pages/CheckoutPage.tsx",
+        "frontend/src/features/booking/pages/BookingDetailPage.tsx"
+      ],
+      "api": [
+        "POST:/api/v1/bookings/quote/",
+        "POST:/api/v1/bookings/holds/",
+        "GET:/api/v1/bookings/{booking_id}/"
+      ],
+      "tests": [
+        "backend/tests/test_checkout_recovery_and_worker.py",
+        "frontend/e2e/checkout-recovery.spec.ts"
+      ],
+      "phase": "MVP",
+      "issues": [
+        5,
+        7
+      ]
+    },
+    "PRICING": {
+      "code": [
+        "backend/apps/booking/pricing.py",
+        "backend/apps/booking/admin.py"
+      ],
+      "ui": [
+        "frontend/src/features/booking/pages/CheckoutPage.tsx"
+      ],
+      "api": [
+        "POST:/api/v1/bookings/quote/",
+        "ADMIN:/admin/booking/voucher/"
+      ],
+      "tests": [
+        "backend/tests/test_pricing_and_vouchers.py"
+      ],
+      "phase": "MVP",
+      "issues": [
+        6
+      ]
+    },
+    "PAYMENT": {
+      "code": [
+        "backend/apps/payment/services.py",
+        "backend/apps/payment/vnpay.py"
+      ],
+      "ui": [
+        "frontend/src/features/booking/pages/PaymentPage.tsx",
+        "frontend/src/features/booking/pages/BookingDetailPage.tsx"
+      ],
+      "api": [
+        "POST:/api/v1/payments/initiate/",
+        "GET:/api/v1/payments/vnpay/ipn/",
+        "POST:/api/v1/bookings/{booking_id}/cancel/"
+      ],
+      "tests": [
+        "backend/tests/test_payment_refund_lifecycle.py"
+      ],
+      "phase": "Production",
+      "issues": [
+        7
+      ]
+    },
+    "ACCOUNT": {
+      "code": [
+        "backend/apps/identity/views.py",
+        "backend/apps/identity/account_actions.py",
+        "backend/apps/identity/services.py"
+      ],
+      "ui": [
+        "frontend/src/features/account/pages/ProfilePage.tsx",
+        "frontend/src/features/auth/pages/RecoveryPage.tsx"
+      ],
+      "api": [
+        "GET:/api/v1/auth/me/",
+        "PATCH:/api/v1/auth/me/",
+        "POST:/api/v1/auth/me/delete-request/"
+      ],
+      "tests": [
+        "backend/tests/test_account_lifecycle.py",
+        "frontend/e2e/account-lifecycle.spec.ts"
+      ],
+      "phase": "MVP",
+      "issues": [
+        1,
+        2,
+        8
+      ]
+    },
+    "FAVORITES": {
+      "code": [
+        "backend/apps/content/views.py"
+      ],
+      "ui": [
+        "frontend/src/features/account/pages/FavoritesPage.tsx"
+      ],
+      "api": [
+        "GET:/api/v1/me/favorites/",
+        "POST:/api/v1/me/favorites/",
+        "DELETE:/api/v1/me/favorites/{tour_id}/"
+      ],
+      "tests": [
+        "backend/tests/test_auth_and_booking_holds.py",
+        "frontend/src/features/auth/__tests__/privateCacheIsolation.test.tsx"
+      ],
+      "phase": "MVP",
+      "issues": [
+        2,
+        8
+      ]
+    },
+    "CMS": {
+      "code": [
+        "backend/apps/content/admin.py",
+        "backend/apps/content/community_views.py",
+        "backend/apps/catalog/seo.py"
+      ],
+      "ui": [
+        "frontend/src/features/content/ContentPages.tsx"
+      ],
+      "api": [
+        "GET:/api/v1/content/entries/",
+        "GET:/api/v1/content/entries/{slug}/",
+        "ADMIN:/admin/content/contententry/"
+      ],
+      "tests": [
+        "backend/tests/test_content_community.py",
+        "frontend/e2e/content-community.spec.ts"
+      ],
+      "phase": "MVP / Production",
+      "issues": [
+        10
+      ]
+    },
+    "REVIEW": {
+      "code": [
+        "backend/apps/content/community_views.py",
+        "backend/apps/content/admin.py"
+      ],
+      "ui": [
+        "frontend/src/features/content/CustomerContent.tsx"
+      ],
+      "api": [
+        "POST:/api/v1/content/reviews/",
+        "GET:/api/v1/content/reviews/tour/{slug}/"
+      ],
+      "tests": [
+        "backend/tests/test_content_community.py",
+        "frontend/e2e/content-community.spec.ts"
+      ],
+      "phase": "Production",
+      "issues": [
+        10
+      ]
+    },
+    "NOTIFICATIONS": {
+      "code": [
+        "backend/apps/payment/notifications.py",
+        "backend/apps/content/services.py",
+        "backend/apps/payment/signals.py"
+      ],
+      "ui": [
+        "frontend/src/features/content/CustomerContent.tsx"
+      ],
+      "api": [
+        "GET:/api/v1/content/inbox/",
+        "POST:/api/v1/content/newsletter/"
+      ],
+      "tests": [
+        "backend/tests/test_content_community.py",
+        "backend/tests/test_account_lifecycle.py",
+        "frontend/e2e/content-community.spec.ts"
+      ],
+      "phase": "Production",
+      "issues": [
+        10,
+        14
+      ]
+    },
+    "SUPPORT": {
+      "code": [
+        "backend/apps/support/views.py"
+      ],
+      "ui": [
+        "frontend/src/features/content/CustomerContent.tsx",
+        "frontend/src/features/content/ContentPages.tsx"
+      ],
+      "api": [
+        "GET:/api/v1/content/tickets/",
+        "POST:/api/v1/content/tickets/{pk}/"
+      ],
+      "tests": [
+        "backend/tests/test_content_community.py",
+        "frontend/e2e/content-community.spec.ts"
+      ],
+      "phase": "Production",
+      "issues": [
+        10
+      ]
+    },
+    "OPERATIONS": {
+      "code": [
+        "backend/apps/booking/operations.py",
+        "backend/apps/booking/operations_views.py"
+      ],
+      "ui": [
+        "frontend/src/features/operations/OperationsPage.tsx"
+      ],
+      "api": [
+        "GET:/api/v1/operations/dashboard/",
+        "GET:/api/v1/operations/bookings/",
+        "GET:/api/v1/operations/customers/",
+        "GET:/api/v1/operations/reports/",
+        "GET:/api/v1/operations/audit/"
+      ],
+      "tests": [
+        "backend/tests/test_operations.py",
+        "frontend/e2e/operations.spec.ts"
+      ],
+      "phase": "MVP / Production",
+      "issues": [
+        11
+      ]
+    },
+    "CATALOG_ADMIN": {
+      "code": [
+        "backend/apps/catalog/admin.py",
+        "backend/apps/inventory/admin.py"
+      ],
+      "ui": [
+        "frontend/src/features/operations/OperationsPage.tsx"
+      ],
+      "api": [
+        "ADMIN:/admin/catalog/tour/",
+        "ADMIN:/admin/catalog/destination/",
+        "ADMIN:/admin/catalog/activity/"
+      ],
+      "tests": [
+        "backend/tests/test_operations.py",
+        "backend/tests/test_catalog_database_driven.py"
+      ],
+      "phase": "MVP",
+      "issues": [
+        4,
+        11
+      ]
+    },
+    "PARTNER": {
+      "code": [
+        "backend/apps/partner/models.py",
+        "backend/apps/partner/views.py"
+      ],
+      "ui": [],
+      "api": [
+        "UNMOUNTED:/api/v1/partner/"
+      ],
+      "tests": [
+        "backend/tests/test_content_community.py"
+      ],
+      "phase": "Marketplace",
+      "issues": [
+        12
+      ]
+    },
+    "ACCESS": {
+      "code": [
+        "backend/apps/identity/permissions.py",
+        "backend/apps/identity/authentication.py",
+        "backend/config/middleware.py"
+      ],
+      "ui": [
+        "frontend/src/services/api/queryKeys.ts"
+      ],
+      "api": [
+        "POST:/api/v1/auth/login/",
+        "POST:/api/v1/auth/mfa/verify/",
+        "GET:/api/v1/operations/audit/"
+      ],
+      "tests": [
+        "backend/tests/test_csrf_mfa_security.py",
+        "backend/tests/test_operations.py",
+        "frontend/e2e/operations.spec.ts"
+      ],
+      "phase": "MVP",
+      "issues": [
+        1,
+        2,
+        11
+      ]
+    },
+    "QUALITY": {
+      "code": [
+        "backend/config/schema_helpers.py",
+        "backend/config/schema_extras.py",
+        ".github/workflows/ci.yml",
+        "frontend/eslint.config.js"
+      ],
+      "ui": [],
+      "api": [
+        "GET:/api/v1/schema/"
+      ],
+      "tests": [
+        "backend/tests/test_api_contract.py",
+        "tests/verify_prototypes.py",
+        "tests/verify_traceability.py"
+      ],
+      "phase": "All phases",
+      "issues": [
+        13
+      ]
+    },
+    "PRODUCTION": {
+      "code": [
+        "backend/config/settings/prod.py",
+        "infrastructure/nginx/default.conf"
+      ],
+      "ui": [],
+      "api": [
+        "GET:/api/v1/ready/"
+      ],
+      "tests": [
+        "backend/tests/test_catalog_database_driven.py"
+      ],
+      "phase": "Production",
+      "issues": [
+        14
+      ]
+    }
+  },
+  "requirements": [
+    {
+      "id": "FR-01",
+      "title": "Header và Navigation",
+      "group": "HOME",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-02",
+      "title": "Hero Banner",
+      "group": "CMS",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-03",
+      "title": "Công cụ tìm kiếm tour",
+      "group": "CATALOG",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-04",
+      "title": "Danh mục trải nghiệm",
+      "group": "CATALOG",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-05",
+      "title": "Tour nổi bật",
+      "group": "CATALOG",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-06",
+      "title": "Điểm đến nổi bật",
+      "group": "CATALOG",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-07",
+      "title": "Nội dung bổ sung trang chủ",
+      "group": "CMS",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-08",
+      "title": "Danh sách tour (Grid/List)",
+      "group": "CATALOG",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-09",
+      "title": "Bộ lọc nâng cao (URL-synced)",
+      "group": "CATALOG",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-10",
+      "title": "Sắp xếp tour (6 tiêu chí)",
+      "group": "CATALOG",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-11",
+      "title": "Chi tiết tour & điều kiện an toàn",
+      "group": "TOUR",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-12",
+      "title": "Bản đồ điểm đến đã xác minh",
+      "group": "TOUR",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-13",
+      "title": "Gợi ý tour liên quan",
+      "group": "TOUR",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-14",
+      "title": "Quản lý lịch khởi hành",
+      "group": "INVENTORY",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-15",
+      "title": "Quản lý gói dịch vụ",
+      "group": "PRICING",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-16",
+      "title": "Quy trình đặt tour đầu-cuối",
+      "group": "BOOKING",
+      "state": "PARTIAL",
+      "note": "Checkout/hold đã kiểm chứng; chưa nghiệm thu payment sandbox thật (#7)."
+    },
+    {
+      "id": "FR-17",
+      "title": "Kiểm soát số lượng chỗ & TTL Hold",
+      "group": "INVENTORY",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-18",
+      "title": "Thông tin khách & người giám hộ",
+      "group": "BOOKING",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-19",
+      "title": "Tính giá VND tại máy chủ & Snapshot",
+      "group": "PRICING",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-20",
+      "title": "Máy trạng thái đơn đặt tour",
+      "group": "PAYMENT",
+      "state": "PARTIAL",
+      "note": "State machine đã kiểm chứng nội bộ; đổi lịch/thu chênh lệch còn thiếu."
+    },
+    {
+      "id": "FR-21",
+      "title": "Phương thức thanh toán (QR/Online/Cọc)",
+      "group": "PAYMENT",
+      "state": "PARTIAL",
+      "note": "Adapter VNPay có kiểm thử chữ ký; cấu hình merchant/IPN thật chưa có."
+    },
+    {
+      "id": "FR-22",
+      "title": "Xử lý giao dịch & Webhook HMAC",
+      "group": "PAYMENT",
+      "state": "PARTIAL",
+      "note": "HMAC và IPN dùng dữ liệu ký tổng hợp trong test, chưa giao dịch sandbox thật."
+    },
+    {
+      "id": "FR-23",
+      "title": "Hủy tour và hoàn tiền",
+      "group": "PAYMENT",
+      "state": "PARTIAL",
+      "note": "Hủy và trần yêu cầu refund có test; provider query/refund chưa triển khai."
+    },
+    {
+      "id": "FR-24",
+      "title": "Xác nhận đặt tour & Mã QR",
+      "group": "PAYMENT",
+      "state": "PARTIAL",
+      "note": "Có trang xác nhận từ server; QR và nghiệm thu xác nhận đầy đủ còn thiếu."
+    },
+    {
+      "id": "FR-25",
+      "title": "Authentication",
+      "group": "ACCOUNT",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-26",
+      "title": "Hồ sơ cá nhân & Quyền riêng tư",
+      "group": "ACCOUNT",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-27",
+      "title": "Quản lý đơn đặt tour của khách",
+      "group": "BOOKING",
+      "state": "PARTIAL",
+      "note": "Danh sách/detail có dữ liệu thật; đổi lịch chưa có."
+    },
+    {
+      "id": "FR-28",
+      "title": "Tour yêu thích",
+      "group": "FAVORITES",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-29",
+      "title": "Review và Rating xác thực",
+      "group": "REVIEW",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-30",
+      "title": "Thông báo In-app & Email Outbox",
+      "group": "NOTIFICATIONS",
+      "state": "PARTIAL",
+      "note": "In-app/outbox/locmem đã kiểm chứng; SMTP production chưa nghiệm thu."
+    },
+    {
+      "id": "FR-31",
+      "title": "Chăm sóc khách hàng & Support Ticket",
+      "group": "SUPPORT",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-32",
+      "title": "Admin Dashboard thống kê thực",
+      "group": "OPERATIONS",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-33",
+      "title": "Admin Quản lý tour & kiểm duyệt",
+      "group": "CATALOG_ADMIN",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-34",
+      "title": "Admin Quản lý điểm đến & danh mục",
+      "group": "CATALOG_ADMIN",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-35",
+      "title": "Admin Quản lý đơn hàng & hoàn tiền",
+      "group": "OPERATIONS",
+      "state": "PARTIAL",
+      "note": "Confirm/cancel/start/complete có kiểm tra; đổi lịch và provider refund phụ thuộc #7."
+    },
+    {
+      "id": "FR-36",
+      "title": "Admin Quản lý khách hàng",
+      "group": "OPERATIONS",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-37",
+      "title": "Admin Quản lý đối tác & đối soát",
+      "group": "PARTNER",
+      "state": "PARTIAL",
+      "note": "Model/view chưa nối router; chưa có portal/settlement workflow."
+    },
+    {
+      "id": "FR-38",
+      "title": "Admin Quản lý khuyến mãi (Voucher)",
+      "group": "PRICING",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-39",
+      "title": "CMS Quản lý nội dung & SEO",
+      "group": "CMS",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-40",
+      "title": "Báo cáo và xuất dữ liệu CSV/Excel",
+      "group": "OPERATIONS",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-41",
+      "title": "Phân quyền RBAC và Nhật ký Audit",
+      "group": "ACCESS",
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production."
+    },
+    {
+      "id": "FR-42",
+      "title": "Partner Portal (Multi-tenant)",
+      "group": "PARTNER",
+      "state": "PARTIAL",
+      "note": "Chưa có route /partner hoặc E2E Marketplace."
+    }
+  ],
+  "pages": [
+    {
+      "id": "PAGE-01",
+      "title": "Trang chủ",
+      "group": "HOME",
+      "route": "/",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-02",
+      "title": "Khám phá",
+      "group": "CATALOG",
+      "route": "/explore",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-03",
+      "title": "Danh sách tour",
+      "group": "CATALOG",
+      "route": "/tours",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-04",
+      "title": "Chi tiết tour",
+      "group": "TOUR",
+      "route": "/tours/:slug",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-05",
+      "title": "Danh sách điểm đến",
+      "group": "CATALOG",
+      "route": "/destinations",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-06",
+      "title": "Chi tiết điểm đến",
+      "group": "CATALOG",
+      "route": "/destinations/:slug",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-07",
+      "title": "Danh mục trải nghiệm",
+      "group": "CATALOG",
+      "route": "/activities",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-08",
+      "title": "Chi tiết danh mục",
+      "group": "CATALOG",
+      "route": "/activities/:slug",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-09",
+      "title": "Tìm kiếm",
+      "group": "CATALOG",
+      "route": "/search",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-10",
+      "title": "Đặt tour",
+      "group": "BOOKING",
+      "route": "/checkout",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-11",
+      "title": "Thanh toán",
+      "group": "PAYMENT",
+      "route": "/payment/:bookingId",
+      "state": "PARTIAL"
+    },
+    {
+      "id": "PAGE-12",
+      "title": "Kết quả đặt tour",
+      "group": "PAYMENT",
+      "route": "/bookings/:bookingId/confirmation",
+      "state": "PARTIAL"
+    },
+    {
+      "id": "PAGE-13",
+      "title": "Đơn đặt tour",
+      "group": "BOOKING",
+      "route": "/my-bookings",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-14",
+      "title": "Chi tiết đơn hàng",
+      "group": "BOOKING",
+      "route": "/my-bookings/:bookingId",
+      "state": "PARTIAL"
+    },
+    {
+      "id": "PAGE-15",
+      "title": "Danh sách yêu thích",
+      "group": "FAVORITES",
+      "route": "/favorites",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-16",
+      "title": "Hồ sơ cá nhân",
+      "group": "ACCOUNT",
+      "route": "/profile",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-17",
+      "title": "Đăng nhập",
+      "group": "ACCOUNT",
+      "route": "/login",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-18",
+      "title": "Đăng ký",
+      "group": "ACCOUNT",
+      "route": "/register",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-19",
+      "title": "Cẩm nang du lịch",
+      "group": "CMS",
+      "route": "/blog",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-20",
+      "title": "Chi tiết bài viết",
+      "group": "CMS",
+      "route": "/blog/:slug",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-21",
+      "title": "Liên hệ",
+      "group": "SUPPORT",
+      "route": "/contact",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-22",
+      "title": "Giới thiệu",
+      "group": "CMS",
+      "route": "/about",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-23",
+      "title": "Câu hỏi thường gặp",
+      "group": "CMS",
+      "route": "/faq",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-24",
+      "title": "Chính sách",
+      "group": "CMS",
+      "route": "/policies",
+      "state": "IMPLEMENTED_SCOPE"
+    },
+    {
+      "id": "PAGE-25",
+      "title": "Khu vực đối tác",
+      "group": "PARTNER",
+      "route": "/partner (not mounted)",
+      "state": "MISSING"
+    },
+    {
+      "id": "PAGE-26",
+      "title": "Khu vực quản trị",
+      "group": "OPERATIONS",
+      "route": "/management; /admin/",
+      "state": "PARTIAL"
+    }
+  ],
+  "nonfunctional": [
+    {
+      "id": "NFR-01",
+      "title": "Hiệu suất (Performance)",
+      "group": "PRODUCTION",
+      "state": "PARTIAL",
+      "note": "Chưa có benchmark staging/CWV theo dataset và thiết bị; không công bố 1000 CCU."
+    },
+    {
+      "id": "NFR-02",
+      "title": "Bảo mật (Security)",
+      "group": "ACCESS",
+      "state": "PARTIAL",
+      "note": "Có CSRF/MFA/IDOR/CSP tests; chưa ASVS audit đầy đủ, npm audit còn advisory ở dependency cũ."
+    },
+    {
+      "id": "NFR-03",
+      "title": "SEO",
+      "group": "CMS",
+      "state": "PARTIAL",
+      "note": "Metadata/sitemap/robots đã test local/CI; hosting public chưa nghiệm thu."
+    },
+    {
+      "id": "NFR-04",
+      "title": "Accessibility",
+      "group": "HOME",
+      "state": "PARTIAL",
+      "note": "Có mobile/keyboard/reduced-motion tests; chưa audit WCAG toàn bộ 26 trang."
+    },
+    {
+      "id": "NFR-05",
+      "title": "Khả năng mở rộng (Scalability)",
+      "group": "PARTNER",
+      "state": "PARTIAL",
+      "note": "Modular monolith là thiết kế; Marketplace/capacity chưa nghiệm thu."
+    },
+    {
+      "id": "NFR-06",
+      "title": "Khả năng bảo trì (Maintainability)",
+      "group": "QUALITY",
+      "state": "PARTIAL",
+      "note": "Schema strict/lint/contract/traceability đang được kiểm tra ở lát cắt #13."
+    },
+    {
+      "id": "NFR-07",
+      "title": "Tính ổn định (Reliability)",
+      "group": "BOOKING",
+      "state": "PARTIAL",
+      "note": "Có network recovery/expiry/retry; SLO, backup/RPO/RTO chưa đo."
+    },
+    {
+      "id": "NFR-08",
+      "title": "Quyền riêng tư (Privacy)",
+      "group": "ACCOUNT",
+      "state": "PARTIAL",
+      "note": "Có owner isolation/export/anonymization/consent; triển khai và retention cần #14."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "TC-01",
+      "title": "Không có kết quả tìm kiếm",
+      "group": "CATALOG",
+      "test": "backend/tests/test_discovery.py",
+      "function": "test_combined_filters_same_departure_and_stable_pages",
+      "browser": "frontend/e2e/discovery.spec.ts",
+      "state": "VERIFIED_SCOPE",
+      "note": "DB empty results và URL/reset; browser + empty-DB fixture."
+    },
+    {
+      "id": "TC-02",
+      "title": "Lịch hết chỗ",
+      "group": "INVENTORY",
+      "test": "backend/tests/test_quality_scenarios.py",
+      "function": "test_tc02_sold_out_quote_and_hold_reject_without_extra_inventory",
+      "browser": "",
+      "state": "LOCAL_NEW",
+      "note": "Quote/hold 409; một booking/hold, không tăng tồn chỗ."
+    },
+    {
+      "id": "TC-03",
+      "title": "Hai khách giành chỗ cuối",
+      "group": "INVENTORY",
+      "test": "backend/tests/test_auth_and_booking_holds.py",
+      "function": "test_tc03_last_seat_race_concurrency_zero_overbooking_on_postgres",
+      "browser": "",
+      "state": "VERIFIED_SCOPE",
+      "note": "Hai connection PostgreSQL: một 201, một 409, không oversell."
+    },
+    {
+      "id": "TC-04",
+      "title": "Voucher không hợp lệ",
+      "group": "PRICING",
+      "test": "backend/tests/test_pricing_and_vouchers.py",
+      "function": "test_voucher_invalid_conditions_fail_without_reservation",
+      "browser": "",
+      "state": "VERIFIED_SCOPE",
+      "note": "Sai điều kiện/hết hạn/hết lượt không tạo reservation."
+    },
+    {
+      "id": "TC-05",
+      "title": "Thanh toán thất bại",
+      "group": "PAYMENT",
+      "test": "backend/tests/test_payment_refund_lifecycle.py",
+      "function": "test_failed_then_success_and_reordered_duplicate_do_not_downgrade",
+      "browser": "",
+      "state": "PARTIAL",
+      "note": "Adapter nội bộ: FAILED rồi retry; chưa sandbox merchant thật."
+    },
+    {
+      "id": "TC-06",
+      "title": "Webhook lặp",
+      "group": "PAYMENT",
+      "test": "backend/tests/test_payment_refund_lifecycle.py",
+      "function": "test_failed_then_success_and_reordered_duplicate_do_not_downgrade",
+      "browser": "",
+      "state": "VERIFIED_SCOPE",
+      "note": "Dedup event/outbox, callback đảo thứ tự không hạ trạng thái; provider boundary tổng hợp."
+    },
+    {
+      "id": "TC-07",
+      "title": "Sai số tiền",
+      "group": "PAYMENT",
+      "test": "backend/tests/test_payment_refund_lifecycle.py",
+      "function": "test_mismatch_reconciles_and_releases_inventory_without_blocking_expiry",
+      "browser": "",
+      "state": "VERIFIED_SCOPE",
+      "note": "Mismatch amount/currency/merchant/order đi đối soát, giải phóng chỗ."
+    },
+    {
+      "id": "TC-08",
+      "title": "Hết hạn giữ chỗ",
+      "group": "INVENTORY",
+      "test": "backend/tests/test_checkout_recovery_and_worker.py",
+      "function": "test_expiry_worker_process_releases_once_and_recovers_after_restart",
+      "browser": "",
+      "state": "VERIFIED_SCOPE",
+      "note": "Worker thật giải phóng một lần; late/racing webhook có test_payment_refund_lifecycle."
+    },
+    {
+      "id": "TC-09",
+      "title": "Khách hủy tour",
+      "group": "PAYMENT",
+      "test": "backend/tests/test_payment_refund_lifecycle.py",
+      "function": "test_cancel_policy_snapshot_refund_cap_and_no_fake_completion",
+      "browser": "",
+      "state": "VERIFIED_SCOPE",
+      "note": "Tính theo snapshot, giải phóng tồn, tạo refund REQUESTED; không gọi đó là đã hoàn tiền."
+    },
+    {
+      "id": "TC-10",
+      "title": "Hoàn một phần/nhiều lần",
+      "group": "PAYMENT",
+      "test": "backend/tests/test_payment_refund_lifecycle.py",
+      "function": "test_cancel_policy_snapshot_refund_cap_and_no_fake_completion",
+      "browser": "",
+      "state": "PARTIAL",
+      "note": "Kiểm trần và idempotency request/approve; chưa provider refund/query/settlement (#7)."
+    },
+    {
+      "id": "TC-11",
+      "title": "Partner truy cập tenant khác",
+      "group": "PARTNER",
+      "test": "backend/tests/test_content_community.py",
+      "function": "test_review_eligibility_moderation_images_reports_and_provider_isolation",
+      "browser": "",
+      "state": "PARTIAL",
+      "note": "Review reply A/B bị chặn. Chưa portal booking/tour/export/settlement; không suy rộng TC-11 (#12)."
+    },
+    {
+      "id": "TC-12",
+      "title": "Truy cập admin trái phép",
+      "group": "ACCESS",
+      "test": "backend/tests/test_operations.py",
+      "function": "test_role_mfa_and_direct_admin_routes",
+      "browser": "frontend/e2e/operations.spec.ts",
+      "state": "VERIFIED_SCOPE",
+      "note": "Direct URL, MFA, staff/customer, export và audit append-only."
+    },
+    {
+      "id": "TC-13",
+      "title": "Mất mạng khi đặt tour",
+      "group": "BOOKING",
+      "test": "backend/tests/test_checkout_recovery_and_worker.py",
+      "function": "test_concurrent_retries_return_the_same_booking",
+      "browser": "frontend/e2e/checkout-recovery.spec.ts",
+      "state": "VERIFIED_SCOPE",
+      "note": "Browser abort response sau server commit; form còn, retry cùng key, không tạo booking thứ hai."
+    },
+    {
+      "id": "TC-14",
+      "title": "Hủy vì thời tiết",
+      "group": "PAYMENT",
+      "test": "backend/tests/test_quality_scenarios.py",
+      "function": "test_tc14_weather_cancellation_rolls_back_then_closes_sales_and_requests_refund_once",
+      "browser": "",
+      "state": "PARTIAL",
+      "note": "Rollback rồi chặn bán, trả tồn, outbox và APPROVED refund một lần; tiền hoàn provider còn #7."
+    },
+    {
+      "id": "TC-15",
+      "title": "Điều kiện/giám hộ",
+      "group": "TOUR",
+      "test": "backend/tests/test_safety_publication.py",
+      "function": "test_unsafe_tour_blocks_both_quote_and_hold_without_consuming_seats",
+      "browser": "frontend/e2e/safety-publication.spec.ts",
+      "state": "VERIFIED_SCOPE",
+      "note": "Server chặn an toàn/độ tuổi; guardian có assertions riêng trong test_auth_and_booking_holds."
+    },
+    {
+      "id": "TC-16",
+      "title": "Sửa giá sau đặt",
+      "group": "PRICING",
+      "test": "backend/tests/test_pricing_and_vouchers.py",
+      "function": "test_db_pricing_rules_quote_hold_catalog_and_immutable_snapshot",
+      "browser": "",
+      "state": "VERIFIED_SCOPE",
+      "note": "Giữ snapshot giá/policy; quote stale phải xác nhận lại."
+    }
+  ]
+}

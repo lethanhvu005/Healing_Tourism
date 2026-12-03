@@ -163,7 +163,11 @@ REST_FRAMEWORK = {
     },
 }
 
+from config.schema_extras import APPEND_PATHS
+
 SPECTACULAR_SETTINGS = {
+    'APPEND_PATHS': APPEND_PATHS,
+    'POSTPROCESSING_HOOKS': ['drf_spectacular.hooks.postprocess_schema_enums', 'config.schema_extras.add_problem_responses'],
     'ENUM_NAME_OVERRIDES': {
         'SupportTicketStatus': ['OPEN', 'IN_PROGRESS', 'CLOSED'],
         'BookingStatus': 'apps.booking.models.BookingStatus.choices',

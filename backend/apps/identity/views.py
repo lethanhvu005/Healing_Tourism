@@ -1,3 +1,5 @@
+from apps.identity import schemas as api_schemas
+from config.schema_helpers import StatusResponse
 from django.contrib.auth import login, logout
 from django.db import transaction
 from config.exceptions import DomainError
@@ -40,7 +42,7 @@ from config.middleware import get_correlation_id
 class CsrfTokenView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(summary="Issue CSRF token for SPA session authentication")
+    @extend_schema(summary='Issue CSRF token for SPA session authentication', responses=api_schemas.Csrf)
     def get(self, request: Request) -> Response:
         token = get_token(request)
         return Response({"csrfToken": token, "csrf_token": token})
@@ -52,7 +54,7 @@ class RegisterView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth_register"
 
-    @extend_schema(request=RegisterRequestSerializer, responses={201: UserMeSerializer})
+    @extend_schema(request=RegisterRequestSerializer, responses={201: api_schemas.UserEnvelope})
     def post(self, request: Request) -> Response:
         serializer = RegisterRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -79,7 +81,7 @@ class LoginView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth_login"
 
-    @extend_schema(request=LoginRequestSerializer, responses={200: UserMeSerializer})
+    @extend_schema(request=LoginRequestSerializer, responses=api_schemas.LoginEnvelope)
     def post(self, request: Request) -> Response:
         serializer = LoginRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -105,7 +107,7 @@ class LoginView(APIView):
 class LogoutView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(summary="Revoke session and clear cookies")
+    @extend_schema(summary='Revoke session and clear cookies', request=None, responses=StatusResponse)
     def post(self, request: Request) -> Response:
         if request.user and request.user.is_authenticated:
             AuditLog.objects.create(
@@ -122,12 +124,12 @@ class LogoutView(APIView):
 class MeView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
-    @extend_schema(responses={200: UserMeSerializer})
+    @extend_schema(responses=api_schemas.UserEnvelope)
     def get(self, request: Request) -> Response:
         payload = UserMeSerializer(request.user).data
         return Response({"data": payload, **payload})
 
-    @extend_schema(request=ProfilePatchSerializer, responses={200: UserMeSerializer})
+    @extend_schema(request=ProfilePatchSerializer, responses=api_schemas.UserEnvelope)
     @transaction.atomic
     def patch(self, request: Request) -> Response:
         user = User.objects.select_for_update().get(pk=request.user.pk)
@@ -167,7 +169,7 @@ class MeView(APIView):
 class DeleteAccountRequestView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
-    @extend_schema(request=DeleteAccountRequestSerializer)
+    @extend_schema(request=DeleteAccountRequestSerializer, responses=api_schemas.DeletionEnvelope)
     def post(self, request: Request) -> Response:
         serializer = DeleteAccountRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -184,7 +186,7 @@ class DeleteAccountRequestView(APIView):
 class PrivacyExportView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
-    @extend_schema(summary="Export personal data and booking history for account owner")
+    @extend_schema(summary='Export personal data and booking history for account owner', responses=api_schemas.ExportEnvelope)
     def get(self, request: Request) -> Response:
         from apps.booking.models import Booking
         from apps.content.models import Review
@@ -255,7 +257,7 @@ class MfaEnrollView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'auth_mfa'
 
-    @extend_schema(summary="Generate TOTP secret and otpauth URI for MFA enrollment")
+    @extend_schema(summary='Generate TOTP secret and otpauth URI for MFA enrollment', request=None, responses=api_schemas.MfaEnrollment)
     @transaction.atomic
     def post(self, request: Request) -> Response:
         user = User.objects.select_for_update().get(pk=request.user.pk)
@@ -290,7 +292,7 @@ class MfaVerifyView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth_mfa"
 
-    @extend_schema(request=MfaVerifyRequestSerializer, summary="Verify TOTP code to complete MFA challenge")
+    @extend_schema(request=MfaVerifyRequestSerializer, summary='Verify TOTP code to complete MFA challenge', responses=api_schemas.MfaVerified)
     @transaction.atomic
     def post(self, request: Request) -> Response:
         serializer = MfaVerifyRequestSerializer(data=request.data)

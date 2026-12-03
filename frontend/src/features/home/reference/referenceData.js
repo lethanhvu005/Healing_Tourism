@@ -11,7 +11,7 @@ export function toCard(t){return {
  image:safeImageUrl(t.coverImage?.url||t.destination.heroImageUrl),fallbackGrad:'linear-gradient(135deg,#157A74,#0F2419)',
  description:t.summary,highlights:(t.packages?.[0]?.benefits||[])
 };}
-export function hydrateReference(root,data,cards,map){
+export function hydrateReference(root,data,cards){
  const brand=data.siteEntries?.find(row=>row.slug==='brand');
  const footer=data.siteEntries?.find(row=>row.slug==='footer');
  const footerBrand=root.querySelector('footer a span.font-display');
@@ -23,7 +23,7 @@ export function hydrateReference(root,data,cards,map){
    const tag={heading:'h3',quote:'blockquote',bullet:'p',link:'a'}[block.type]||'p';
    const element=globalThis.document.createElement(tag);
    element.textContent=block.text;
-   if(block.type==='link'&&typeof block.url==='string'&&(/^(\/[^/\\]|\/$|https:\/\/)/.test(block.url))&&!/[\\\u0000-\u0020]/.test(block.url))element.setAttribute('href',block.url);
+   if(block.type==='link'&&typeof block.url==='string'&&(/^(\/[^/\\]|\/$|https:\/\/)/.test(block.url))&&!block.url.includes('\\')&&![...block.url].some(char=>char.charCodeAt(0)<=32))element.setAttribute('href',block.url);
    footerCopy.parentElement.append(element);
   });
  }

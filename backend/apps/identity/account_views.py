@@ -1,3 +1,5 @@
+from apps.identity import schemas as api_schemas
+from config.schema_helpers import StatusResponse, DetailResponse
 from io import BytesIO
 from PIL import Image, UnidentifiedImageError
 from django.contrib.auth import logout
@@ -38,7 +40,7 @@ class AccountActionRequestView(APIView):
     throttle_scope = 'auth_recovery'
     purpose = 'RESET'
 
-    @extend_schema(request=EmailRequest)
+    @extend_schema(request=EmailRequest, responses={202: DetailResponse})
     def post(self, request):
         data = EmailRequest(data=request.data)
         data.is_valid(raise_exception=True)
@@ -53,7 +55,7 @@ class AccountActionConsumeView(APIView):
     throttle_scope = 'auth_recovery'
     purpose = 'RESET'
 
-    @extend_schema(request=TokenRequest)
+    @extend_schema(request=TokenRequest, responses=StatusResponse)
     def post(self, request):
         data = TokenRequest(data=request.data)
         data.is_valid(raise_exception=True)
@@ -70,7 +72,7 @@ class PasswordChangeView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'auth_recovery'
 
-    @extend_schema(request=PasswordRequest)
+    @extend_schema(request=PasswordRequest, responses=StatusResponse)
     def post(self, request):
         data = PasswordRequest(data=request.data)
         data.is_valid(raise_exception=True)
@@ -82,6 +84,7 @@ class PasswordChangeView(APIView):
 class AvatarView(APIView):
     permission_classes = [IsAuthenticatedUser]
 
+    @extend_schema(responses={(200, 'image/jpeg'): bytes, 404: None})
     def get(self, request):
         avatar = ProfileAvatar.objects.filter(user=request.user).first()
         if not avatar:
@@ -90,6 +93,7 @@ class AvatarView(APIView):
         response['Cache-Control'] = 'private, no-store'
         return response
 
+    @extend_schema(request={'multipart/form-data': api_schemas.AvatarInput}, responses=api_schemas.Avatar)
     @transaction.atomic
     def post(self, request):
         user = User.objects.select_for_update().get(pk=request.user.pk)

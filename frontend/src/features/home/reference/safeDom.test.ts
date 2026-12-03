@@ -3,7 +3,7 @@ import { dom, safeImageUrl, mountReferenceShell } from './safeDom';
 
 describe('Home DOM trust boundary', () => {
   it('inserts API HTML as literal text and quoted attributes without creating elements', () => {
-    const attack = '\"><img src=x onerror=alert(1)><script>alert(2)</script>&amp;';
+    const attack = '"><img src=x onerror=alert(1)><script>alert(2)</script>&amp;';
     const fragment = dom`<article title="${attack}"><h3>${attack}</h3><p>${attack}</p></article>`;
     expect(fragment.querySelector('h3')!.textContent).toBe(attack);
     expect(fragment.querySelector('p')!.textContent).toBe(attack);

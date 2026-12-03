@@ -17,6 +17,7 @@ import re
 import sys
 import subprocess
 import unittest
+from verify_prototypes import verify as verify_prototypes
 from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -86,19 +87,21 @@ class BaselineQATestSuite(unittest.TestCase):
             "assets/tea-hills-bg.jpg",
         ]
         missing = [f for f in required_files if not (ROOT / f).exists()]
-        status = "PASS" if not missing else "FAIL"
+        hash_failures = verify_prototypes(ROOT)
+        status = "PASS" if not missing and not hash_failures else "FAIL"
         QAResultCollector.record(
             test_id="QA-GOV-01",
             category="Governance & Golden Prototype",
             srs_ref="ADR-004 / Rule 00",
             title="Bảo toàn toàn bộ 11 file giao diện prototype gốc và SRS.docx tại root",
             expected="11/11 file gốc tồn tại nguyên vẹn làm chuẩn đối chiếu thị giác (Visual Golden Reference)",
-            actual=f"{len(required_files) - len(missing)}/{len(required_files)} file tồn tại (Missing: {missing})",
+            actual=f"{len(required_files) - len(missing)}/{len(required_files)} files; SHA-256 mismatches: {hash_failures}; missing: {missing}",
             status=status,
-            severity="CRITICAL" if missing else "INFO",
+            severity="CRITICAL" if missing or hash_failures else "INFO",
             evidence="index.html, index_bottom.html, styles.css, background.jpg, SRS.docx, assets/*",
         )
         self.assertEqual(missing, [], f"Thiếu file prototype gốc: {missing}")
+        self.assertEqual(hash_failures, [], 'Prototype content differs from the fixed SHA-256 baseline')
 
     def test_02_agent_governance_and_skills_integrity(self):
         """[QG-A / ADR-006] Kiểm tra cấu trúc 10 Rules, >=23 Skills, 4 Official Custom Agents và >=5 Context files."""
@@ -457,8 +460,9 @@ if __name__ == "__main__":
         "architecture": "Django 5.2 LTS + DRF + ReactJS/Vite/TypeScript + PostgreSQL 16 (ADR-007 / ADR-008)",
         "branch": subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip(),
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "working_tree_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()),
         "total_tests": result.testsRun,
-        "passed": result.testsRun - len(result.failures) - len(result.errors),
+        "passed": result.testsRun - len(result.failures) - len(result.errors) - len(result.skipped),
         "failed": len(result.failures),
         "errors": len(result.errors),
         "skipped": len(result.skipped),

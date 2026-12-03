@@ -1,3 +1,6 @@
+from apps.content import schemas as api_schemas
+from config.schema_helpers import StatusResponse, IdStatusResponse
+from config.schema_parameters import PAGES, CONTENT_PARAMETERS
 import uuid
 from django.db import transaction
 from django.db.models import Prefetch
@@ -34,7 +37,7 @@ def entry_data(row):
 
 class ContentView(APIView):
     permission_classes = [AllowAny]
-    @extend_schema(responses=dict)
+    @extend_schema(responses=api_schemas.Entries, parameters=CONTENT_PARAMETERS)
     def get(self, request, slug=None):
         qs = ContentEntry.objects.filter(status='PUBLISHED').select_related('category')
         if slug:
@@ -56,7 +59,7 @@ class ContentView(APIView):
 
 class ContentCategoriesView(APIView):
     permission_classes = [AllowAny]
-    @extend_schema(responses=dict)
+    @extend_schema(responses=api_schemas.Categories, parameters=PAGES)
     def get(self, request):
         qs = ContentCategory.objects.filter(contententry__status='PUBLISHED', contententry__kind='POST').distinct().order_by('name', 'id')
         pager = BoundedPageNumberPagination()
@@ -65,7 +68,7 @@ class ContentCategoriesView(APIView):
 
 class ContentAssetView(APIView):
     permission_classes = [AllowAny]
-    @extend_schema(responses={(200, 'image/png'): bytes})
+    @extend_schema(responses={(200, mime): bytes for mime in ('image/jpeg', 'image/png', 'image/webp')})
     def get(self, request, pk):
         row = ContentAsset.objects.filter(pk=pk, entries__status='PUBLISHED').first()
         if not row:
@@ -76,7 +79,7 @@ class ContentAssetView(APIView):
         return response
 
 
-@extend_schema_view(get=extend_schema(operation_id='content_entry_detail'))
+@extend_schema_view(get=extend_schema(operation_id='content_entry_detail', responses=api_schemas.Entry, parameters=CONTENT_PARAMETERS[-2:-1]))
 class ContentDetailView(ContentView):
     pass
 
@@ -101,7 +104,7 @@ class ReviewInput(serializers.Serializer):
 
 class ReviewListView(APIView):
     permission_classes = [AllowAny]
-    @extend_schema(responses=dict)
+    @extend_schema(responses=api_schemas.Reviews, parameters=PAGES)
     def get(self, request, slug):
         if not public_tours().filter(slug=slug).exists():
             missing()
@@ -116,7 +119,7 @@ class ReviewCreateView(APIView):
     permission_classes = [IsAuthenticatedUser]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'community_write'
-    @extend_schema(request=ReviewInput, responses=dict)
+    @extend_schema(request={'application/json': ReviewInput, 'multipart/form-data': api_schemas.ReviewUpload}, responses={201: IdStatusResponse})
     @transaction.atomic
     def post(self, request):
         form = ReviewInput(data=request.data)
@@ -145,7 +148,7 @@ class ReviewReportView(APIView):
     permission_classes = [IsAuthenticatedUser]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'community_write'
-    @extend_schema(request=TextInput, responses=dict)
+    @extend_schema(request=TextInput, responses={202: StatusResponse})
     def post(self, request, pk):
         form = TextInput(data=request.data); form.is_valid(raise_exception=True)
         review = reviews_public().filter(pk=pk).first()
@@ -157,7 +160,7 @@ class ReviewReportView(APIView):
 
 class ReviewReplyView(APIView):
     permission_classes = [IsPartnerUser]
-    @extend_schema(request=TextInput, responses=dict)
+    @extend_schema(request=TextInput, responses=StatusResponse)
     @transaction.atomic
     def post(self, request, pk):
         form = TextInput(data=request.data); form.is_valid(raise_exception=True)
@@ -178,7 +181,7 @@ class ReviewReplyView(APIView):
 
 class ReviewImageView(APIView):
     permission_classes = [AllowAny]
-    @extend_schema(responses={(200, 'image/png'): bytes})
+    @extend_schema(responses={(200, mime): bytes for mime in ('image/jpeg', 'image/png', 'image/webp')})
     def get(self, request, pk):
         image = ReviewImage.objects.filter(pk=pk, review__in=reviews_public()).first()
         if not image and request.user.is_authenticated and request.user.role in ('ADMIN', 'SUPER_ADMIN'):
@@ -195,7 +198,7 @@ class ReviewImageView(APIView):
 class InboxView(APIView):
     permission_classes = [IsAuthenticatedUser]
     http_method_names = ['get', 'head', 'options']
-    @extend_schema(responses=dict)
+    @extend_schema(responses=api_schemas.Inbox, parameters=PAGES)
     def get(self, request, pk=None):
         qs = NotificationOutbox.objects.filter(recipient_user=request.user).exclude(event_type='ACCOUNT_ACTION').order_by('-created_at', 'id')
         if pk:
@@ -205,7 +208,7 @@ class InboxView(APIView):
         return pager.get_paginated_response([{'id': str(r.pk), 'event': r.event_type, 'read': bool(r.read_at),
             'emailStatus': r.status, 'createdAt': r.created_at.isoformat(),
             'bookingId': r.payload_jsonb.get('bookingId'), 'ticketId': r.payload_jsonb.get('ticketId')} for r in rows])
-    @extend_schema(request=None, responses=dict)
+    @extend_schema(request=None, responses=StatusResponse)
     def post(self, request, pk=None):
         if not NotificationOutbox.objects.filter(pk=pk, recipient_user=request.user).update(read_at=timezone.now()):
             missing()
@@ -232,7 +235,7 @@ class NewsletterView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'community_write'
-    @extend_schema(request=NewsletterInput, responses=dict)
+    @extend_schema(request=NewsletterInput, responses={202: api_schemas.Newsletter})
     @transaction.atomic
     def post(self, request):
         form = NewsletterInput(data=request.data); form.is_valid(raise_exception=True)
@@ -252,7 +255,7 @@ class NewsletterTokenView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'community_write'
-    @extend_schema(request=NewsletterTokenInput, responses=dict)
+    @extend_schema(request=NewsletterTokenInput, responses=StatusResponse)
     def post(self, request):
         form = NewsletterTokenInput(data=request.data); form.is_valid(raise_exception=True)
         row = consume_newsletter(form.validated_data['token'], form.validated_data['action'])

@@ -1,5 +1,8 @@
 from apps.catalog.safety import destination_verified, safety_verified
 from typing import Any
+from drf_spectacular.utils import extend_schema_field
+from apps.catalog import schema_fields
+from apps.inventory.serializers import TourDepartureSerializer
 
 from rest_framework import serializers
 from apps.booking.pricing import unit_prices
@@ -28,17 +31,17 @@ class DestinationSerializer(serializers.ModelSerializer):
         data["is_verified_safe"] = destination_verified(instance)
         return data
 
-    def get_isVerifiedSafe(self, obj):
+    def get_isVerifiedSafe(self, obj) -> bool:
         return destination_verified(obj)
 
-    def get_openTourCount(self, obj):
+    def get_openTourCount(self, obj) -> int:
         from apps.catalog.discovery import public_tours
         from apps.inventory.services import bookable_departures
         from django.db.models import F
         departures = bookable_departures().filter(max_capacity__gt=F('confirmed_seats') + F('active_hold_seats'))
         return public_tours().filter(destination=obj, pk__in=departures.values('tour_id')).count()
 
-    def get_isSafetyVerifiedPoi(self, obj):
+    def get_isSafetyVerifiedPoi(self, obj) -> bool:
         return destination_verified(obj)
 
     class Meta:
@@ -222,6 +225,7 @@ class TourListSerializer(serializers.ModelSerializer):
             "nextOpenDeparture",
         ]
 
+    @extend_schema_field(schema_fields.SafetySummary)
     def get_safetySummary(self, obj: Tour) -> dict[str, Any]:
         verified = safety_verified(obj)
         return {
@@ -232,6 +236,7 @@ class TourListSerializer(serializers.ModelSerializer):
             "organizerVerified": verified,
         }
 
+    @extend_schema_field(schema_fields.CoverImage)
     def get_coverImage(self, obj: Tour) -> dict[str, Any]:
         img = obj.images.first()
         if img:
@@ -248,6 +253,7 @@ class TourListSerializer(serializers.ModelSerializer):
             "height": 800,
         }
 
+    @extend_schema_field(schema_fields.NextDeparture(allow_null=True))
     def get_nextOpenDeparture(self, obj: Tour) -> dict[str, Any] | None:
         from apps.inventory.services import bookable_departures
         dep = bookable_departures().filter(tour=obj).order_by("start_date").first()
@@ -301,6 +307,7 @@ class TourDetailSerializer(TourListSerializer):
             "departures",
         ]
 
+    @extend_schema_field(schema_fields.TourPartner)
     def get_partner(self, obj: Tour) -> dict[str, Any]:
         return {
             "id": str(obj.partner.id),
@@ -310,6 +317,7 @@ class TourDetailSerializer(TourListSerializer):
             "verificationStatus": obj.partner.verification_status,
         }
 
+    @extend_schema_field(schema_fields.SafetyRequirements)
     def get_safetyRequirements(self, obj: Tour) -> dict[str, Any]:
         sr = getattr(obj, "safety_requirement", None)
         return {
@@ -326,6 +334,7 @@ class TourDetailSerializer(TourListSerializer):
             "medicalDisclaimer": sr.medical_disclaimer if sr else "",
         }
 
+    @extend_schema_field(TourDepartureSerializer(many=True))
     def get_departures(self, obj: Tour) -> list[dict[str, Any]]:
         from apps.inventory.serializers import TourDepartureSerializer
 

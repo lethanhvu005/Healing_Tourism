@@ -1,106 +1,355 @@
-# REQUIREMENTS TRACEABILITY MATRIX (RTM) — HEALING TOURISM
+# Ma trận truy vết Healing Tourism
 
-> Current implementation supplement (2026-12-01): [26 PAGE route/phase/issue mapping and catalog evidence](ISSUE-9-CATALOG-DISCOVERY.md), [account/privacy evidence](ISSUE-8-ACCOUNT-PRIVACY.md), [payment remaining work](ISSUE-7-PAYMENT-STATUS.md). Historical Prototype/Planned rows below describe the initial design baseline and are superseded by these verified, scoped checkpoints. Full 42 FR/8 NFR/16 TC reconciliation remains issue #13; no blanket DONE claim.
+Cập nhật: 2026-12-03. Nguồn dữ liệu: [traceability.json](traceability.json). Sinh lại bằng `python tests/verify_traceability.py --write`.
 
-> **Đối chiếu toàn diện**: 42 Yêu cầu chức năng (`FR-01`..`FR-42`), 8 Yêu cầu phi chức năng (`NFR-01`..`NFR-08`), 26 Trang (`PAGE-01`..`PAGE-26`) và 16 Kịch bản kiểm thử bắt buộc (`TC-01`..`TC-16`) từ `SRS.docx`.
+**E1 — bằng chứng CI đã xác minh:** SHA `0b61b1e8ef139c92ef987497249241ff9bac1cbf`, [run](https://github.com/lethanhvu005/Healing_Tourism/actions/runs/46846483732); `pytest` 121, `npm run test` 17, Playwright 32 (31 có dữ liệu + 1 DB trống), QA baseline 10; các lệnh exit 0, không job skipped.
 
----
+`IMPLEMENTED_SCOPE`/`VERIFIED_SCOPE` chỉ mô tả phạm vi ứng dụng và assertions bên dưới tại E1. Không đồng nghĩa toàn bộ SRS/production đã đạt. `PARTIAL` và `MISSING` là phần còn thiếu. `LOCAL_NEW` thuộc thay đổi #13, chưa dùng E1 để chứng nhận; bằng chứng commit mới ghi ở issue #13.
 
-> Checkpoint 2026-12-02: PAGE-26 / FR-32..36, FR-40..41 đã có `/management` và operations API, xem [ISSUE-11-OPERATIONS-STATUS.md](ISSUE-11-OPERATIONS-STATUS.md). Trạng thái PARTIAL vì đổi lịch/provider refund còn ở #7. Bảng lịch sử phía dưới không thay thế bằng chứng checkpoint này.
+Test backend dùng PostgreSQL; browser dùng Django thật trừ những test chủ động chặn/tiêm phản hồi để kiểm tra lỗi, XSS hoặc carousel. Vitest là unit/component với mock. Payment provider và email locmem là boundary tổng hợp, không phải giao dịch/email production.
 
-## 1. Ma Trận Truy Vết 26 Trang Độc Lập (`PAGE-01` → `PAGE-26` — SRS Section 4)
+## 42 yêu cầu chức năng
 
-Checkpoint issue #10 (2026-12-02): PAGE-19..24 đã có route CMS độc lập, DB publication/SEO, moderation review, ticket thread, inbox và newsletter double opt-in. Chi tiết code, quyền, dữ liệu và test ở [ISSUE-10-CONTENT-COMMUNITY.md](ISSUE-10-CONTENT-COMMUNITY.md). SMTP/hosting production vẫn thuộc #14; đổi lịch/tài chính provider thuộc #7. Các nhãn Prototype/Planned bên dưới là bảng lịch sử và chưa phải bằng chứng runtime hiện tại.
+| ID | Yêu cầu | Nhóm bằng chứng | Trạng thái | Giới hạn |
+|---|---|---|---|---|
+| FR-01 | Header và Navigation | [HOME](#home) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-02 | Hero Banner | [CMS](#cms) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-03 | Công cụ tìm kiếm tour | [CATALOG](#catalog) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-04 | Danh mục trải nghiệm | [CATALOG](#catalog) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-05 | Tour nổi bật | [CATALOG](#catalog) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-06 | Điểm đến nổi bật | [CATALOG](#catalog) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-07 | Nội dung bổ sung trang chủ | [CMS](#cms) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-08 | Danh sách tour (Grid/List) | [CATALOG](#catalog) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-09 | Bộ lọc nâng cao (URL-synced) | [CATALOG](#catalog) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-10 | Sắp xếp tour (6 tiêu chí) | [CATALOG](#catalog) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-11 | Chi tiết tour & điều kiện an toàn | [TOUR](#tour) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-12 | Bản đồ điểm đến đã xác minh | [TOUR](#tour) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-13 | Gợi ý tour liên quan | [TOUR](#tour) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-14 | Quản lý lịch khởi hành | [INVENTORY](#inventory) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-15 | Quản lý gói dịch vụ | [PRICING](#pricing) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-16 | Quy trình đặt tour đầu-cuối | [BOOKING](#booking) | PARTIAL | Checkout/hold đã kiểm chứng; chưa nghiệm thu payment sandbox thật (#7). |
+| FR-17 | Kiểm soát số lượng chỗ & TTL Hold | [INVENTORY](#inventory) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-18 | Thông tin khách & người giám hộ | [BOOKING](#booking) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-19 | Tính giá VND tại máy chủ & Snapshot | [PRICING](#pricing) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-20 | Máy trạng thái đơn đặt tour | [PAYMENT](#payment) | PARTIAL | State machine đã kiểm chứng nội bộ; đổi lịch/thu chênh lệch còn thiếu. |
+| FR-21 | Phương thức thanh toán (QR/Online/Cọc) | [PAYMENT](#payment) | PARTIAL | Adapter VNPay có kiểm thử chữ ký; cấu hình merchant/IPN thật chưa có. |
+| FR-22 | Xử lý giao dịch & Webhook HMAC | [PAYMENT](#payment) | PARTIAL | HMAC và IPN dùng dữ liệu ký tổng hợp trong test, chưa giao dịch sandbox thật. |
+| FR-23 | Hủy tour và hoàn tiền | [PAYMENT](#payment) | PARTIAL | Hủy và trần yêu cầu refund có test; provider query/refund chưa triển khai. |
+| FR-24 | Xác nhận đặt tour & Mã QR | [PAYMENT](#payment) | PARTIAL | Có trang xác nhận từ server; QR và nghiệm thu xác nhận đầy đủ còn thiếu. |
+| FR-25 | Authentication | [ACCOUNT](#account) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-26 | Hồ sơ cá nhân & Quyền riêng tư | [ACCOUNT](#account) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-27 | Quản lý đơn đặt tour của khách | [BOOKING](#booking) | PARTIAL | Danh sách/detail có dữ liệu thật; đổi lịch chưa có. |
+| FR-28 | Tour yêu thích | [FAVORITES](#favorites) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-29 | Review và Rating xác thực | [REVIEW](#review) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-30 | Thông báo In-app & Email Outbox | [NOTIFICATIONS](#notifications) | PARTIAL | In-app/outbox/locmem đã kiểm chứng; SMTP production chưa nghiệm thu. |
+| FR-31 | Chăm sóc khách hàng & Support Ticket | [SUPPORT](#support) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-32 | Admin Dashboard thống kê thực | [OPERATIONS](#operations) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-33 | Admin Quản lý tour & kiểm duyệt | [CATALOG_ADMIN](#catalog_admin) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-34 | Admin Quản lý điểm đến & danh mục | [CATALOG_ADMIN](#catalog_admin) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-35 | Admin Quản lý đơn hàng & hoàn tiền | [OPERATIONS](#operations) | PARTIAL | Confirm/cancel/start/complete có kiểm tra; đổi lịch và provider refund phụ thuộc #7. |
+| FR-36 | Admin Quản lý khách hàng | [OPERATIONS](#operations) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-37 | Admin Quản lý đối tác & đối soát | [PARTNER](#partner) | PARTIAL | Model/view chưa nối router; chưa có portal/settlement workflow. |
+| FR-38 | Admin Quản lý khuyến mãi (Voucher) | [PRICING](#pricing) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-39 | CMS Quản lý nội dung & SEO | [CMS](#cms) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-40 | Báo cáo và xuất dữ liệu CSV/Excel | [OPERATIONS](#operations) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-41 | Phân quyền RBAC và Nhật ký Audit | [ACCESS](#access) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
+| FR-42 | Partner Portal (Multi-tenant) | [PARTNER](#partner) | PARTIAL | Chưa có route /partner hoặc E2E Marketplace. |
 
-| Mã Trang | Tên Trang | Route URL | Vai trò truy cập | Yêu cầu FR liên quan | Thiết kế (Phase 04) | Triển khai Code (Phase 07) | Trạng thái hiện tại |
-| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| `PAGE-01` | Trang chủ | `/` | Public (`GUEST`+) | `FR-01`..`FR-07` | `TASK-0401` | `TASK-0701` | Prototype (`index.html`, `index_bottom.html`) |
-| `PAGE-02` | Khám phá | `/explore` | Public (`GUEST`+) | `FR-04`, `FR-06`, `FR-12` | `TASK-0401` | `TASK-0701` | Prototype section (`#explore`) |
-| `PAGE-03` | Danh sách tour | `/tours` | Public (`GUEST`+) | `FR-08`, `FR-09`, `FR-10` | `TASK-0401` | `TASK-0701` | Planned Multi-page Route |
-| `PAGE-04` | Chi tiết tour | `/tours/[slug]` | Public (`GUEST`+) | `FR-11`, `FR-12`, `FR-13`, `FR-14`, `FR-15` | `TASK-0401` | `TASK-0701` | Planned Multi-page Route |
-| `PAGE-05` | Danh sách điểm đến | `/destinations` | Public (`GUEST`+) | `FR-06`, `FR-34` | `TASK-0401` | `TASK-0701` | Prototype section (`#destinations`) |
-| `PAGE-06` | Chi tiết điểm đến | `/destinations/[slug]` | Public (`GUEST`+) | `FR-06`, `FR-12` | `TASK-0401` | `TASK-0701` | Prototype modal (`#destination-modal`) |
-| `PAGE-07` | Danh mục trải nghiệm | `/activities` | Public (`GUEST`+) | `FR-04`, `FR-34` | `TASK-0401` | `TASK-0701` | Prototype section (`#experiences`) |
-| `PAGE-08` | Chi tiết danh mục | `/activities/[slug]` | Public (`GUEST`+) | `FR-04`, `FR-08` | `TASK-0401` | `TASK-0701` | Planned Multi-page Route |
-| `PAGE-09` | Tìm kiếm | `/search` | Public (`GUEST`+) | `FR-03`, `FR-08`, `FR-09`, `FR-10` | `TASK-0401` | `TASK-0701` | Planned Multi-page Route |
-| `PAGE-10` | Đặt tour | `/checkout` | `CUSTOMER`+ | `FR-16`, `FR-17`, `FR-18`, `FR-19` | `TASK-0401` | `TASK-0703` | Prototype mock (`#planner-modal` - cần thay bằng server logic) |
-| `PAGE-11` | Thanh toán | `/payment` | `CUSTOMER`+ | `FR-21`, `FR-22` | `TASK-0401` | `TASK-0704` | Planned Multi-page Route |
-| `PAGE-12` | Kết quả đặt tour | `/booking-confirmation` | `CUSTOMER`+ | `FR-20`, `FR-24` | `TASK-0401` | `TASK-0704` | Planned Multi-page Route |
-| `PAGE-13` | Đơn đặt tour | `/my-bookings` | `CUSTOMER`+ | `FR-20`, `FR-27` | `TASK-0401` | `TASK-0705` | Planned Multi-page Route |
-| `PAGE-14` | Chi tiết đơn hàng | `/my-bookings/[id]` | `CUSTOMER` (Owner) | `FR-23`, `FR-24`, `FR-27` | `TASK-0401` | `TASK-0705` | Planned Multi-page Route |
-| `PAGE-15` | Danh sách yêu thích | `/favorites` | `CUSTOMER`+ | `FR-28` | `TASK-0401` | `TASK-0702` | Planned Multi-page Route |
-| `PAGE-16` | Hồ sơ cá nhân | `/profile` | `CUSTOMER`+ | `FR-26` | `TASK-0401` | `TASK-0702` | Planned Multi-page Route |
-| `PAGE-17` | Đăng nhập | `/login` | Public (`GUEST`) | `FR-25` | `TASK-0401` | `TASK-0702` | Planned Multi-page Route |
-| `PAGE-18` | Đăng ký | `/register` | Public (`GUEST`) | `FR-25` | `TASK-0401` | `TASK-0702` | Planned Multi-page Route |
-| `PAGE-19` | Cẩm nang du lịch | `/blog` | Public (`GUEST`+) | `FR-07`, `FR-39` | `TASK-0401` | `TASK-0706` | Planned Multi-page Route |
-| `PAGE-20` | Chi tiết bài viết | `/blog/[slug]` | Public (`GUEST`+) | `FR-07`, `FR-39` | `TASK-0401` | `TASK-0706` | Planned Multi-page Route |
-| `PAGE-21` | Liên hệ | `/contact` | Public (`GUEST`+) | `FR-31`, `FR-39` | `TASK-0401` | `TASK-0706` | Prototype section (`#contact`) |
-| `PAGE-22` | Giới thiệu | `/about` | Public (`GUEST`+) | `FR-07`, `FR-39` | `TASK-0401` | `TASK-0706` | Prototype section (`#about`) |
-| `PAGE-23` | Câu hỏi thường gặp | `/faq` | Public (`GUEST`+) | `FR-31`, `FR-39` | `TASK-0401` | `TASK-0706` | Planned Multi-page Route |
-| `PAGE-24` | Chính sách | `/policies` | Public (`GUEST`+) | `FR-11`, `FR-23`, `FR-39`, `NFR-08` | `TASK-0401` | `TASK-0706` | Planned Multi-page Route |
-| `PAGE-25` | Khu vực đối tác | `/partner` | `PARTNER` (Verified) | `FR-37`, `FR-42` | `TASK-0401` | `TASK-0707` | Planned Multi-page Route (Phase 3 P2) |
-| `PAGE-26` | Khu vực quản trị | `/admin` | `STAFF`, `ADMIN`, `SUPER_ADMIN` | `FR-32`..`FR-41` | `TASK-0401` | `TASK-0705` | Planned Multi-page Route |
+## 26 trang
 
----
+| ID | Trang | Route thực tế | Nhóm | Trạng thái |
+|---|---|---|---|---|
+| PAGE-01 | Trang chủ | `/` | [HOME](#home) | IMPLEMENTED_SCOPE |
+| PAGE-02 | Khám phá | `/explore` | [CATALOG](#catalog) | IMPLEMENTED_SCOPE |
+| PAGE-03 | Danh sách tour | `/tours` | [CATALOG](#catalog) | IMPLEMENTED_SCOPE |
+| PAGE-04 | Chi tiết tour | `/tours/:slug` | [TOUR](#tour) | IMPLEMENTED_SCOPE |
+| PAGE-05 | Danh sách điểm đến | `/destinations` | [CATALOG](#catalog) | IMPLEMENTED_SCOPE |
+| PAGE-06 | Chi tiết điểm đến | `/destinations/:slug` | [CATALOG](#catalog) | IMPLEMENTED_SCOPE |
+| PAGE-07 | Danh mục trải nghiệm | `/activities` | [CATALOG](#catalog) | IMPLEMENTED_SCOPE |
+| PAGE-08 | Chi tiết danh mục | `/activities/:slug` | [CATALOG](#catalog) | IMPLEMENTED_SCOPE |
+| PAGE-09 | Tìm kiếm | `/search` | [CATALOG](#catalog) | IMPLEMENTED_SCOPE |
+| PAGE-10 | Đặt tour | `/checkout` | [BOOKING](#booking) | IMPLEMENTED_SCOPE |
+| PAGE-11 | Thanh toán | `/payment/:bookingId` | [PAYMENT](#payment) | PARTIAL |
+| PAGE-12 | Kết quả đặt tour | `/bookings/:bookingId/confirmation` | [PAYMENT](#payment) | PARTIAL |
+| PAGE-13 | Đơn đặt tour | `/my-bookings` | [BOOKING](#booking) | IMPLEMENTED_SCOPE |
+| PAGE-14 | Chi tiết đơn hàng | `/my-bookings/:bookingId` | [BOOKING](#booking) | PARTIAL |
+| PAGE-15 | Danh sách yêu thích | `/favorites` | [FAVORITES](#favorites) | IMPLEMENTED_SCOPE |
+| PAGE-16 | Hồ sơ cá nhân | `/profile` | [ACCOUNT](#account) | IMPLEMENTED_SCOPE |
+| PAGE-17 | Đăng nhập | `/login` | [ACCOUNT](#account) | IMPLEMENTED_SCOPE |
+| PAGE-18 | Đăng ký | `/register` | [ACCOUNT](#account) | IMPLEMENTED_SCOPE |
+| PAGE-19 | Cẩm nang du lịch | `/blog` | [CMS](#cms) | IMPLEMENTED_SCOPE |
+| PAGE-20 | Chi tiết bài viết | `/blog/:slug` | [CMS](#cms) | IMPLEMENTED_SCOPE |
+| PAGE-21 | Liên hệ | `/contact` | [SUPPORT](#support) | IMPLEMENTED_SCOPE |
+| PAGE-22 | Giới thiệu | `/about` | [CMS](#cms) | IMPLEMENTED_SCOPE |
+| PAGE-23 | Câu hỏi thường gặp | `/faq` | [CMS](#cms) | IMPLEMENTED_SCOPE |
+| PAGE-24 | Chính sách | `/policies` | [CMS](#cms) | IMPLEMENTED_SCOPE |
+| PAGE-25 | Khu vực đối tác | `/partner (not mounted)` | [PARTNER](#partner) | MISSING |
+| PAGE-26 | Khu vực quản trị | `/management; /admin/` | [OPERATIONS](#operations) | PARTIAL |
 
-## 2. Ma Trận Truy Vết 42 Yêu Cầu Chức Năng (`FR-01` → `FR-42`)
+## 8 yêu cầu phi chức năng
 
-| Mã FR | Tên yêu cầu (SRS) | Phân hệ (Module) | Ưu tiên | Bảng DB chính (Phase 03) | API Endpoint chính (Phase 05) | Kịch bản Test | Trạng thái |
-| :---: | :--- | :--- | :---: | :--- | :--- | :--- | :---: |
-| `FR-01` | Header và Navigation | `catalog` / UI | P0 | `banners`, `posts` | `GET /api/v1/cms/navigation` | `QG-E` | Specifying |
-| `FR-02` | Hero Banner | `content` / UI | P0 | `banners` | `GET /api/v1/cms/banners` | `QG-E` | Prototype + Specifying |
-| `FR-03` | Công cụ tìm kiếm tour | `catalog` | P0 | `tours`, `destinations`, `tour_departures` | `GET /api/v1/tours/search` | `TC-01` | Specifying |
-| `FR-04` | Danh mục trải nghiệm | `catalog` | P0 | `activities`, `tour_activities` | `GET /api/v1/activities` | `QG-C` | Specifying |
-| `FR-05` | Tour nổi bật | `catalog` | P0 | `tours`, `tour_departures` | `GET /api/v1/tours?featured=true` | `QG-C` | Specifying |
-| `FR-06` | Điểm đến nổi bật | `catalog` | P0 | `destinations` | `GET /api/v1/destinations` | `QG-C` | Specifying |
-| `FR-07` | Nội dung bổ sung trang chủ | `content` | P0 | `reviews`, `partners`, `posts` | `GET /api/v1/cms/home-feed` | `QG-E` | Specifying |
-| `FR-08` | Danh sách tour (Grid/List) | `catalog` | P0 | `tours`, `tour_images`, `tour_packages` | `GET /api/v1/tours` | `TC-01` | Specifying |
-| `FR-09` | Bộ lọc nâng cao (URL-synced) | `catalog` | P0 | `tours`, `tour_departures`, `safety_requirements` | `GET /api/v1/tours` | `TC-01` | Specifying |
-| `FR-10` | Sắp xếp tour (6 tiêu chí) | `catalog` | P0 | `tours`, `tour_departures` | `GET /api/v1/tours?sort=...` | `QG-C` | Specifying |
-| `FR-11` | Chi tiết tour & điều kiện an toàn | `catalog` | P0 | `tours`, `tour_itineraries`, `safety_requirements` | `GET /api/v1/tours/{slug}` | `TC-15` | Specifying |
-| `FR-12` | Bản đồ điểm đến đã xác minh | `catalog` | P1 | `destinations`, `tours` | `GET /api/v1/destinations/{slug}/map-pois` | `QG-D` | Specifying |
-| `FR-13` | Gợi ý tour liên quan | `catalog` | P1 | `tours`, `tour_activities` | `GET /api/v1/tours/{slug}/related` | `QG-C` | Specifying |
-| `FR-14` | Quản lý lịch khởi hành | `inventory` | P0 | `tour_departures` | `GET /api/v1/tours/{slug}/departures` | `TC-02`, `TC-03` | Specifying |
-| `FR-15` | Quản lý gói dịch vụ | `catalog` | P0 | `tour_packages` | `GET /api/v1/tours/{slug}/packages` | `QG-C` | Specifying |
-| `FR-16` | Quy trình đặt tour đầu-cuối | `booking` | P0 | `bookings`, `booking_guests`, `inventory_holds` | `POST /api/v1/bookings/holds` | `TC-03`, `TC-15` | Specifying |
-| `FR-17` | Kiểm soát số lượng chỗ & TTL Hold | `inventory` | P0 | `tour_departures`, `inventory_holds` | `POST /api/v1/bookings/holds` | `TC-02`, `TC-03`, `TC-08`, `TC-13` | Specifying |
-| `FR-18` | Thông tin khách & người giám hộ | `booking` | P0 | `booking_guests` | `POST /api/v1/bookings` | `TC-15` | Specifying |
-| `FR-19` | Tính giá VND tại máy chủ & Snapshot | `booking` | P0 | `bookings`, `tour_packages`, `coupons` | `POST /api/v1/bookings/quote` | `TC-04`, `TC-07`, `TC-16` | Specifying |
-| `FR-20` | Máy trạng thái đơn đặt tour | `booking` | P0 | `bookings`, `booking_status_history` | `GET /api/v1/bookings/{id}` | `TC-05`, `TC-08`, `TC-09` | Specifying |
-| `FR-21` | Phương thức thanh toán (QR/Online/Cọc) | `payment` | P0 (Prod) | `payments` | `POST /api/v1/payments/intents` | `TC-05` | Specifying |
-| `FR-22` | Xử lý giao dịch & Webhook HMAC | `payment` | P0 (Prod) | `payments`, `transactions` | `POST /api/v1/webhooks/payment/{provider}` | `TC-05`, `TC-06`, `TC-07`, `TC-08` | Specifying |
-| `FR-23` | Hủy tour và hoàn tiền | `payment` + `booking` | P1 | `refunds`, `bookings` | `POST /api/v1/bookings/{id}/cancel`, `POST /api/v1/admin/refunds/{id}/approve` | `TC-09`, `TC-10`, `TC-14` | Specifying |
-| `FR-24` | Xác nhận đặt tour & Mã QR | `booking` | P0 | `bookings`, `outbox_events` | `GET /api/v1/bookings/{id}/confirmation` | `QG-C` | Specifying |
-| `FR-25` | Authentication | `identity` | P0 | `users` | `POST /api/v1/auth/register`, `/login`, `/logout`, `/reset-password` | `TC-12` | Specifying |
-| `FR-26` | Hồ sơ cá nhân & Quyền riêng tư | `identity` | P0 | `users`, `profiles` | `GET/PATCH /api/v1/me`, `POST /api/v1/me/delete-request` | `QG-D` | Specifying |
-| `FR-27` | Quản lý đơn đặt tour của khách | `booking` | P0 | `bookings`, `booking_guests` | `GET /api/v1/me/bookings` | `TC-09` | Specifying |
-| `FR-28` | Tour yêu thích | `content` | P0 | `favorites` | `GET/POST/DELETE /api/v1/me/favorites` | `QG-C` | Specifying |
-| `FR-29` | Review và Rating xác thực | `content` | P1 | `reviews`, `bookings` | `POST /api/v1/tours/{slug}/reviews` | `QG-C` | Specifying |
-| `FR-30` | Thông báo In-app & Email Outbox | `support` | P1 | `notifications`, `outbox_events` | `GET /api/v1/me/notifications` | `TC-14` | Specifying |
-| `FR-31` | Chăm sóc khách hàng & Support Ticket | `support` | P1 | `support_tickets` | `POST /api/v1/support/tickets` | `QG-C` | Specifying |
-| `FR-32` | Admin Dashboard thống kê thực | `booking` + `payment` | P0 | `bookings`, `payments`, `refunds` | `GET /api/v1/admin/dashboard/metrics` | `TC-12` | Specifying |
-| `FR-33` | Admin Quản lý tour & kiểm duyệt | `catalog` | P0 | `tours`, `tour_packages`, `tour_departures`, `safety_requirements` | `POST/PATCH /api/v1/admin/tours` | `TC-14`, `TC-16` | Specifying |
-| `FR-34` | Admin Quản lý điểm đến & danh mục | `catalog` | P0 | `destinations`, `activities` | `POST/PATCH /api/v1/admin/destinations` | `TC-12` | Specifying |
-| `FR-35` | Admin Quản lý đơn hàng & hoàn tiền | `booking` + `payment` | P0 | `bookings`, `refunds` | `GET/PATCH /api/v1/admin/bookings` | `TC-10`, `TC-12` | Specifying |
-| `FR-36` | Admin Quản lý khách hàng | `identity` | P0 | `users`, `profiles` | `GET /api/v1/admin/customers` | `TC-12` | Specifying |
-| `FR-37` | Admin Quản lý đối tác & đối soát | `partner` | P2 | `partners`, `partner_settlements` | `GET/PATCH /api/v1/admin/partners` | `TC-11` | Specifying |
-| `FR-38` | Admin Quản lý khuyến mãi (Voucher) | `booking` | P1 | `coupons`, `coupon_usages` | `POST/PATCH /api/v1/admin/coupons` | `TC-04` | Specifying |
-| `FR-39` | CMS Quản lý nội dung & SEO | `content` | P0/P1 | `posts`, `banners` | `POST/PATCH /api/v1/admin/cms/*` | `QG-D` (XSS) | Specifying |
-| `FR-40` | Báo cáo và xuất dữ liệu CSV/Excel | `booking` + `payment` | P1 | `bookings`, `payments`, `partner_settlements` | `GET /api/v1/admin/reports/export` | `TC-12` | Specifying |
-| `FR-41` | Phân quyền RBAC và Nhật ký Audit | `identity` | P0 | `roles`, `permissions`, `audit_logs` | `GET /api/v1/admin/audit-logs` | `TC-11`, `TC-12` | Specifying |
-| `FR-42` | Partner Portal (Multi-tenant) | `partner` | P2 | `partners`, `tours`, `tour_departures`, `partner_settlements` | `GET/POST/PATCH /api/v1/partner/*` | `TC-11` | Specifying |
+| ID | Yêu cầu | Nhóm | Trạng thái | Giới hạn |
+|---|---|---|---|---|
+| NFR-01 | Hiệu suất (Performance) | [PRODUCTION](#production) | PARTIAL | Chưa có benchmark staging/CWV theo dataset và thiết bị; không công bố 1000 CCU. |
+| NFR-02 | Bảo mật (Security) | [ACCESS](#access) | PARTIAL | Có CSRF/MFA/IDOR/CSP tests; chưa ASVS audit đầy đủ, npm audit còn advisory ở dependency cũ. |
+| NFR-03 | SEO | [CMS](#cms) | PARTIAL | Metadata/sitemap/robots đã test local/CI; hosting public chưa nghiệm thu. |
+| NFR-04 | Accessibility | [HOME](#home) | PARTIAL | Có mobile/keyboard/reduced-motion tests; chưa audit WCAG toàn bộ 26 trang. |
+| NFR-05 | Khả năng mở rộng (Scalability) | [PARTNER](#partner) | PARTIAL | Modular monolith là thiết kế; Marketplace/capacity chưa nghiệm thu. |
+| NFR-06 | Khả năng bảo trì (Maintainability) | [QUALITY](#quality) | PARTIAL | Schema strict/lint/contract/traceability đang được kiểm tra ở lát cắt #13. |
+| NFR-07 | Tính ổn định (Reliability) | [BOOKING](#booking) | PARTIAL | Có network recovery/expiry/retry; SLO, backup/RPO/RTO chưa đo. |
+| NFR-08 | Quyền riêng tư (Privacy) | [ACCOUNT](#account) | PARTIAL | Có owner isolation/export/anonymization/consent; triển khai và retention cần #14. |
 
----
+## 16 tình huống bắt buộc
 
-## 3. Ma Trận Truy Vết 8 Yêu Cầu Phi Chức Năng (`NFR-01` → `NFR-08`)
+Không suy ra PASS cả tình huống từ tên test gộp. Các assertions và phần chưa thực hiện được ghi riêng.
 
-| Mã NFR | Nhóm yêu cầu | Chỉ số mục tiêu & Ràng buộc (SRS Section 16 & Rules) | Tài liệu thiết kế / Kiểm chứng | Gate kiểm định |
-| :---: | :--- | :--- | :--- | :---: |
-| `NFR-01` | **Hiệu suất (Performance)** | CWV p75: `LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1`; Tải `1.000 CCU` (`2.000 Spike`): `p95 Read <= 300ms`, `Booking <= 800ms`, `5xx < 0.5%`. | `docs/architecture/SYSTEM_ARCHITECTURE.md`, `docs/qa/MASTER_TEST_AND_SECURITY_PLAN.md` | `PG-10` / `QG-F` |
-| `NFR-02` | **Bảo mật (Security)** | OWASP ASVS Level 2, HTTPS/HSTS, CSP, RBAC server-side, MFA cho Admin, Parameterized SQL, HMAC Webhook, không lưu PAN/CVV, không commit secret. | `docs/architecture/SYSTEM_ARCHITECTURE.md`, `docs/qa/MASTER_TEST_AND_SECURITY_PLAN.md` | `PG-09` / `QG-D` |
-| `NFR-03` | **SEO** | Dynamic Metadata, `sitemap.xml`, `robots.txt`, Canonical URL, Open Graph, Structured Data thật, chặn index `/checkout`, `/payment`, `/my-bookings`, `/profile`, `/partner`, `/admin`. | `docs/design-system/DESIGN_SYSTEM_AND_USER_FLOWS.md` | `PG-04` / `QG-E` |
-| `NFR-04` | **Accessibility** | WCAG 2.2 AA: tương phản `>= 4.5:1`, điều hướng bàn phím 100%, Focus state & Focus trap, Alt text, Form label + `aria-describedby`, `prefers-reduced-motion`. | `docs/design-system/DESIGN_SYSTEM_AND_USER_FLOWS.md` | `PG-04` / `QG-E` |
-| `NFR-05` | **Khả năng mở rộng (Scalability)** | Modular Monolith 8 modules + Adapter/Feature Flag sẵn sàng mở rộng vé xe/tàu/máy bay, lưu trú, combo, mobile app khi có nguồn cung. | `docs/architecture/SYSTEM_ARCHITECTURE.md` | `PG-02` / `QG-A` |
-| `NFR-06` | **Khả năng bảo trì (Maintainability)** | TypeScript `strict: true`, Clean Architecture 5 lớp, không hardcode dữ liệu nghiệp vụ, error model chuẩn RFC 7807, logging có `correlation_id`. | `docs/architecture/SYSTEM_ARCHITECTURE.md`, `docs/api/API_CONTRACT_SPECIFICATION.md` | `PG-06` / `QG-B` |
-| `NFR-07` | **Tính ổn định (Reliability)** | Xử lý lỗi mạng/timeout, bảo toàn dữ liệu form, đủ trạng thái `loading/empty/error/403/404/500`, SLO đề xuất `99.9%`, `RPO <= 15m`, `RTO <= 60m`. | `docs/design-system/DESIGN_SYSTEM_AND_USER_FLOWS.md`, `docs/qa/MASTER_TEST_AND_SECURITY_PLAN.md` | `PG-11` / `QG-F` |
-| `NFR-08` | **Quyền riêng tư (Privacy)** | Thu thập PII tối thiểu, tách biệt consent marketing, quy trình xuất/xóa dữ liệu cá nhân (`/profile`), redact PII/token khỏi log. | `docs/specs/BUSINESS_AND_SYSTEM_ANALYSIS.md` | `PG-09` / `QG-D` |
+| ID | Tình huống | Test thật / assertion | Trạng thái | Giới hạn |
+|---|---|---|---|---|
+| TC-01 | Không có kết quả tìm kiếm | [backend/tests/test_discovery.py](../../backend/tests/test_discovery.py) · `test_combined_filters_same_departure_and_stable_pages` · [frontend/e2e/discovery.spec.ts](../../frontend/e2e/discovery.spec.ts) | VERIFIED_SCOPE | DB empty results và URL/reset; browser + empty-DB fixture. |
+| TC-02 | Lịch hết chỗ | [backend/tests/test_quality_scenarios.py](../../backend/tests/test_quality_scenarios.py) · `test_tc02_sold_out_quote_and_hold_reject_without_extra_inventory` | LOCAL_NEW | Quote/hold 409; một booking/hold, không tăng tồn chỗ. |
+| TC-03 | Hai khách giành chỗ cuối | [backend/tests/test_auth_and_booking_holds.py](../../backend/tests/test_auth_and_booking_holds.py) · `test_tc03_last_seat_race_concurrency_zero_overbooking_on_postgres` | VERIFIED_SCOPE | Hai connection PostgreSQL: một 201, một 409, không oversell. |
+| TC-04 | Voucher không hợp lệ | [backend/tests/test_pricing_and_vouchers.py](../../backend/tests/test_pricing_and_vouchers.py) · `test_voucher_invalid_conditions_fail_without_reservation` | VERIFIED_SCOPE | Sai điều kiện/hết hạn/hết lượt không tạo reservation. |
+| TC-05 | Thanh toán thất bại | [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py) · `test_failed_then_success_and_reordered_duplicate_do_not_downgrade` | PARTIAL | Adapter nội bộ: FAILED rồi retry; chưa sandbox merchant thật. |
+| TC-06 | Webhook lặp | [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py) · `test_failed_then_success_and_reordered_duplicate_do_not_downgrade` | VERIFIED_SCOPE | Dedup event/outbox, callback đảo thứ tự không hạ trạng thái; provider boundary tổng hợp. |
+| TC-07 | Sai số tiền | [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py) · `test_mismatch_reconciles_and_releases_inventory_without_blocking_expiry` | VERIFIED_SCOPE | Mismatch amount/currency/merchant/order đi đối soát, giải phóng chỗ. |
+| TC-08 | Hết hạn giữ chỗ | [backend/tests/test_checkout_recovery_and_worker.py](../../backend/tests/test_checkout_recovery_and_worker.py) · `test_expiry_worker_process_releases_once_and_recovers_after_restart` | VERIFIED_SCOPE | Worker thật giải phóng một lần; late/racing webhook có test_payment_refund_lifecycle. |
+| TC-09 | Khách hủy tour | [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py) · `test_cancel_policy_snapshot_refund_cap_and_no_fake_completion` | VERIFIED_SCOPE | Tính theo snapshot, giải phóng tồn, tạo refund REQUESTED; không gọi đó là đã hoàn tiền. |
+| TC-10 | Hoàn một phần/nhiều lần | [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py) · `test_cancel_policy_snapshot_refund_cap_and_no_fake_completion` | PARTIAL | Kiểm trần và idempotency request/approve; chưa provider refund/query/settlement (#7). |
+| TC-11 | Partner truy cập tenant khác | [backend/tests/test_content_community.py](../../backend/tests/test_content_community.py) · `test_review_eligibility_moderation_images_reports_and_provider_isolation` | PARTIAL | Review reply A/B bị chặn. Chưa portal booking/tour/export/settlement; không suy rộng TC-11 (#12). |
+| TC-12 | Truy cập admin trái phép | [backend/tests/test_operations.py](../../backend/tests/test_operations.py) · `test_role_mfa_and_direct_admin_routes` · [frontend/e2e/operations.spec.ts](../../frontend/e2e/operations.spec.ts) | VERIFIED_SCOPE | Direct URL, MFA, staff/customer, export và audit append-only. |
+| TC-13 | Mất mạng khi đặt tour | [backend/tests/test_checkout_recovery_and_worker.py](../../backend/tests/test_checkout_recovery_and_worker.py) · `test_concurrent_retries_return_the_same_booking` · [frontend/e2e/checkout-recovery.spec.ts](../../frontend/e2e/checkout-recovery.spec.ts) | VERIFIED_SCOPE | Browser abort response sau server commit; form còn, retry cùng key, không tạo booking thứ hai. |
+| TC-14 | Hủy vì thời tiết | [backend/tests/test_quality_scenarios.py](../../backend/tests/test_quality_scenarios.py) · `test_tc14_weather_cancellation_rolls_back_then_closes_sales_and_requests_refund_once` | PARTIAL | Rollback rồi chặn bán, trả tồn, outbox và APPROVED refund một lần; tiền hoàn provider còn #7. |
+| TC-15 | Điều kiện/giám hộ | [backend/tests/test_safety_publication.py](../../backend/tests/test_safety_publication.py) · `test_unsafe_tour_blocks_both_quote_and_hold_without_consuming_seats` · [frontend/e2e/safety-publication.spec.ts](../../frontend/e2e/safety-publication.spec.ts) | VERIFIED_SCOPE | Server chặn an toàn/độ tuổi; guardian có assertions riêng trong test_auth_and_booking_holds. |
+| TC-16 | Sửa giá sau đặt | [backend/tests/test_pricing_and_vouchers.py](../../backend/tests/test_pricing_and_vouchers.py) · `test_db_pricing_rules_quote_hold_catalog_and_immutable_snapshot` | VERIFIED_SCOPE | Giữ snapshot giá/policy; quote stale phải xác nhận lại. |
+
+## Code, API, UI, test, phase và issue theo nhóm
+
+### HOME
+
+Phase: **MVP**. Issue: [#3](https://github.com/lethanhvu005/Healing_Tourism/issues/3), [#9](https://github.com/lethanhvu005/Healing_Tourism/issues/9), [#10](https://github.com/lethanhvu005/Healing_Tourism/issues/10).
+
+Code: [frontend/src/features/home/pages/HomePage.tsx](../../frontend/src/features/home/pages/HomePage.tsx), [frontend/src/features/home/reference/referenceRuntime.js](../../frontend/src/features/home/reference/referenceRuntime.js), [backend/apps/catalog/views.py](../../backend/apps/catalog/views.py).
+
+UI: [frontend/src/components/layout/Header.tsx](../../frontend/src/components/layout/Header.tsx).
+
+Test: [frontend/e2e/home-reference.spec.ts](../../frontend/e2e/home-reference.spec.ts), [frontend/e2e/hero-carousel.spec.ts](../../frontend/e2e/hero-carousel.spec.ts), [frontend/e2e/home-security.spec.ts](../../frontend/e2e/home-security.spec.ts), [backend/tests/test_home_overview.py](../../backend/tests/test_home_overview.py).
+
+API: `GET:/api/v1/catalog/home/`.
+
+### CATALOG
+
+Phase: **MVP**. Issue: [#9](https://github.com/lethanhvu005/Healing_Tourism/issues/9).
+
+Code: [backend/apps/catalog/discovery.py](../../backend/apps/catalog/discovery.py), [backend/apps/catalog/views.py](../../backend/apps/catalog/views.py).
+
+UI: [frontend/src/features/catalog/pages/ToursPage.tsx](../../frontend/src/features/catalog/pages/ToursPage.tsx), [frontend/src/features/catalog/pages/DiscoveryPages.tsx](../../frontend/src/features/catalog/pages/DiscoveryPages.tsx).
+
+Test: [backend/tests/test_discovery.py](../../backend/tests/test_discovery.py), [frontend/e2e/discovery.spec.ts](../../frontend/e2e/discovery.spec.ts), [frontend/e2e-empty/catalog-empty.spec.ts](../../frontend/e2e-empty/catalog-empty.spec.ts).
+
+API: `GET:/api/v1/catalog/tours/`, `GET:/api/v1/catalog/activities/`, `GET:/api/v1/catalog/destinations/`.
+
+### TOUR
+
+Phase: **MVP**. Issue: [#4](https://github.com/lethanhvu005/Healing_Tourism/issues/4), [#9](https://github.com/lethanhvu005/Healing_Tourism/issues/9).
+
+Code: [backend/apps/catalog/serializers.py](../../backend/apps/catalog/serializers.py), [backend/apps/catalog/safety.py](../../backend/apps/catalog/safety.py).
+
+UI: [frontend/src/features/catalog/pages/TourDetailsPage.tsx](../../frontend/src/features/catalog/pages/TourDetailsPage.tsx).
+
+Test: [backend/tests/test_safety_publication.py](../../backend/tests/test_safety_publication.py), [backend/tests/test_discovery.py](../../backend/tests/test_discovery.py), [frontend/e2e/safety-publication.spec.ts](../../frontend/e2e/safety-publication.spec.ts).
+
+API: `GET:/api/v1/catalog/tours/{slug_or_id}/`, `GET:/api/v1/catalog/tours/{slug_or_id}/related/`.
+
+### INVENTORY
+
+Phase: **MVP**. Issue: [#5](https://github.com/lethanhvu005/Healing_Tourism/issues/5), [#11](https://github.com/lethanhvu005/Healing_Tourism/issues/11).
+
+Code: [backend/apps/inventory/services.py](../../backend/apps/inventory/services.py), [backend/apps/inventory/admin.py](../../backend/apps/inventory/admin.py), [backend/apps/booking/services.py](../../backend/apps/booking/services.py).
+
+UI: [frontend/src/features/booking/pages/CheckoutPage.tsx](../../frontend/src/features/booking/pages/CheckoutPage.tsx).
+
+Test: [backend/tests/test_auth_and_booking_holds.py](../../backend/tests/test_auth_and_booking_holds.py), [backend/tests/test_checkout_recovery_and_worker.py](../../backend/tests/test_checkout_recovery_and_worker.py), [backend/tests/test_operations.py](../../backend/tests/test_operations.py).
+
+API: `POST:/api/v1/bookings/holds/`, `ADMIN:/admin/inventory/tourdeparture/`.
+
+### BOOKING
+
+Phase: **MVP**. Issue: [#5](https://github.com/lethanhvu005/Healing_Tourism/issues/5), [#7](https://github.com/lethanhvu005/Healing_Tourism/issues/7).
+
+Code: [backend/apps/booking/services.py](../../backend/apps/booking/services.py), [backend/apps/booking/views.py](../../backend/apps/booking/views.py).
+
+UI: [frontend/src/features/booking/pages/CheckoutPage.tsx](../../frontend/src/features/booking/pages/CheckoutPage.tsx), [frontend/src/features/booking/pages/BookingDetailPage.tsx](../../frontend/src/features/booking/pages/BookingDetailPage.tsx).
+
+Test: [backend/tests/test_checkout_recovery_and_worker.py](../../backend/tests/test_checkout_recovery_and_worker.py), [frontend/e2e/checkout-recovery.spec.ts](../../frontend/e2e/checkout-recovery.spec.ts).
+
+API: `POST:/api/v1/bookings/quote/`, `POST:/api/v1/bookings/holds/`, `GET:/api/v1/bookings/{booking_id}/`.
+
+### PRICING
+
+Phase: **MVP**. Issue: [#6](https://github.com/lethanhvu005/Healing_Tourism/issues/6).
+
+Code: [backend/apps/booking/pricing.py](../../backend/apps/booking/pricing.py), [backend/apps/booking/admin.py](../../backend/apps/booking/admin.py).
+
+UI: [frontend/src/features/booking/pages/CheckoutPage.tsx](../../frontend/src/features/booking/pages/CheckoutPage.tsx).
+
+Test: [backend/tests/test_pricing_and_vouchers.py](../../backend/tests/test_pricing_and_vouchers.py).
+
+API: `POST:/api/v1/bookings/quote/`, `ADMIN:/admin/booking/voucher/`.
+
+### PAYMENT
+
+Phase: **Production**. Issue: [#7](https://github.com/lethanhvu005/Healing_Tourism/issues/7).
+
+Code: [backend/apps/payment/services.py](../../backend/apps/payment/services.py), [backend/apps/payment/vnpay.py](../../backend/apps/payment/vnpay.py).
+
+UI: [frontend/src/features/booking/pages/PaymentPage.tsx](../../frontend/src/features/booking/pages/PaymentPage.tsx), [frontend/src/features/booking/pages/BookingDetailPage.tsx](../../frontend/src/features/booking/pages/BookingDetailPage.tsx).
+
+Test: [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py).
+
+API: `POST:/api/v1/payments/initiate/`, `GET:/api/v1/payments/vnpay/ipn/`, `POST:/api/v1/bookings/{booking_id}/cancel/`.
+
+### ACCOUNT
+
+Phase: **MVP**. Issue: [#1](https://github.com/lethanhvu005/Healing_Tourism/issues/1), [#2](https://github.com/lethanhvu005/Healing_Tourism/issues/2), [#8](https://github.com/lethanhvu005/Healing_Tourism/issues/8).
+
+Code: [backend/apps/identity/views.py](../../backend/apps/identity/views.py), [backend/apps/identity/account_actions.py](../../backend/apps/identity/account_actions.py), [backend/apps/identity/services.py](../../backend/apps/identity/services.py).
+
+UI: [frontend/src/features/account/pages/ProfilePage.tsx](../../frontend/src/features/account/pages/ProfilePage.tsx), [frontend/src/features/auth/pages/RecoveryPage.tsx](../../frontend/src/features/auth/pages/RecoveryPage.tsx).
+
+Test: [backend/tests/test_account_lifecycle.py](../../backend/tests/test_account_lifecycle.py), [frontend/e2e/account-lifecycle.spec.ts](../../frontend/e2e/account-lifecycle.spec.ts).
+
+API: `GET:/api/v1/auth/me/`, `PATCH:/api/v1/auth/me/`, `POST:/api/v1/auth/me/delete-request/`.
+
+### FAVORITES
+
+Phase: **MVP**. Issue: [#2](https://github.com/lethanhvu005/Healing_Tourism/issues/2), [#8](https://github.com/lethanhvu005/Healing_Tourism/issues/8).
+
+Code: [backend/apps/content/views.py](../../backend/apps/content/views.py).
+
+UI: [frontend/src/features/account/pages/FavoritesPage.tsx](../../frontend/src/features/account/pages/FavoritesPage.tsx).
+
+Test: [backend/tests/test_auth_and_booking_holds.py](../../backend/tests/test_auth_and_booking_holds.py), [frontend/src/features/auth/__tests__/privateCacheIsolation.test.tsx](../../frontend/src/features/auth/__tests__/privateCacheIsolation.test.tsx).
+
+API: `GET:/api/v1/me/favorites/`, `POST:/api/v1/me/favorites/`, `DELETE:/api/v1/me/favorites/{tour_id}/`.
+
+### CMS
+
+Phase: **MVP / Production**. Issue: [#10](https://github.com/lethanhvu005/Healing_Tourism/issues/10).
+
+Code: [backend/apps/content/admin.py](../../backend/apps/content/admin.py), [backend/apps/content/community_views.py](../../backend/apps/content/community_views.py), [backend/apps/catalog/seo.py](../../backend/apps/catalog/seo.py).
+
+UI: [frontend/src/features/content/ContentPages.tsx](../../frontend/src/features/content/ContentPages.tsx).
+
+Test: [backend/tests/test_content_community.py](../../backend/tests/test_content_community.py), [frontend/e2e/content-community.spec.ts](../../frontend/e2e/content-community.spec.ts).
+
+API: `GET:/api/v1/content/entries/`, `GET:/api/v1/content/entries/{slug}/`, `ADMIN:/admin/content/contententry/`.
+
+### REVIEW
+
+Phase: **Production**. Issue: [#10](https://github.com/lethanhvu005/Healing_Tourism/issues/10).
+
+Code: [backend/apps/content/community_views.py](../../backend/apps/content/community_views.py), [backend/apps/content/admin.py](../../backend/apps/content/admin.py).
+
+UI: [frontend/src/features/content/CustomerContent.tsx](../../frontend/src/features/content/CustomerContent.tsx).
+
+Test: [backend/tests/test_content_community.py](../../backend/tests/test_content_community.py), [frontend/e2e/content-community.spec.ts](../../frontend/e2e/content-community.spec.ts).
+
+API: `POST:/api/v1/content/reviews/`, `GET:/api/v1/content/reviews/tour/{slug}/`.
+
+### NOTIFICATIONS
+
+Phase: **Production**. Issue: [#10](https://github.com/lethanhvu005/Healing_Tourism/issues/10), [#14](https://github.com/lethanhvu005/Healing_Tourism/issues/14).
+
+Code: [backend/apps/payment/notifications.py](../../backend/apps/payment/notifications.py), [backend/apps/content/services.py](../../backend/apps/content/services.py), [backend/apps/payment/signals.py](../../backend/apps/payment/signals.py).
+
+UI: [frontend/src/features/content/CustomerContent.tsx](../../frontend/src/features/content/CustomerContent.tsx).
+
+Test: [backend/tests/test_content_community.py](../../backend/tests/test_content_community.py), [backend/tests/test_account_lifecycle.py](../../backend/tests/test_account_lifecycle.py), [frontend/e2e/content-community.spec.ts](../../frontend/e2e/content-community.spec.ts).
+
+API: `GET:/api/v1/content/inbox/`, `POST:/api/v1/content/newsletter/`.
+
+### SUPPORT
+
+Phase: **Production**. Issue: [#10](https://github.com/lethanhvu005/Healing_Tourism/issues/10).
+
+Code: [backend/apps/support/views.py](../../backend/apps/support/views.py).
+
+UI: [frontend/src/features/content/CustomerContent.tsx](../../frontend/src/features/content/CustomerContent.tsx), [frontend/src/features/content/ContentPages.tsx](../../frontend/src/features/content/ContentPages.tsx).
+
+Test: [backend/tests/test_content_community.py](../../backend/tests/test_content_community.py), [frontend/e2e/content-community.spec.ts](../../frontend/e2e/content-community.spec.ts).
+
+API: `GET:/api/v1/content/tickets/`, `POST:/api/v1/content/tickets/{pk}/`.
+
+### OPERATIONS
+
+Phase: **MVP / Production**. Issue: [#11](https://github.com/lethanhvu005/Healing_Tourism/issues/11).
+
+Code: [backend/apps/booking/operations.py](../../backend/apps/booking/operations.py), [backend/apps/booking/operations_views.py](../../backend/apps/booking/operations_views.py).
+
+UI: [frontend/src/features/operations/OperationsPage.tsx](../../frontend/src/features/operations/OperationsPage.tsx).
+
+Test: [backend/tests/test_operations.py](../../backend/tests/test_operations.py), [frontend/e2e/operations.spec.ts](../../frontend/e2e/operations.spec.ts).
+
+API: `GET:/api/v1/operations/dashboard/`, `GET:/api/v1/operations/bookings/`, `GET:/api/v1/operations/customers/`, `GET:/api/v1/operations/reports/`, `GET:/api/v1/operations/audit/`.
+
+### CATALOG_ADMIN
+
+Phase: **MVP**. Issue: [#4](https://github.com/lethanhvu005/Healing_Tourism/issues/4), [#11](https://github.com/lethanhvu005/Healing_Tourism/issues/11).
+
+Code: [backend/apps/catalog/admin.py](../../backend/apps/catalog/admin.py), [backend/apps/inventory/admin.py](../../backend/apps/inventory/admin.py).
+
+UI: [frontend/src/features/operations/OperationsPage.tsx](../../frontend/src/features/operations/OperationsPage.tsx).
+
+Test: [backend/tests/test_operations.py](../../backend/tests/test_operations.py), [backend/tests/test_catalog_database_driven.py](../../backend/tests/test_catalog_database_driven.py).
+
+API: `ADMIN:/admin/catalog/tour/`, `ADMIN:/admin/catalog/destination/`, `ADMIN:/admin/catalog/activity/`.
+
+### PARTNER
+
+Phase: **Marketplace**. Issue: [#12](https://github.com/lethanhvu005/Healing_Tourism/issues/12).
+
+Code: [backend/apps/partner/models.py](../../backend/apps/partner/models.py), [backend/apps/partner/views.py](../../backend/apps/partner/views.py).
+
+UI: Chưa có / không áp dụng.
+
+Test: [backend/tests/test_content_community.py](../../backend/tests/test_content_community.py).
+
+API: `UNMOUNTED:/api/v1/partner/`.
+
+### ACCESS
+
+Phase: **MVP**. Issue: [#1](https://github.com/lethanhvu005/Healing_Tourism/issues/1), [#2](https://github.com/lethanhvu005/Healing_Tourism/issues/2), [#11](https://github.com/lethanhvu005/Healing_Tourism/issues/11).
+
+Code: [backend/apps/identity/permissions.py](../../backend/apps/identity/permissions.py), [backend/apps/identity/authentication.py](../../backend/apps/identity/authentication.py), [backend/config/middleware.py](../../backend/config/middleware.py).
+
+UI: [frontend/src/services/api/queryKeys.ts](../../frontend/src/services/api/queryKeys.ts).
+
+Test: [backend/tests/test_csrf_mfa_security.py](../../backend/tests/test_csrf_mfa_security.py), [backend/tests/test_operations.py](../../backend/tests/test_operations.py), [frontend/e2e/operations.spec.ts](../../frontend/e2e/operations.spec.ts).
+
+API: `POST:/api/v1/auth/login/`, `POST:/api/v1/auth/mfa/verify/`, `GET:/api/v1/operations/audit/`.
+
+### QUALITY
+
+Phase: **All phases**. Issue: [#13](https://github.com/lethanhvu005/Healing_Tourism/issues/13).
+
+Code: [backend/config/schema_helpers.py](../../backend/config/schema_helpers.py), [backend/config/schema_extras.py](../../backend/config/schema_extras.py), [.github/workflows/ci.yml](../../.github/workflows/ci.yml), [frontend/eslint.config.js](../../frontend/eslint.config.js).
+
+UI: Chưa có / không áp dụng.
+
+Test: [backend/tests/test_api_contract.py](../../backend/tests/test_api_contract.py), [tests/verify_prototypes.py](../../tests/verify_prototypes.py), [tests/verify_traceability.py](../../tests/verify_traceability.py).
+
+API: `GET:/api/v1/schema/`.
+
+### PRODUCTION
+
+Phase: **Production**. Issue: [#14](https://github.com/lethanhvu005/Healing_Tourism/issues/14).
+
+Code: [backend/config/settings/prod.py](../../backend/config/settings/prod.py), [infrastructure/nginx/default.conf](../../infrastructure/nginx/default.conf).
+
+UI: Chưa có / không áp dụng.
+
+Test: [backend/tests/test_catalog_database_driven.py](../../backend/tests/test_catalog_database_driven.py).
+
+API: `GET:/api/v1/ready/`.
+
+Đối chiếu mô hình dữ liệu: [SRS–ERD–runtime](DATABASE_TRACEABILITY.md). Gates và giới hạn nghiệm thu: [QUALITY_GATES](QUALITY_GATES.md).

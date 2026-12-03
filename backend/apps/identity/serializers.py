@@ -32,7 +32,7 @@ class ProfileSerializer(serializers.ModelSerializer):
 
 
 class UserMeSerializer(serializers.ModelSerializer):
-    profile = ProfileSerializer(read_only=True)
+    profile = ProfileSerializer(read_only=True, allow_null=True)
     full_name = serializers.SerializerMethodField()
     fullName = serializers.SerializerMethodField()
     phone = serializers.SerializerMethodField()
@@ -41,7 +41,7 @@ class UserMeSerializer(serializers.ModelSerializer):
     transactional_consent = serializers.SerializerMethodField()
     avatarUrl = serializers.SerializerMethodField()
 
-    def get_avatarUrl(self, obj):
+    def get_avatarUrl(self, obj) -> str:
         from apps.identity.models import ProfileAvatar
         return '/api/v1/auth/me/avatar/' if ProfileAvatar.objects.filter(user=obj).exists() else ''
 

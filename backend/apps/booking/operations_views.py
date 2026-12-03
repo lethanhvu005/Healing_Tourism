@@ -1,3 +1,5 @@
+from apps.booking import schemas as api_schemas
+from config.schema_parameters import PAGES
 import csv
 import io
 from datetime import datetime, time, timedelta
@@ -85,7 +87,7 @@ class DashboardSerializer(serializers.Serializer):
     customerCount = serializers.IntegerField()
     tourCount = serializers.IntegerField()
     partnerCount = serializers.IntegerField()
-    bestsellers = serializers.ListField(child=serializers.DictField())
+    bestsellers = api_schemas.Bestseller(many=True)
 
 
 class OperationsDashboardView(APIView):
@@ -123,7 +125,7 @@ class OperationActionSerializer(serializers.Serializer):
 class OperationsBookingsView(APIView):
     permission_classes = [IsOperationsUser]
 
-    @extend_schema(operation_id='operations_bookings_list', parameters=[OperationFilters], responses=dict)
+    @extend_schema(operation_id='operations_bookings_list', parameters=[OperationFilters, *PAGES], responses=api_schemas.OrderPage)
     def get(self, request):
         page = BoundedPageNumberPagination()
         rows = page.paginate_queryset(orders(filters(request)).order_by('-created_at', 'id'), request)
@@ -133,7 +135,7 @@ class OperationsBookingsView(APIView):
 class OperationsBookingView(APIView):
     permission_classes = [IsOperationsUser]
 
-    @extend_schema(responses=dict)
+    @extend_schema(responses=api_schemas.Booking)
     def get(self, request, pk):
         booking = Booking.objects.select_related('hold').prefetch_related('guests', 'status_history', 'payments', 'refunds').filter(pk=pk).first()
         if not booking:
@@ -146,7 +148,7 @@ class OperationsBookingView(APIView):
         record_security_audit(request, 'OPERATIONS_BOOKING_VIEWED', 'Booking', str(pk))
         return Response(data)
 
-    @extend_schema(request=OperationActionSerializer, responses=dict)
+    @extend_schema(request=OperationActionSerializer, responses=api_schemas.OrderRow)
     def post(self, request, pk):
         form = OperationActionSerializer(data=request.data)
         form.is_valid(raise_exception=True)
@@ -170,7 +172,7 @@ class CustomerAccessSerializer(serializers.Serializer):
 class OperationsCustomersView(APIView):
     permission_classes = [IsAdminOrSuperAdminUser]
 
-    @extend_schema(operation_id='operations_customers_list', parameters=[OperationFilters], responses=dict)
+    @extend_schema(operation_id='operations_customers_list', parameters=[OperationFilters, *PAGES], responses=api_schemas.CustomerPage)
     def get(self, request):
         p = filters(request)
         qs = during(User.objects.filter(role='CUSTOMER').select_related('profile'), p)
@@ -184,7 +186,7 @@ class OperationsCustomersView(APIView):
 class OperationsCustomerView(APIView):
     permission_classes = [IsAdminOrSuperAdminUser]
 
-    @extend_schema(responses=dict)
+    @extend_schema(responses=api_schemas.CustomerDetail, parameters=PAGES)
     def get(self, request, pk):
         user = User.objects.filter(pk=pk, role='CUSTOMER').select_related('profile').first()
         if not user:
@@ -195,7 +197,7 @@ class OperationsCustomerView(APIView):
         record_security_audit(request, 'CUSTOMER_HISTORY_VIEWED', 'User', str(pk))
         return Response({'customer': customer_row(user), 'bookings': data})
 
-    @extend_schema(request=CustomerAccessSerializer, responses=dict)
+    @extend_schema(request=CustomerAccessSerializer, responses=api_schemas.CustomerRow)
     def patch(self, request, pk):
         form = CustomerAccessSerializer(data=request.data)
         form.is_valid(raise_exception=True)
@@ -206,7 +208,7 @@ class OperationsCustomerView(APIView):
 class OperationsAuditView(APIView):
     permission_classes = [IsAdminOrSuperAdminUser]
 
-    @extend_schema(parameters=[OperationFilters], responses=dict)
+    @extend_schema(parameters=[OperationFilters, *PAGES], responses=api_schemas.AuditPage)
     def get(self, request):
         p = filters(request)
         qs = during(AuditLog.objects.all(), p)
