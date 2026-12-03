@@ -344,11 +344,11 @@ API: `GET:/api/v1/schema/`.
 
 Phase: **Production**. Issue: [#14](https://github.com/lethanhvu005/Healing_Tourism/issues/14).
 
-Code: [backend/config/settings/prod.py](../../backend/config/settings/prod.py), [infrastructure/nginx/default.conf](../../infrastructure/nginx/default.conf).
+Code: [backend/config/settings/prod.py](../../backend/config/settings/prod.py), [infrastructure/nginx/default.conf](../../infrastructure/nginx/default.conf), [backend/config/production.py](../../backend/config/production.py), [backend/config/frontend.py](../../backend/config/frontend.py), [backend/config/telemetry.py](../../backend/config/telemetry.py), [infrastructure/backend/Dockerfile.production](../../infrastructure/backend/Dockerfile.production), [backend/requirements-production.lock](../../backend/requirements-production.lock), [compose.production.yml](../../compose.production.yml), [docs/project/ISSUE-14-DEPLOYMENT-RUNBOOK.md](../../docs/project/ISSUE-14-DEPLOYMENT-RUNBOOK.md).
 
 UI: Chưa có / không áp dụng.
 
-Test: [backend/tests/test_catalog_database_driven.py](../../backend/tests/test_catalog_database_driven.py).
+Test: [backend/tests/test_catalog_database_driven.py](../../backend/tests/test_catalog_database_driven.py), [backend/tests/test_production_runtime.py](../../backend/tests/test_production_runtime.py), [tests/production_smoke.py](../../tests/production_smoke.py).
 
 API: `GET:/api/v1/ready/`.
 

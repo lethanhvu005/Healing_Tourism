@@ -7,3 +7,4 @@ pytest>=8.3
 pytest-django>=4.9
 jsonschema>=4.23
 Pillow>=11
+whitenoise==6.12.0

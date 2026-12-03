@@ -8,6 +8,8 @@ Cập nhật 2026-12-03. Branch `feat/vertical-slice-catalog`; chưa merge/deplo
 
 Thay đổi #13 bổ sung lint bắt buộc, schema typed/gate strict/đối chiếu API thật, TC-02 hết chỗ, TC-14 rollback/hủy thời tiết, baseline hash và RTM kiểm tra bằng máy. Bằng chứng của commit mới được ghi ở [issue #13](https://github.com/lethanhvu005/Healing_Tourism/issues/13) sau CI; không gán kết quả mới cho SHA E1.
 
+**E2:** SHA `4298d1f9c1c2f6e6fa3c20332de288db912e926b`, [CI 47020471622](https://github.com/lethanhvu005/Healing_Tourism/actions/runs/47020471622) cả ba job thành công: 127 pytest, 17 Vitest, 31+1 Playwright, 10 baseline, schema strict/lint/hash/RTM đều exit 0. #13 đạt 7/8 tiêu chí, còn scenario phụ thuộc #7/#12. Thay đổi tiếp theo của #14 thêm deployment guards, image Gunicorn/static, dependency remediation, log an toàn và restore drill tổng hợp; bằng chứng SHA mới ghi ở [issue #14](https://github.com/lethanhvu005/Healing_Tourism/issues/14), [runbook](ISSUE-14-DEPLOYMENT-RUNBOOK.md).
+
 ## Công việc theo issue
 
 | Phạm vi | Trạng thái | Giới hạn / bước còn lại |
@@ -18,7 +20,7 @@ Thay đổi #13 bổ sung lint bắt buộc, schema typed/gate strict/đối chi
 | #11 Operations P1 | PARTIAL | Dashboard/orders/customers/audit/MFA đã có; đổi lịch và hoàn tiền provider còn phụ thuộc #7 |
 | #13 Quality P1 | IN_PROGRESS | CI strict, schema, mapping và kiểm thử đang bổ sung; không đóng trước khi đủ 16 scenario |
 | #12 Marketplace P2 | PARTIAL / chưa đưa vào UI | Có model/service/tests; URL partner và portal chưa mounted. TC-11 mới có mức service, chưa chứng nhận portal |
-| #14 Production P1 | PENDING nghiệm thu môi trường | Chưa có load test staging, restore drill, cảnh báo thực tế, live SEO hoặc production release |
+| #14 Production P1 | IN_PROGRESS | Có image/guards/restore tổng hợp và khắc phục dependency; chưa có offsite backup, load/CWV, alert delivery, HTTPS/SMTP live hoặc production release |
 | #15 SRS tracker | OPEN | Theo dõi toàn bộ phụ thuộc trên |
 
 ## Gate theo giai đoạn

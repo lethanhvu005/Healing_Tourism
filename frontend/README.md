@@ -4,6 +4,8 @@
 
 ## Chạy dự án
 
+Dùng Node 22.13+ (nhánh 22), Node 24 hoặc 26+. Lockfile hiện dùng Vite 8, Vitest 5 và React Router 7. Giữ React 18; setup matcher Vitest ở `src/test/setup.ts`.
+
 ```sh
 npm ci
 npm run dev
@@ -54,6 +56,8 @@ frontend/
 ## Kiểm tra
 
 ```sh
+npm run lint
+npm audit --audit-level=high
 npm run typecheck
 npm test
 npm run build
@@ -66,3 +70,5 @@ npm run test:e2e
 ```
 
 Playwright mặc định truy cập `http://127.0.0.1:5173`; đặt `E2E_BASE_URL` nếu dùng địa chỉ khác. Test trên Windows dùng Microsoft Edge; CI dùng Chromium của Playwright. Unit test dùng dữ liệu giả lập có kiểm soát để kiểm tra hợp đồng API và trạng thái giao diện, không chứng minh kết nối cơ sở dữ liệu thật.
+
+Deployment dùng image build tĩnh và Gunicorn/WhiteNoise, không chạy Vite dev/preview. HTML nhận metadata DB qua Django; hướng dẫn và giới hạn nghiệm thu tại [runbook](../docs/project/ISSUE-14-DEPLOYMENT-RUNBOOK.md).

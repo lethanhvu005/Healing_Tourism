@@ -423,14 +423,23 @@
     "PRODUCTION": {
       "code": [
         "backend/config/settings/prod.py",
-        "infrastructure/nginx/default.conf"
+        "infrastructure/nginx/default.conf",
+        "backend/config/production.py",
+        "backend/config/frontend.py",
+        "backend/config/telemetry.py",
+        "infrastructure/backend/Dockerfile.production",
+        "backend/requirements-production.lock",
+        "compose.production.yml",
+        "docs/project/ISSUE-14-DEPLOYMENT-RUNBOOK.md"
       ],
       "ui": [],
       "api": [
         "GET:/api/v1/ready/"
       ],
       "tests": [
-        "backend/tests/test_catalog_database_driven.py"
+        "backend/tests/test_catalog_database_driven.py",
+        "backend/tests/test_production_runtime.py",
+        "tests/production_smoke.py"
       ],
       "phase": "Production",
       "issues": [

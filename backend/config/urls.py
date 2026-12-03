@@ -2,6 +2,8 @@ from django.contrib import admin
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
 from django.urls import include, path
+from django.conf import settings
+from django.urls import re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 
@@ -48,3 +50,7 @@ urlpatterns = [
     path('api/v1/content/', include('apps.content.community_urls')),
     path("api/v1/payments/", include("apps.payment.urls")),
 ]
+
+if getattr(settings, 'SERVE_FRONTEND', False):
+    from config.frontend import frontend
+    urlpatterns.append(re_path(r'^(?P<path>.*)$', frontend))

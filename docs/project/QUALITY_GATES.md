@@ -28,6 +28,6 @@ Ghi đủ SHA, lệnh, exit code, run URL, assertions/phạm vi và giới hạn
 
 PG-07/08 còn các phần scenario trên; PG-09 chưa có ASVS L2 toàn ứng dụng hoặc kết luận hết lỗi High/Critical. PG-10 cần đo CWV và tải staging được cấp phép. PG-11 cần backup/restore drill, monitoring/alert delivery và rollback; PG-12 cần nghiệm thu toàn bộ SRS. Không dùng độ dài tài liệu hoặc số bảng làm bằng chứng hoàn thành.
 
-Audit dependency local trong đợt #13 phát hiện 9 advisory frontend (4 moderate, 3 high, 2 critical, gồm tooling Vitest/Vite và dependency khác). Đây chưa phải chứng minh khai thác runtime, nhưng chưa đạt gate zero High/Critical. Không chạy `npm audit fix --force` và nâng major ngoài kiểm thử tương thích; theo dõi xử lý ở #14. Secret scan tĩnh không thay thế audit dependency.
+Audit tại #13 từng phát hiện 9 advisory frontend. Đợt #14 nâng dependency có kiểm thử tương thích, audit local hiện 0 advisory; CI bắt buộc `npm audit --audit-level=high`. Không suy ra toàn hệ thống hết rủi ro chỉ từ dependency audit. CI bổ sung build image triển khai và `python tests/production_smoke.py --image IMAGE` trong container/PostgreSQL tách biệt; kiểm tra HTTPS proxy, static, secret guards, DB failure và restore dữ liệu tổng hợp. [Runbook và giới hạn nghiệm thu](ISSUE-14-DEPLOYMENT-RUNBOOK.md). Local drill không chứng nhận production RPO/RTO hoặc tải.
 
 Tài liệu cấu hình chính thức: [drf-spectacular customization](https://drf-spectacular.readthedocs.io/en/latest/customization.html), [ESLint flat configuration](https://eslint.org/docs/latest/use/configure/configuration-files).

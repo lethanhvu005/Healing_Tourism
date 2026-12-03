@@ -30,7 +30,11 @@ def sitemap(request):
 
 def metadata(request):
     """Public metadata for the HTML delivery layer; never includes private records."""
-    path = request.GET.get('path', '/')[:1000].rstrip('/') or '/'
+    return JsonResponse(metadata_for_path(request.GET.get('path', '/')))
+
+
+def metadata_for_path(path):
+    path = path[:1000].rstrip('/') or '/'
     origin = settings.PUBLIC_APP_URL.rstrip('/')
     titles = {'/': 'Hành trình chữa lành tự nhiên', '/explore': 'Khám phá những miền xanh', '/tours': 'Chọn hành trình của bạn',
         '/destinations': 'Điểm đến chữa lành', '/activities': 'Hoạt động và trải nghiệm', '/search': 'Tìm kiếm hành trình'}
@@ -77,7 +81,7 @@ def metadata(request):
         schema['image'] = image
     # Unknown paths and missing public slugs return an actual 404 HTML response.
     private = re.match(r'^/(login|register|forgot-password|reset-password|verify-email|profile|favorites|checkout|payment|bookings|my-bookings|management|admin|partner|support|inbox|newsletter)(/|$)', path)
-    return JsonResponse({'title': (title or 'Không tìm thấy trang' if not private else 'Tài khoản') + ' | Healing Tourism',
+    return {'title': (title or 'Không tìm thấy trang' if not private else 'Tài khoản') + ' | Healing Tourism',
         'description': description, 'canonical': canonical, 'image': image, 'schema': schema,
         'robots': 'index,follow' if indexed else 'noindex,follow' if path == '/search' else 'noindex,nofollow',
-        'status': 200 if title or private or cms_page else 404})
+        'status': 200 if title or private or cms_page else 404}

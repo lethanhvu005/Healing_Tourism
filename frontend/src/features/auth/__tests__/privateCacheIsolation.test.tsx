@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -112,9 +112,12 @@ describe("Issue #2: Private Query Cache Isolation across Session Changes", () =>
     await waitFor(() => {
       expect(screen.getByText("Account B")).toBeInTheDocument();
     });
+    // React Router 7 commits navigation in a transition after the session update.
+    // Wait for the destination before clicking; the old header can be detached.
+    await screen.findByRole('region', { name: 'Hero Healing Tourism' });
 
     // 4. Account B navigates to "Đơn của tôi" and MUST NOT see PRIVATE-A
-    await userEvent.click(screen.getByRole("link", { name: /Đơn của tôi/i }));
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole("link", { name: /Đơn của tôi/i }));
     await waitFor(() => {
       expect(screen.getByText(/PRIVATE-B/)).toBeInTheDocument();
     });

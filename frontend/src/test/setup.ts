@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 
 // jsdom does not implement browser media/visibility/layout observers.
 Object.defineProperty(window, "matchMedia", { writable: true, value: ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) });

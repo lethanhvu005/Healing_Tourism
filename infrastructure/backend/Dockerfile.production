@@ -1,0 +1,23 @@
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS frontend
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN groupadd --system appgroup && useradd --system --gid appgroup --create-home appuser
+COPY backend/requirements-production.lock ./requirements-production.lock
+RUN pip install --require-hashes -r requirements-production.lock
+COPY --chown=appuser:appgroup backend/ ./
+COPY --from=frontend --chown=appuser:appgroup /frontend/dist/ ./frontend_dist/
+COPY infrastructure/backend/gunicorn.conf.py ./gunicorn.conf.py
+RUN python manage.py collectstatic --noinput --settings=config.settings.build
+ENV DJANGO_SETTINGS_MODULE=config.settings.prod
+USER appuser
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=5s --retries=3 CMD ["python", "-c", "import os,urllib.request,urllib.parse; host=urllib.parse.urlsplit(os.environ['PUBLIC_APP_URL']).netloc; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/api/v1/ready/',headers={'Host':host}),timeout=3)"]
+# Migrations are a separate release step; workers never race to migrate at boot.
+CMD ["gunicorn", "config.wsgi:application", "--config", "gunicorn.conf.py"]

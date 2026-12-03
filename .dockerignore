@@ -25,6 +25,12 @@ coverage/
 pgdata/
 *.sqlite3
 *.log
+backend/logs/
+backend/media/
+backend/staticfiles/
+frontend/playwright-report/
+frontend/test-results/
+.agents/
 
 # Documentation & Prototypes (not needed in runtime images)
 docs/
