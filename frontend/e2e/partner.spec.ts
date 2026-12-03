@@ -25,7 +25,7 @@ test('partner portal lifecycle, draft submission and cross-tenant isolation (TC-
   await page.getByRole('link', { name: 'Tour & Lịch khởi hành', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Tour & Lịch khởi hành', exact: true })).toBeVisible();
   const title = `Tour Đối Tác E2E ${Date.now()}`;
-  const destSelect = page.getByLabel('Điểm đến');
+  const destSelect = page.locator('#pt-dest');
   const firstDest = await destSelect.locator('option').nth(1).getAttribute('value');
   await destSelect.selectOption(firstDest || '');
   await page.getByLabel('Tên tour').fill(title);
