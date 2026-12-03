@@ -2,7 +2,7 @@ import { ReviewForm } from '../../content/CustomerContent';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { cancelBooking, fetchBooking } from '../../../services/api/authBookingApi';
+import { apiMutate, cancelBooking, fetchBooking } from '../../../services/api/authBookingApi';
 import { privateQueryKeys, useAuthSession } from '../../../services/api/queryKeys';
 import { formatVnd } from '../../../utils/format';
 import QueryState from '../../../components/ui/QueryState';
@@ -91,5 +91,29 @@ export default function BookingDetailPage() {
         <strong>{bookingStatusLabel(event.status)}</strong> · {new Date(event.createdAt).toLocaleString('vi-VN')}<p>{event.reason}</p>
       </li>)}</ol>
     </section>
+    {booking.status === 'CONFIRMED' && (
+      <section className="detail-box">
+        <h2>Đổi lịch khởi hành</h2>
+        <form className="filter-panel" onSubmit={async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget);
+          const newDepartureId = String(fd.get('newDepartureId') || '').trim();
+          if (!newDepartureId) return;
+          setCancelErr('');
+          setCancelMsg('');
+          try {
+            const res = await apiMutate<{ newStartDate: string; priceDeltaVnd: number }>(`/bookings/${booking.id}/reschedule/`, 'POST', { newDepartureId, reason: String(fd.get('reason') || '') });
+            setCancelMsg(`Đã đổi sang lịch khởi hành ${res.newStartDate} (chênh lệch ${formatVnd(res.priceDeltaVnd)}).`);
+            await query.refetch();
+          } catch (err) {
+            setCancelErr(err instanceof Error ? err.message : 'Không thể đổi lịch khởi hành.');
+          }
+        }}>
+          <div className="filter-field"><label htmlFor="reschedule-dep">Mã lịch khởi hành mới</label><input id="reschedule-dep" name="newDepartureId" required placeholder="UUID lịch khởi hành cùng tour" /></div>
+          <div className="filter-field"><label htmlFor="reschedule-reason">Lý do đổi lịch</label><input id="reschedule-reason" name="reason" maxLength={500} /></div>
+          <button type="submit" className="secondary-button">Xác nhận đổi lịch</button>
+        </form>
+      </section>
+    )}
   </main>;
 }

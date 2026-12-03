@@ -14,6 +14,7 @@ import BookingDetailPage from "../features/booking/pages/BookingDetailPage";
 import PaymentPage from "../features/booking/pages/PaymentPage";
 import RecoveryPage from '../features/auth/pages/RecoveryPage';
 import OperationsPage from '../features/operations/OperationsPage';
+import PartnerPortalPage from '../features/partner/PartnerPortalPage';
 import { BlogPage, ContentPage, NewsletterPage } from '../features/content/ContentPages';
 import { SupportPage } from '../features/content/CustomerContent';
 import { ActivitiesPage, ActivityPage, ExplorePage, NotFoundPage } from '../features/catalog/pages/DiscoveryPages';
@@ -32,6 +33,8 @@ export default function AppRoutes() {
         <Route path="/management" element={<OperationsPage />} />
         <Route path="/management/:section" element={<OperationsPage />} />
         <Route path="/management/:section/:id" element={<OperationsPage />} />
+        <Route path="/partner" element={<PartnerPortalPage />} />
+        <Route path="/partner/:section" element={<PartnerPortalPage />} />
         <Route path="/tours" element={<Tours />} />
         <Route path="/search" element={<Tours searchPage />} />
         <Route path="/explore" element={<ExplorePage />} />

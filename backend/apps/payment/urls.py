@@ -1,8 +1,10 @@
 from django.urls import path
 
 from apps.payment.views import (
+    BookingReconcileView,
     DepartureWeatherCancelView,
     PaymentInitiateView,
+    RefundExecuteView,
     SandboxPaymentWebhookView,
     SandboxSimulateWebhookView,
     VNPayIPNView,
@@ -16,4 +18,6 @@ urlpatterns = [
     path("webhooks/sandbox/", SandboxPaymentWebhookView.as_view()),
     path("sandbox/simulate/", SandboxSimulateWebhookView.as_view()),
     path("departures/<str:departure_id>/weather-cancel/", DepartureWeatherCancelView.as_view()),
+    path("refunds/<str:refund_id>/execute/", RefundExecuteView.as_view()),
+    path("bookings/<str:booking_id>/reconcile/", BookingReconcileView.as_view()),
 ]

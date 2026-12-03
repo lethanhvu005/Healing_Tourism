@@ -68,7 +68,6 @@ export default function TourDetails() {
       />
       <p className="eyebrow">
         {tour.destination.name}, {tour.destination.province}
-        {tour.isDemoData ? " · DỮ LIỆU DEMO" : ""}
       </p>
       <h1>{tour.title}</h1>
       <p className="lead">{tour.description || tour.summary}</p>

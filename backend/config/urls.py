@@ -47,6 +47,7 @@ urlpatterns = [
     path("api/v1/me/bookings/", MyBookingsListView.as_view()),
     path("api/v1/bookings/", include("apps.booking.urls")),
     path("api/v1/operations/", include("apps.booking.operations_urls")),
+    path("api/v1/partner/", include("apps.partner.urls")),
     path('api/v1/content/', include('apps.content.community_urls')),
     path("api/v1/payments/", include("apps.payment.urls")),
 ]

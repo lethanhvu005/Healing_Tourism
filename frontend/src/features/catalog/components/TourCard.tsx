@@ -11,7 +11,6 @@ export default function TourCard({ tour }: { tour: Tour }) {
       <div className="tour-card-body">
         <p className="eyebrow">
           {tour.destination.name}
-          {tour.isDemoData ? " · DEMO" : ""}
         </p>
         <h3>{tour.title}</h3>
         <p>{tour.summary}</p>

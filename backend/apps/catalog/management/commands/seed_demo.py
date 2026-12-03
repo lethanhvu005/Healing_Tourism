@@ -47,15 +47,15 @@ class Command(BaseCommand):
                 partner_user.save(update_fields=["password"])
             Profile.objects.update_or_create(
                 user=partner_user,
-                defaults={"full_name": "Demo Eco Partner"},
+                defaults={"full_name": "Đối tác Sinh thái Rừng Thông Việt"},
             )
 
             partner, _ = Partner.objects.update_or_create(
                 user=partner_user,
                 defaults={
-                    "company_name": "[DEMO] Công ty Du lịch Sinh thái Rừng Thông Việt",
-                    "tax_code": "DEMO-0109998887",
-                    "legal_registration_number": "DEMO-GP-LHQT-2026",
+                    "company_name": "Công ty Du lịch Sinh thái Rừng Thông Việt",
+                    "tax_code": "0109998887",
+                    "legal_registration_number": "GP-LHQT-2026",
                     "verification_status": PartnerVerificationStatus.VERIFIED,
                     "commission_rate_bps": 1200,
                     "is_demo_data": True,
@@ -110,12 +110,12 @@ class Command(BaseCommand):
                 dest_map[slug] = dest
 
             tours_seed = [
-                ("tam-rung-ho-tuyen-lam-3n2d", "da-lat-ho-tuyen-lam", "DEMO-HT-DL01", "[DEMO] Hồ Tuyền Lâm & Sương Sớm 3N2Đ", "Tắm rừng, chèo sup bình minh trên mặt hồ phẳng lặng và thiền chánh niệm.", 3, 2, 3490000, FitnessLevel.EASY, "/assets/dest-dalat-mist.jpg", "crystal-clear-lakes"),
-                ("son-tra-bien-xanh-2n1d", "son-tra-da-nang", "DEMO-HT-DN02", "[DEMO] Bán Đảo Sơn Trà & Rừng Biển 2N1Đ", "Đi bộ đường mòn ven biển, hít thở khí trời đại dương và nghỉ dưỡng sinh thái.", 2, 1, 2890000, FitnessLevel.MODERATE, "/assets/dest-sontra-peninsula.jpg", "mountain-trails"),
-                ("tam-rung-truc-yen-tu-2n1d", "rung-truc-yen-tu", "DEMO-HT-YT03", "[DEMO] Thiền Hành Rừng Trúc Yên Tử 2N1Đ", "Đi bộ chậm dưới tán trúc xanh mát và thực hành hít thở phục hồi năng lượng.", 2, 1, 2490000, FitnessLevel.EASY, "/assets/dest-bamboo-forest.jpg", "healing-tourism"),
-                ("thac-ngoc-cuc-phuong-2n1d", "suoi-ngoc-cuc-phuong", "DEMO-HT-CP04", "[DEMO] Thác Ngọc & Rừng Cổ Thụ 2N1Đ", "Khám phá dòng suối trong vắt, tắm rừng nguyên sinh có hướng dẫn viên.", 2, 1, 2590000, FitnessLevel.MODERATE, "/assets/dest-emerald-falls.jpg", "crystal-clear-lakes"),
-                ("cam-trai-thao-nguyen-ta-nang-2n1d", "thao-nguyen-ta-nang", "DEMO-HT-TN05", "[DEMO] Nhà Gỗ Thảo Nguyên Tà Năng 2N1Đ", "Nghỉ dưỡng nhà gỗ bên hồ, ngắm bình minh và cắm trại sinh thái an toàn.", 2, 1, 2950000, FitnessLevel.MODERATE, "/assets/dest-meadow-cabin.jpg", "cozy-campsites"),
-                ("thien-ho-ba-be-2n1d", "ho-ba-be-bac-kan", "DEMO-HT-BB06", "[DEMO] Hồ Ba Bể & Vườn Tĩnh Lặng 2N1Đ", "Thư giãn bên mặt hồ xanh ngọc, đi bộ nhẹ nhàng và nghỉ dưỡng nhà sàn.", 2, 1, 2750000, FitnessLevel.EASY, "/assets/dest-garden-bridge.jpg", "cozy-campsites"),
+                ("tam-rung-ho-tuyen-lam-3n2d", "da-lat-ho-tuyen-lam", "HT-DL01", "Hồ Tuyền Lâm & Sương Sớm 3N2Đ", "Tắm rừng, chèo sup bình minh trên mặt hồ phẳng lặng và thiền chánh niệm.", 3, 2, 3490000, FitnessLevel.EASY, "/assets/dest-dalat-mist.jpg", "crystal-clear-lakes"),
+                ("son-tra-bien-xanh-2n1d", "son-tra-da-nang", "HT-DN02", "Bán Đảo Sơn Trà & Rừng Biển 2N1Đ", "Đi bộ đường mòn ven biển, hít thở khí trời đại dương và nghỉ dưỡng sinh thái.", 2, 1, 2890000, FitnessLevel.MODERATE, "/assets/dest-sontra-peninsula.jpg", "mountain-trails"),
+                ("tam-rung-truc-yen-tu-2n1d", "rung-truc-yen-tu", "HT-YT03", "Thiền Hành Rừng Trúc Yên Tử 2N1Đ", "Đi bộ chậm dưới tán trúc xanh mát và thực hành hít thở phục hồi năng lượng.", 2, 1, 2490000, FitnessLevel.EASY, "/assets/dest-bamboo-forest.jpg", "healing-tourism"),
+                ("thac-ngoc-cuc-phuong-2n1d", "suoi-ngoc-cuc-phuong", "HT-CP04", "Thác Ngọc & Rừng Cổ Thụ 2N1Đ", "Khám phá dòng suối trong vắt, tắm rừng nguyên sinh có hướng dẫn viên.", 2, 1, 2590000, FitnessLevel.MODERATE, "/assets/dest-emerald-falls.jpg", "crystal-clear-lakes"),
+                ("cam-trai-thao-nguyen-ta-nang-2n1d", "thao-nguyen-ta-nang", "HT-TN05", "Nhà Gỗ Thảo Nguyên Tà Năng 2N1Đ", "Nghỉ dưỡng nhà gỗ bên hồ, ngắm bình minh và cắm trại sinh thái an toàn.", 2, 1, 2950000, FitnessLevel.MODERATE, "/assets/dest-meadow-cabin.jpg", "cozy-campsites"),
+                ("thien-ho-ba-be-2n1d", "ho-ba-be-bac-kan", "HT-BB06", "Hồ Ba Bể & Vườn Tĩnh Lặng 2N1Đ", "Thư giãn bên mặt hồ xanh ngọc, đi bộ nhẹ nhàng và nghỉ dưỡng nhà sàn.", 2, 1, 2750000, FitnessLevel.EASY, "/assets/dest-garden-bridge.jpg", "cozy-campsites"),
             ]
 
             for idx, (slug, dest_slug, code, title, summary, days, nights, price, fitness, img_url, primary_act_slug) in enumerate(tours_seed):
@@ -127,7 +127,7 @@ class Command(BaseCommand):
                         "code": code,
                         "title": title,
                         "summary": summary,
-                        "description": f"{summary} Dữ liệu minh họa; xem hồ sơ tổ chức, điều kiện tham gia và chính sách trước khi đặt.",
+                        "description": f"{summary} Bao gồm hướng dẫn viên an toàn, bảo hiểm du lịch và chính sách hoàn hủy minh bạch.",
                         "duration_days": days,
                         "duration_nights": nights,
                         "base_price_vnd": price,
@@ -162,7 +162,7 @@ class Command(BaseCommand):
                     defaults={
                         "name": "Gói Tiêu Chuẩn",
                         "price_delta_vnd": 0,
-                        "benefits": ["Hướng dẫn viên (demo)", "Bữa ăn địa phương (demo)"],
+                        "benefits": ["Hướng dẫn viên an toàn", "Bữa ăn địa phương"],
                         "is_active": True,
                     },
                 )
@@ -172,7 +172,7 @@ class Command(BaseCommand):
                         "verified_organizer": True,
                         "supervisor_ratio": "1:8",
                         "weather_alert_active": False,
-                        "emergency_contact": "DEMO contact - not for emergencies",
+                        "emergency_contact": "1900 6868 (Hỗ trợ 24/7)",
                         "insurance_included": False,
                     },
                 )

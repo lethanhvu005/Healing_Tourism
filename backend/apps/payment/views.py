@@ -21,8 +21,10 @@ from apps.payment.services import (
     cancel_booking_by_customer,
     cancel_departure_for_weather_or_operator,
     create_or_approve_refund,
+    execute_refund,
     initiate_sandbox_payment,
     process_payment_webhook,
+    reconcile_exception_booking,
     sign_sandbox_webhook_payload,
 )
 from config.exceptions import DomainError
@@ -238,3 +240,79 @@ class VNPayReturnView(APIView):
             raise DomainError(detail='Không tìm thấy giao dịch.', code='PAYMENT_NOT_FOUND', status_code=404)
         # Return is navigation only. IPN owns all ledger mutations.
         return HttpResponseRedirect(f'/payment/{payment.booking_id}?returned=1')
+
+
+class RefundExecuteSerializer(serializers.Serializer):
+    providerRefundRef = serializers.CharField(max_length=128, required=False, allow_blank=True, default="")
+
+
+class ReconcileBookingSerializer(serializers.Serializer):
+    resolution = serializers.ChoiceField(choices=["FORCE_CONFIRM", "CREATE_REFUND"])
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+
+
+class RescheduleBookingSerializer(serializers.Serializer):
+    newDepartureId = serializers.UUIDField()
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+
+
+class RefundExecuteView(APIView):
+    permission_classes = [IsStaffOrAdminUser]
+
+    @extend_schema(request=RefundExecuteSerializer, responses=api_schemas.RefundEnvelope)
+    def post(self, request: Request, refund_id: str) -> Response:
+        if request.session.get('mfa_verified') is not True:
+            raise DomainError(detail='Yêu cầu xác thực MFA.', code='MFA_REQUIRED', status_code=403)
+        ser = RefundExecuteSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        rf = execute_refund(
+            actor=request.user,
+            refund_id=refund_id,
+            provider_refund_ref=ser.validated_data.get("providerRefundRef", ""),
+            ip_address=request.META.get("REMOTE_ADDR", "127.0.0.1"),
+        )
+        payload = {
+            "id": str(rf.id),
+            "bookingId": str(rf.booking_id),
+            "amountVnd": rf.amount_vnd,
+            "status": rf.status,
+            "providerRefundRef": rf.provider_refund_ref,
+            "reason": rf.reason,
+        }
+        return Response({"data": payload, **payload}, status=status.HTTP_200_OK)
+
+
+class BookingReconcileView(APIView):
+    permission_classes = [IsStaffOrAdminUser]
+
+    @extend_schema(request=ReconcileBookingSerializer, responses=api_schemas.ReconcileEnvelope)
+    def post(self, request: Request, booking_id: str) -> Response:
+        if request.session.get('mfa_verified') is not True:
+            raise DomainError(detail='Yêu cầu xác thực MFA.', code='MFA_REQUIRED', status_code=403)
+        ser = ReconcileBookingSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        result = reconcile_exception_booking(
+            actor=request.user,
+            booking_id=booking_id,
+            resolution=ser.validated_data["resolution"],
+            reason=ser.validated_data.get("reason", ""),
+        )
+        return Response({"data": result, **result}, status=status.HTTP_200_OK)
+
+
+class BookingRescheduleView(APIView):
+    permission_classes = [IsAuthenticatedUser]
+
+    @extend_schema(request=RescheduleBookingSerializer, responses=api_schemas.RescheduleEnvelope)
+    def post(self, request: Request, booking_id: str) -> Response:
+        from apps.booking.operations import reschedule_booking
+
+        ser = RescheduleBookingSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        result = reschedule_booking(
+            actor=request.user,
+            booking_id=booking_id,
+            new_departure_id=str(ser.validated_data["newDepartureId"]),
+            reason=ser.validated_data.get("reason", ""),
+        )
+        return Response({"data": result, **result}, status=status.HTTP_200_OK)

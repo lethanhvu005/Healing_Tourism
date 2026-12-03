@@ -172,6 +172,8 @@ SPECTACULAR_SETTINGS = {
         'SupportTicketStatus': ['OPEN', 'IN_PROGRESS', 'CLOSED'],
         'BookingStatus': 'apps.booking.models.BookingStatus.choices',
         'TourStatus': 'apps.catalog.models.TourStatus.choices',
+        'SettlementStatus': 'apps.partner.models.SettlementStatus.choices',
+        'DepartureStatus': 'apps.inventory.models.DepartureStatus.choices',
     },
     "OAS_VERSION": "3.1.0",
     "TITLE": "Healing Tourism Vietnam API",

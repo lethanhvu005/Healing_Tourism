@@ -636,6 +636,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /api/v1/bookings/{booking_id}/reschedule/:
+    post:
+      operationId: bookings_reschedule_create
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RescheduleBookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RescheduleBookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RescheduleBookingRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RescheduleEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/bookings/holds/:
     post:
       operationId: bookings_holds_create
@@ -2516,6 +2555,643 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /api/v1/partner/admin/partners/:
+    get:
+      operationId: partner_admin_partners_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: pageSize
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPartnerList'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/admin/partners/{partner_id}/verify/:
+    patch:
+      operationId: partner_admin_partners_verify_partial_update
+      parameters:
+      - in: path
+        name: partner_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminPartnerVerifyRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminPartnerVerifyRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminPartnerVerifyRequestRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/admin/settlements/:
+    get:
+      operationId: partner_admin_settlements_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: pageSize
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPartnerSettlementList'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/admin/settlements/{settlement_id}/:
+    patch:
+      operationId: partner_admin_settlements_partial_update
+      parameters:
+      - in: path
+        name: settlement_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSettlementActionRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSettlementActionRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSettlementActionRequestRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerSettlementEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/bookings/:
+    get:
+      operationId: partner_bookings_list
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyBookingsResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/bookings/{booking_id}/:
+    get:
+      operationId: partner_bookings_detail
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/departures/{departure_id}/:
+    patch:
+      operationId: partner_departures_partial_update
+      parameters:
+      - in: path
+        name: departure_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerDepartureUpdateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerDepartureUpdateRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerDepartureUpdateRequestRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerDepartureEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/profile/:
+    get:
+      operationId: partner_profile_retrieve
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      operationId: partner_profile_partial_update
+      tags:
+      - partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/reviews/:
+    get:
+      operationId: partner_reviews_retrieve
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerReviewList'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/reviews/{review_id}/reply/:
+    post:
+      operationId: partner_reviews_reply_create
+      parameters:
+      - in: path
+        name: review_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerReviewReplyRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PartnerReviewReplyRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartnerReviewReplyRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerReviewEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/settlements/:
+    get:
+      operationId: partner_settlements_retrieve
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerSettlementList'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: partner_settlements_create
+      tags:
+      - partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerSettlementRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PartnerSettlementRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartnerSettlementRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerSettlementEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/summary/:
+    get:
+      operationId: partner_summary_retrieve
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerDashboardSummary'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/tours/:
+    get:
+      operationId: partner_tours_list
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminToursResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: partner_tours_create
+      tags:
+      - partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerTourCreateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PartnerTourCreateRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartnerTourCreateRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TourDetailEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/tours/{tour_id}/:
+    get:
+      operationId: partner_tours_detail
+      parameters:
+      - in: path
+        name: tour_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TourDetailEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      operationId: partner_tours_partial_update
+      parameters:
+      - in: path
+        name: tour_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerTourCreateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerTourCreateRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPartnerTourCreateRequestRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TourDetailEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/partner/tours/{tour_id}/departures/:
+    get:
+      operationId: partner_tours_departures_retrieve
+      parameters:
+      - in: path
+        name: tour_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - partner
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerDepartureList'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: partner_tours_departures_create
+      parameters:
+      - in: path
+        name: tour_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - partner
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerDepartureCreateRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PartnerDepartureCreateRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PartnerDepartureCreateRequestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerDepartureEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/payments/bookings/{booking_id}/reconcile/:
+    post:
+      operationId: payments_bookings_reconcile_create
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReconcileBookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReconcileBookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReconcileBookingRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReconcileEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/payments/departures/{departure_id}/weather-cancel/:
     post:
       operationId: payments_departures_weather_cancel_create
@@ -2588,6 +3264,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaymentEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/payments/refunds/{refund_id}/execute/:
+    post:
+      operationId: payments_refunds_execute_create
+      parameters:
+      - in: path
+        name: refund_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundExecuteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefundExecuteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefundExecuteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundEnvelope'
           description: ''
         default:
           description: Validation, authentication, permission, conflict, throttling
@@ -3183,6 +3897,16 @@ components:
       - name
       - slug
       - tours
+    AdminSettlementActionRequestActionEnum:
+      enum:
+      - APPROVE
+      - MARK_PAID
+      - REJECT
+      type: string
+      description: |-
+        * `APPROVE` - APPROVE
+        * `MARK_PAID` - MARK_PAID
+        * `REJECT` - REJECT
     AdminToursResponse:
       type: object
       properties:
@@ -3887,6 +4611,20 @@ components:
           minLength: 1
       required:
       - currentPassword
+    DepartureStatus:
+      enum:
+      - DRAFT
+      - OPEN
+      - FULL
+      - CANCELLED
+      - COMPLETED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `OPEN` - Open
+        * `FULL` - Full
+        * `CANCELLED` - Cancelled
+        * `COMPLETED` - Completed
     Destination:
       type: object
       properties:
@@ -4402,9 +5140,9 @@ components:
       - CHALLENGING
       type: string
       description: |-
-        * `EASY` - Easy
-        * `MODERATE` - Moderate
-        * `CHALLENGING` - Challenging
+        * `EASY` - EASY
+        * `MODERATE` - MODERATE
+        * `CHALLENGING` - CHALLENGING
     GuestInputRequest:
       type: object
       properties:
@@ -5103,6 +5841,72 @@ components:
               type: boolean
             correlationId:
               type: string
+    PaginatedPartnerList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Partner'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Partner'
+        count:
+          type: integer
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            pageSize:
+              type: integer
+            totalItems:
+              type: integer
+            totalPages:
+              type: integer
+            hasNextPage:
+              type: boolean
+            hasPreviousPage:
+              type: boolean
+            correlationId:
+              type: string
+    PaginatedPartnerSettlementList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerSettlement'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerSettlement'
+        count:
+          type: integer
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            pageSize:
+              type: integer
+            totalItems:
+              type: integer
+            totalPages:
+              type: integer
+            hasNextPage:
+              type: boolean
+            hasPreviousPage:
+              type: boolean
+            correlationId:
+              type: string
     PaginatedTourListList:
       type: object
       required:
@@ -5136,6 +5940,633 @@ components:
               type: boolean
             correlationId:
               type: string
+    Partner:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: string
+          format: uuid
+          readOnly: true
+        company_name:
+          type: string
+          maxLength: 200
+        companyName:
+          type: string
+          readOnly: true
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 200
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        tax_code:
+          type: string
+          maxLength: 50
+        taxCode:
+          type: string
+          readOnly: true
+        legal_registration_number:
+          type: string
+          maxLength: 100
+        travelLicenseNo:
+          type: string
+          readOnly: true
+        verification_status:
+          allOf:
+          - $ref: '#/components/schemas/VerificationStatusEnum'
+          readOnly: true
+        verificationStatus:
+          type: string
+          readOnly: true
+        commission_rate_bps:
+          type: integer
+          readOnly: true
+        commissionRateBps:
+          type: integer
+          readOnly: true
+        is_demo_data:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - commissionRateBps
+      - commission_rate_bps
+      - companyName
+      - company_name
+      - created_at
+      - id
+      - taxCode
+      - tax_code
+      - travelLicenseNo
+      - user
+      - verificationStatus
+      - verification_status
+    PartnerDashboardSummary:
+      type: object
+      properties:
+        verificationStatus:
+          type: string
+        commissionRateBps:
+          type: integer
+        tourCount:
+          type: integer
+        publishedTourCount:
+          type: integer
+        bookingCount:
+          type: integer
+        grossReceivedVnd:
+          type: integer
+        refundedVnd:
+          type: integer
+        commissionAmountVnd:
+          type: integer
+        netPayableVnd:
+          type: integer
+        pendingSettlementCount:
+          type: integer
+      required:
+      - bookingCount
+      - commissionAmountVnd
+      - commissionRateBps
+      - grossReceivedVnd
+      - netPayableVnd
+      - pendingSettlementCount
+      - publishedTourCount
+      - refundedVnd
+      - tourCount
+      - verificationStatus
+    PartnerDepartureCreateRequestRequest:
+      type: object
+      properties:
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        maxCapacity:
+          type: integer
+          maximum: 200
+          minimum: 1
+        priceModifierVnd:
+          type: integer
+          default: 0
+      required:
+      - endDate
+      - maxCapacity
+      - startDate
+    PartnerDepartureEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tourId:
+          type: string
+          format: uuid
+        tourTitle:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        maxCapacity:
+          type: integer
+        confirmedSeats:
+          type: integer
+        activeHoldSeats:
+          type: integer
+        remainingSeats:
+          type: integer
+        priceModifierVnd:
+          type: integer
+        status:
+          type: string
+        data:
+          $ref: '#/components/schemas/PartnerDepartureItem'
+      required:
+      - activeHoldSeats
+      - confirmedSeats
+      - data
+      - endDate
+      - id
+      - maxCapacity
+      - priceModifierVnd
+      - remainingSeats
+      - startDate
+      - status
+      - tourId
+      - tourTitle
+    PartnerDepartureItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tourId:
+          type: string
+          format: uuid
+        tourTitle:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        maxCapacity:
+          type: integer
+        confirmedSeats:
+          type: integer
+        activeHoldSeats:
+          type: integer
+        remainingSeats:
+          type: integer
+        priceModifierVnd:
+          type: integer
+        status:
+          type: string
+      required:
+      - activeHoldSeats
+      - confirmedSeats
+      - endDate
+      - id
+      - maxCapacity
+      - priceModifierVnd
+      - remainingSeats
+      - startDate
+      - status
+      - tourId
+      - tourTitle
+    PartnerDepartureList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerDepartureItem'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerDepartureItem'
+        count:
+          type: integer
+      required:
+      - count
+      - data
+      - results
+    PartnerDepartureUpdateRequestStatusEnum:
+      enum:
+      - DRAFT
+      - OPEN
+      - FULL
+      - CANCELLED
+      type: string
+      description: |-
+        * `DRAFT` - DRAFT
+        * `OPEN` - OPEN
+        * `FULL` - FULL
+        * `CANCELLED` - CANCELLED
+    PartnerEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: string
+          format: uuid
+          readOnly: true
+        company_name:
+          type: string
+          maxLength: 200
+        companyName:
+          type: string
+          readOnly: true
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 200
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        tax_code:
+          type: string
+          maxLength: 50
+        taxCode:
+          type: string
+          readOnly: true
+        legal_registration_number:
+          type: string
+          maxLength: 100
+        travelLicenseNo:
+          type: string
+          readOnly: true
+        verification_status:
+          allOf:
+          - $ref: '#/components/schemas/VerificationStatusEnum'
+          readOnly: true
+        verificationStatus:
+          type: string
+          readOnly: true
+        commission_rate_bps:
+          type: integer
+          readOnly: true
+        commissionRateBps:
+          type: integer
+          readOnly: true
+        is_demo_data:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        data:
+          $ref: '#/components/schemas/Partner'
+      required:
+      - commissionRateBps
+      - commission_rate_bps
+      - companyName
+      - company_name
+      - created_at
+      - data
+      - id
+      - taxCode
+      - tax_code
+      - travelLicenseNo
+      - user
+      - verificationStatus
+      - verification_status
+    PartnerReviewEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tourId:
+          type: string
+          format: uuid
+        tourTitle:
+          type: string
+        authorName:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+        partnerReply:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        data:
+          $ref: '#/components/schemas/PartnerReviewItem'
+      required:
+      - authorName
+      - comment
+      - createdAt
+      - data
+      - id
+      - partnerReply
+      - rating
+      - status
+      - tourId
+      - tourTitle
+    PartnerReviewItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tourId:
+          type: string
+          format: uuid
+        tourTitle:
+          type: string
+        authorName:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+        partnerReply:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - authorName
+      - comment
+      - createdAt
+      - id
+      - partnerReply
+      - rating
+      - status
+      - tourId
+      - tourTitle
+    PartnerReviewList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerReviewItem'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerReviewItem'
+        count:
+          type: integer
+      required:
+      - count
+      - data
+      - results
+    PartnerReviewReplyRequestRequest:
+      type: object
+      properties:
+        replyText:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - replyText
+    PartnerSettlement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        partner:
+          type: string
+          format: uuid
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        gross_amount_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        grossAmountVnd:
+          type: integer
+          readOnly: true
+        refund_amount_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        refundAmountVnd:
+          type: integer
+          readOnly: true
+        commission_amount_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        commissionAmountVnd:
+          type: integer
+          readOnly: true
+        net_amount_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        netAmountVnd:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/SettlementStatus'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - commissionAmountVnd
+      - created_at
+      - grossAmountVnd
+      - id
+      - netAmountVnd
+      - partner
+      - period_end
+      - period_start
+      - refundAmountVnd
+    PartnerSettlementEnvelope:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        partner:
+          type: string
+          format: uuid
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        gross_amount_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        grossAmountVnd:
+          type: integer
+          readOnly: true
+        refund_amount_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        refundAmountVnd:
+          type: integer
+          readOnly: true
+        commission_amount_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        commissionAmountVnd:
+          type: integer
+          readOnly: true
+        net_amount_vnd:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        netAmountVnd:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/SettlementStatus'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        data:
+          $ref: '#/components/schemas/PartnerSettlement'
+      required:
+      - commissionAmountVnd
+      - created_at
+      - data
+      - grossAmountVnd
+      - id
+      - netAmountVnd
+      - partner
+      - period_end
+      - period_start
+      - refundAmountVnd
+    PartnerSettlementList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerSettlement'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerSettlement'
+        count:
+          type: integer
+      required:
+      - count
+      - data
+      - results
+    PartnerSettlementRequestRequest:
+      type: object
+      properties:
+        periodStart:
+          type: string
+          format: date
+        periodEnd:
+          type: string
+          format: date
+      required:
+      - periodEnd
+      - periodStart
+    PartnerTourCreateRequestRequest:
+      type: object
+      properties:
+        destinationId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 220
+        summary:
+          type: string
+          maxLength: 1000
+        description:
+          type: string
+        durationDays:
+          type: integer
+          maximum: 60
+          minimum: 1
+          default: 2
+        durationNights:
+          type: integer
+          maximum: 60
+          minimum: 0
+          default: 1
+        basePriceVnd:
+          type: integer
+          minimum: 0
+        fitnessLevel:
+          allOf:
+          - $ref: '#/components/schemas/FitnessLevelEnum'
+          default: EASY
+        minAge:
+          type: integer
+          maximum: 120
+          minimum: 0
+          default: 10
+        maxAge:
+          type: integer
+          maximum: 120
+          minimum: 0
+          default: 70
+        maxGroupSize:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 16
+        departureCity:
+          type: string
+          default: ''
+          maxLength: 100
+        pickupPoint:
+          type: string
+          default: Trung tâm thành phố
+          maxLength: 255
+        dropoffPoint:
+          type: string
+          default: Trung tâm thành phố
+          maxLength: 255
+      required:
+      - basePriceVnd
+      - destinationId
+      - title
     PasswordRequestRequest:
       type: object
       properties:
@@ -5152,6 +6583,24 @@ components:
       required:
       - currentPassword
       - newPassword
+    PatchedAdminPartnerVerifyRequestRequest:
+      type: object
+      properties:
+        verificationStatus:
+          $ref: '#/components/schemas/VerificationStatusEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
+    PatchedAdminSettlementActionRequestRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/AdminSettlementActionRequestActionEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 500
     PatchedAdminTourUpdateRequest:
       type: object
       properties:
@@ -5184,6 +6633,100 @@ components:
           type: boolean
         expectedActive:
           type: boolean
+    PatchedPartnerDepartureUpdateRequestRequest:
+      type: object
+      properties:
+        maxCapacity:
+          type: integer
+          maximum: 200
+          minimum: 1
+        priceModifierVnd:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PartnerDepartureUpdateRequestStatusEnum'
+    PatchedPartnerRequest:
+      type: object
+      properties:
+        company_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 200
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        tax_code:
+          type: string
+          minLength: 1
+          maxLength: 50
+        legal_registration_number:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_demo_data:
+          type: boolean
+    PatchedPartnerTourCreateRequestRequest:
+      type: object
+      properties:
+        destinationId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 220
+        summary:
+          type: string
+          maxLength: 1000
+        description:
+          type: string
+        durationDays:
+          type: integer
+          maximum: 60
+          minimum: 1
+          default: 2
+        durationNights:
+          type: integer
+          maximum: 60
+          minimum: 0
+          default: 1
+        basePriceVnd:
+          type: integer
+          minimum: 0
+        fitnessLevel:
+          allOf:
+          - $ref: '#/components/schemas/FitnessLevelEnum'
+          default: EASY
+        minAge:
+          type: integer
+          maximum: 120
+          minimum: 0
+          default: 10
+        maxAge:
+          type: integer
+          maximum: 120
+          minimum: 0
+          default: 70
+        maxGroupSize:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 16
+        departureCity:
+          type: string
+          default: ''
+          maxLength: 100
+        pickupPoint:
+          type: string
+          default: Trung tâm thành phố
+          maxLength: 255
+        dropoffPoint:
+          type: string
+          default: Trung tâm thành phố
+          maxLength: 255
     PatchedProfilePatchRequest:
       type: object
       properties:
@@ -5674,6 +7217,52 @@ components:
       - taxAmountVnd
       - totalAmountVnd
       - voucher
+    ReconcileBookingRequest:
+      type: object
+      properties:
+        resolution:
+          $ref: '#/components/schemas/ResolutionEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - resolution
+    ReconcileEnvelope:
+      type: object
+      properties:
+        bookingStatus:
+          type: string
+        resolution:
+          type: string
+        refundId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        data:
+          $ref: '#/components/schemas/ReconcileResultResponse'
+      required:
+      - bookingStatus
+      - data
+      - refundId
+      - resolution
+    ReconcileResultResponse:
+      type: object
+      properties:
+        bookingStatus:
+          type: string
+        resolution:
+          type: string
+        refundId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - bookingStatus
+      - refundId
+      - resolution
     RefundEnvelope:
       type: object
       properties:
@@ -5701,6 +7290,13 @@ components:
       - providerRefundRef
       - reason
       - status
+    RefundExecuteRequest:
+      type: object
+      properties:
+        providerRefundRef:
+          type: string
+          default: ''
+          maxLength: 128
     RefundRequestRequest:
       type: object
       properties:
@@ -5800,6 +7396,81 @@ components:
       required:
       - expectedStatus
       - message
+    RescheduleBookingRequest:
+      type: object
+      properties:
+        newDepartureId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - newDepartureId
+    RescheduleEnvelope:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        oldDepartureId:
+          type: string
+          format: uuid
+        newDepartureId:
+          type: string
+          format: uuid
+        newStartDate:
+          type: string
+          format: date
+        priceDeltaVnd:
+          type: integer
+        status:
+          type: string
+        data:
+          $ref: '#/components/schemas/RescheduleResultResponse'
+      required:
+      - bookingId
+      - data
+      - newDepartureId
+      - newStartDate
+      - oldDepartureId
+      - priceDeltaVnd
+      - status
+    RescheduleResultResponse:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        oldDepartureId:
+          type: string
+          format: uuid
+        newDepartureId:
+          type: string
+          format: uuid
+        newStartDate:
+          type: string
+          format: date
+        priceDeltaVnd:
+          type: integer
+        status:
+          type: string
+      required:
+      - bookingId
+      - newDepartureId
+      - newStartDate
+      - oldDepartureId
+      - priceDeltaVnd
+      - status
+    ResolutionEnum:
+      enum:
+      - FORCE_CONFIRM
+      - CREATE_REFUND
+      type: string
+      description: |-
+        * `FORCE_CONFIRM` - FORCE_CONFIRM
+        * `CREATE_REFUND` - CREATE_REFUND
     ReviewInputRequest:
       type: object
       properties:
@@ -5971,6 +7642,18 @@ components:
           maxLength: 128
       required:
       - paymentCode
+    SettlementStatus:
+      enum:
+      - DRAFT
+      - PENDING_APPROVAL
+      - APPROVED
+      - PAID
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `PENDING_APPROVAL` - Pending Approval
+        * `APPROVED` - Approved
+        * `PAID` - Paid
     StatusResponse:
       type: object
       properties:
@@ -6188,7 +7871,7 @@ components:
           type: integer
           readOnly: true
         status:
-          $ref: '#/components/schemas/TourDepartureStatusEnum'
+          $ref: '#/components/schemas/DepartureStatus'
         bookingCutoffAt:
           type:
           - string
@@ -6202,20 +7885,6 @@ components:
       - max_capacity
       - remainingSeats
       - startDate
-    TourDepartureStatusEnum:
-      enum:
-      - DRAFT
-      - OPEN
-      - FULL
-      - CANCELLED
-      - COMPLETED
-      type: string
-      description: |-
-        * `DRAFT` - Draft
-        * `OPEN` - Open
-        * `FULL` - Full
-        * `CANCELLED` - Cancelled
-        * `COMPLETED` - Completed
     TourDetail:
       type: object
       properties:
@@ -7204,6 +8873,16 @@ components:
       required:
       - Message
       - RspCode
+    VerificationStatusEnum:
+      enum:
+      - PENDING
+      - VERIFIED
+      - SUSPENDED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `VERIFIED` - Verified
+        * `SUSPENDED` - Suspended
     WeatherCancelDepartureRequest:
       type: object
       properties:

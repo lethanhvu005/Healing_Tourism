@@ -72,3 +72,86 @@ def set_customer_active(request, pk, active, expected_active):
     AuditLog.objects.create(actor=request.user, action='CUSTOMER_ACCESS_CHANGED', target_type='User', target_id=str(user.pk),
         metadata_jsonb={'fromActive': expected_active, 'toActive': active})
     return user
+
+
+@transaction.atomic
+def reschedule_booking(*, actor, booking_id, new_departure_id, reason=''):
+    from apps.booking.models import Booking, BookingStatusHistory
+    from apps.booking.pricing import calculate_server_quote
+    from apps.inventory.models import TourDeparture
+
+    ref = Booking.objects.filter(pk=booking_id).values('departure_id', 'hold_id', 'user_id').first()
+    if not ref:
+        reject('Không tìm thấy đơn đặt tour.', 'BOOKING_NOT_FOUND', 404)
+    if actor.role not in ('STAFF', 'ADMIN', 'SUPER_ADMIN') and ref['user_id'] != actor.pk:
+        reject('Bạn không có quyền đổi lịch đơn hàng này.', 'FORBIDDEN_ROLE', 403)
+    if str(ref['departure_id']) == str(new_departure_id):
+        reject('Lịch khởi hành mới phải khác lịch hiện tại.', 'SAME_DEPARTURE', 400)
+
+    dep_ids = sorted([str(ref['departure_id']), str(new_departure_id)])
+    locked_deps = {str(d.pk): d for d in TourDeparture.objects.select_for_update().filter(pk__in=dep_ids).order_by('pk')}
+    old_dep = locked_deps.get(str(ref['departure_id']))
+    new_dep = locked_deps.get(str(new_departure_id))
+    booking = Booking.objects.select_for_update().select_related('user').get(pk=booking_id)
+
+    if not new_dep or not old_dep or new_dep.tour_id != old_dep.tour_id:
+        reject('Lịch khởi hành mới không hợp lệ hoặc không thuộc cùng tour.', 'INVALID_DEPARTURE', 422)
+    if booking.status != 'CONFIRMED':
+        reject('Chỉ có thể đổi lịch cho đơn đã xác nhận (CONFIRMED).', 'INVALID_BOOKING_STATUS', 409)
+    if new_dep.status != 'OPEN' or (new_dep.booking_cutoff_at and new_dep.booking_cutoff_at <= timezone.now()):
+        reject('Lịch khởi hành mới đã đóng nhận khách.', 'DEPARTURE_CLOSED', 409)
+    if new_dep.confirmed_seats + new_dep.active_hold_seats + booking.guest_count > new_dep.max_capacity:
+        reject('Lịch khởi hành mới không đủ chỗ trống.', 'SOLD_OUT', 409)
+    if old_dep.confirmed_seats < booking.guest_count:
+        reject('Dữ liệu tồn chỗ lịch cũ không nhất quán.', 'INVENTORY_INCONSISTENCY', 409)
+
+    guests = list(booking.guests.values('age'))
+    if not guests:
+        guests = [{'age': 25} for _ in range(booking.guest_count)]
+    new_quote = calculate_server_quote(
+        departure=new_dep,
+        package=booking.package,
+        guests=guests,
+        user=booking.user,
+    )
+    old_final = booking.final_amount_vnd
+    new_final = max(0, int(new_quote['totalAmountVnd']) - int(booking.discount_amount_vnd))
+    price_delta = new_final - old_final
+
+    old_dep.confirmed_seats -= booking.guest_count
+    new_dep.confirmed_seats += booking.guest_count
+    old_dep.save(update_fields=['confirmed_seats', 'updated_at'])
+    new_dep.save(update_fields=['confirmed_seats', 'updated_at'])
+
+    booking.departure = new_dep
+    booking.save(update_fields=['departure', 'updated_at'])
+    note = f"Đổi lịch từ {old_dep.start_date} sang {new_dep.start_date} (chênh lệch: {price_delta:+,} VND). {reason}".strip()
+    BookingStatusHistory.objects.create(
+        booking=booking,
+        from_status='CONFIRMED',
+        to_status='CONFIRMED',
+        reason=note,
+        changed_by=actor,
+    )
+    AuditLog.objects.create(
+        actor=actor,
+        action='BOOKING_RESCHEDULED',
+        target_type='Booking',
+        target_id=str(booking.pk),
+        metadata_jsonb={
+            'oldDepartureId': str(old_dep.pk),
+            'newDepartureId': str(new_dep.pk),
+            'oldAmountVnd': old_final,
+            'newEstimatedAmountVnd': new_final,
+            'priceDeltaVnd': price_delta,
+        },
+    )
+    notify(booking, 'BOOKING_RESCHEDULED')
+    return {
+        'bookingId': str(booking.pk),
+        'oldDepartureId': str(old_dep.pk),
+        'newDepartureId': str(new_dep.pk),
+        'newStartDate': new_dep.start_date.isoformat(),
+        'priceDeltaVnd': price_delta,
+        'status': booking.status,
+    }
