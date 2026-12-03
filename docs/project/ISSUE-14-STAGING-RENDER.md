@@ -68,6 +68,8 @@ Thêm riêng các giá trị từ provider/secret store: `DJANGO_SECRET_KEY`, `P
 
 `PORT=8000` khớp Gunicorn/healthcheck trong image hiện tại. `TRUST_PROXY_HEADERS=true` dùng cho ingress Render kết thúc TLS; phải kiểm tra public HTTPS không bị redirect loop. Chỉ đặt hostname chính xác trong allowed hosts, không dùng `*`. Cấu hình chung có thể lưu trong Render Environment Group riêng rồi gắn cho cả ba service; không chia sẻ với môi trường khác. [Secrets/env](https://render.com/docs/configure-environment-variables).
 
+Ứng dụng cũng thêm đúng hostname `RENDER_EXTERNAL_HOSTNAME` do Render cấp khi `RENDER=true`; không lấy hostname từ request để tự cho phép truy cập. Không cần nhập hai biến nền tảng này thủ công. Canonical origin và danh sách host cấu hình vẫn được kiểm tra bắt buộc. [Biến Render](https://render.com/docs/environment-variables#render_external_hostname).
+
 Ở **Pre-Deploy Command** của web, nhập:
 
 ```sh
@@ -163,5 +165,7 @@ Health/ready/home/static phải 200, URL sai 404. Trình duyệt cần kiểm tr
 | SMTP timeout / notification FAILED | Service trả phí, port STARTTLS, credential của inbox sandbox, heartbeat worker |
 | Ảnh/tour trống | DB mới chưa có catalog publish; tạo qua quản trị, ảnh phải đọc từ API/DB |
 | Port detection failure | `PORT=8000`, Dockerfile production, Gunicorn không bị thay bằng worker command |
+
+Nếu đã nhập đúng host nhưng vẫn 400: kiểm tra SHA mới thực sự đang chạy và tìm log `event=disallowed_host`. Log này có `requestHost`, `allowedHosts`, `renderHostname`, `forwardedHost`, `useForwardedHost` để đối chiếu hostname nhận được với cấu hình runtime. Chỉ hostname có ký tự/độ dài giới hạn được ghi; chuỗi chứa URL, credentials hoặc ký tự điều khiển bị che. Không bật DEBUG, không dùng wildcard và không bật tin cậy forwarded host chỉ để bỏ qua lỗi. Bộ lọc cũ chỉ ghi exception type nên không đủ bằng chứng xác định hostname sai ở đâu.
 
 Sau khi tạo được web service, chỉ cần cung cấp URL `https://…onrender.com` và trạng thái deploy để tiếp tục kiểm chứng; không cần gửi password hoặc secret qua chat. Hướng dẫn này chuẩn bị staging, chưa phải phê duyệt hay bằng chứng deployment production.

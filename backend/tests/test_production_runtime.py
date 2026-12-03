@@ -36,6 +36,8 @@ def test_deployment_logs_exclude_token_query_and_third_party_error_messages():
 
 @pytest.fixture
 def deployment_env(monkeypatch):
+    monkeypatch.delenv('RENDER', raising=False)
+    monkeypatch.delenv('RENDER_EXTERNAL_HOSTNAME', raising=False)
     values = {'DEPLOYMENT_STAGE': 'production', 'PUBLIC_APP_URL': 'https://travel.example.test',
               'DJANGO_ALLOWED_HOSTS': 'travel.example.test', 'DJANGO_SECRET_KEY': secrets.token_urlsafe(48),
               'POSTGRES_DB': 'deployment_test', 'POSTGRES_USER': 'deployment_user',
@@ -46,6 +48,79 @@ def deployment_env(monkeypatch):
     for name, value in values.items():
         monkeypatch.setenv(name, value)
     return values
+
+
+def test_render_platform_host_is_allowed_without_trusting_forwarded_hosts(deployment_env, monkeypatch):
+    from django.test import RequestFactory
+    from django.core.exceptions import DisallowedHost
+    monkeypatch.setenv('RENDER', 'true')
+    monkeypatch.setenv('RENDER_EXTERNAL_HOSTNAME', 'healing-tourism.onrender.com')
+    configured = configuration()
+    assert configured['hosts'] == ['travel.example.test', 'healing-tourism.onrender.com']
+    assert configured['public_url'] == deployment_env['PUBLIC_APP_URL']
+    with override_settings(ALLOWED_HOSTS=configured['hosts'], USE_X_FORWARDED_HOST=False):
+        factory = RequestFactory()
+        assert factory.get('/', HTTP_HOST='healing-tourism.onrender.com').get_host() == 'healing-tourism.onrender.com'
+        with pytest.raises(DisallowedHost):
+            factory.get('/', HTTP_HOST='unrelated.onrender.com', HTTP_X_FORWARDED_HOST='healing-tourism.onrender.com').get_host()
+
+
+def test_render_host_does_not_relax_canonical_origin_guard(deployment_env, monkeypatch):
+    monkeypatch.setenv('RENDER', 'true')
+    monkeypatch.setenv('RENDER_EXTERNAL_HOSTNAME', 'healing-tourism.onrender.com')
+    monkeypatch.setenv('DJANGO_ALLOWED_HOSTS', 'wrong.example.test')
+    with pytest.raises(ImproperlyConfigured, match='DJANGO_ALLOWED_HOSTS'):
+        configuration()
+
+
+def test_render_host_is_ignored_outside_render_and_absent_for_workers(deployment_env, monkeypatch):
+    monkeypatch.setenv('RENDER_EXTERNAL_HOSTNAME', 'untrusted.example.test')
+    assert configuration()['hosts'] == ['travel.example.test']
+    monkeypatch.setenv('RENDER', 'true')
+    monkeypatch.delenv('RENDER_EXTERNAL_HOSTNAME')
+    assert configuration()['hosts'] == ['travel.example.test']
+
+
+@pytest.mark.parametrize('hostname', ['*.onrender.com', 'https://healing-tourism.onrender.com',
+                                    'healing-tourism.onrender.com.evil.test', 'user:password@host.onrender.com'])
+def test_render_host_rejects_unsafe_platform_values(deployment_env, monkeypatch, hostname):
+    monkeypatch.setenv('RENDER', 'true')
+    monkeypatch.setenv('RENDER_EXTERNAL_HOSTNAME', hostname)
+    with pytest.raises(ImproperlyConfigured, match='RENDER_EXTERNAL_HOSTNAME') as error:
+        configuration()
+    assert hostname not in str(error.value)
+
+
+def test_disallowed_host_log_explains_runtime_allowlist_without_request_secrets(monkeypatch):
+    import io
+    import logging
+    from django.http import HttpResponse
+    from config.telemetry import SafeJsonFormatter
+    routes = ModuleType('host_diagnostics_routes')
+    routes.urlpatterns = [re_path(r'^$', lambda request: HttpResponse('ok'))]
+    monkeypatch.setenv('RENDER_EXTERNAL_HOSTNAME', 'healing-tourism.onrender.com')
+    logger = logging.getLogger('django.security.DisallowedHost')
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(SafeJsonFormatter())
+    logger.addHandler(handler)
+    try:
+        with override_settings(ROOT_URLCONF=routes, ALLOWED_HOSTS=['configured.example.test'],
+                               USE_X_FORWARDED_HOST=False, MIDDLEWARE=['django.middleware.common.CommonMiddleware']):
+            response = Client().get('/?token=private-reset-token', HTTP_HOST='healing-tourism.onrender.com',
+                                    HTTP_AUTHORIZATION='Bearer private-auth', HTTP_COOKIE='sessionid=private-cookie',
+                                    HTTP_X_FORWARDED_HOST='user:private-password@host.test')
+            assert response.status_code == 400
+    finally:
+        logger.removeHandler(handler)
+    encoded = stream.getvalue()
+    result = json.loads(encoded)
+    assert result['event'] == 'disallowed_host'
+    assert result['requestHost'] == result['renderHostname'] == 'healing-tourism.onrender.com'
+    assert result['allowedHosts'] == ['configured.example.test']
+    assert result['forwardedHost'] == '[redacted-or-missing]'
+    assert result['useForwardedHost'] is False
+    assert 'private-' not in encoded
 
 
 @pytest.mark.parametrize('key', ['DJANGO_SECRET_KEY', 'POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_HOST',
