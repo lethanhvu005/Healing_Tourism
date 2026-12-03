@@ -1,11 +1,11 @@
 {
   "date": "2026-12-03",
   "baseline": {
-    "sha": "0b61b1e8ef139c92ef987497249241ff9bac1cbf",
-    "ci": "https://github.com/lethanhvu005/Healing_Tourism/actions/runs/46846483732",
-    "backend": 121,
+    "sha": "596284640b57cacbda6e7cc056cf9a90e9c1f0c5",
+    "ci": "https://github.com/lethanhvu005/Healing_Tourism/actions/runs/47063404692",
+    "backend": 172,
     "frontend": 17,
-    "browser": 32,
+    "browser": 34,
     "baselineChecks": 10,
     "exitCode": 0
   },
@@ -165,7 +165,9 @@
         "POST:/api/v1/bookings/{booking_id}/cancel/"
       ],
       "tests": [
-        "backend/tests/test_payment_refund_lifecycle.py"
+        "backend/tests/test_payment_refund_lifecycle.py",
+        "backend/tests/test_payment_reschedule_reconcile.py",
+        "backend/tests/test_vnpay_api_signatures.py"
       ],
       "phase": "Production",
       "issues": [
@@ -359,14 +361,24 @@
     "PARTNER": {
       "code": [
         "backend/apps/partner/models.py",
-        "backend/apps/partner/views.py"
+        "backend/apps/partner/views.py",
+        "backend/apps/partner/urls.py"
       ],
-      "ui": [],
+      "ui": [
+        "frontend/src/features/partner/PartnerPortalPage.tsx"
+      ],
       "api": [
-        "UNMOUNTED:/api/v1/partner/"
+        "GET:/api/v1/partner/summary/",
+        "GET:/api/v1/partner/profile/",
+        "GET:/api/v1/partner/tours/",
+        "POST:/api/v1/partner/tours/",
+        "GET:/api/v1/partner/bookings/",
+        "GET:/api/v1/partner/reviews/",
+        "POST:/api/v1/partner/settlements/"
       ],
       "tests": [
-        "backend/tests/test_content_community.py"
+        "backend/tests/test_partner_portal.py",
+        "frontend/e2e/partner.spec.ts"
       ],
       "phase": "Marketplace",
       "issues": [
@@ -586,14 +598,14 @@
       "title": "Máy trạng thái đơn đặt tour",
       "group": "PAYMENT",
       "state": "PARTIAL",
-      "note": "State machine đã kiểm chứng nội bộ; đổi lịch/thu chênh lệch còn thiếu."
+      "note": "Same-price rescheduling moves booking and hold atomically; price differences still require an adjustment workflow (#7)."
     },
     {
       "id": "FR-21",
       "title": "Phương thức thanh toán (QR/Online/Cọc)",
       "group": "PAYMENT",
       "state": "PARTIAL",
-      "note": "Adapter VNPay có kiểm thử chữ ký; cấu hình merchant/IPN thật chưa có."
+      "note": "User reports rotated merchant credentials on Render; actual checkout/IPN verification is blocked by imported tour safety records."
     },
     {
       "id": "FR-22",
@@ -607,7 +619,7 @@
       "title": "Hủy tour và hoàn tiền",
       "group": "PAYMENT",
       "state": "PARTIAL",
-      "note": "Hủy và trần yêu cầu refund có test; provider query/refund chưa triển khai."
+      "note": "Signed refund/query adapters implemented. Post-E1 hardening verifies status/binding, persists request claims and updates ledger; live provider settlement and uncertain-result reconciliation remain open."
     },
     {
       "id": "FR-24",
@@ -691,7 +703,7 @@
       "title": "Admin Quản lý đơn hàng & hoàn tiền",
       "group": "OPERATIONS",
       "state": "PARTIAL",
-      "note": "Confirm/cancel/start/complete có kiểm tra; đổi lịch và provider refund phụ thuộc #7."
+      "note": "Admin execution and exception reconciliation implemented; live refund settlement and reschedule price adjustment still require #7."
     },
     {
       "id": "FR-36",
@@ -704,8 +716,8 @@
       "id": "FR-37",
       "title": "Admin Quản lý đối tác & đối soát",
       "group": "PARTNER",
-      "state": "PARTIAL",
-      "note": "Model/view chưa nối router; chưa có portal/settlement workflow."
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Portal, approval and settlement workflow covered by PostgreSQL tests and CI; this does not certify actual bank settlement."
     },
     {
       "id": "FR-38",
@@ -739,8 +751,8 @@
       "id": "FR-42",
       "title": "Partner Portal (Multi-tenant)",
       "group": "PARTNER",
-      "state": "PARTIAL",
-      "note": "Chưa có route /partner hoặc E2E Marketplace."
+      "state": "IMPLEMENTED_SCOPE",
+      "note": "Mounted /partner portal; CI covers draft lifecycle and cross-tenant isolation."
     }
   ],
   "pages": [
@@ -916,8 +928,8 @@
       "id": "PAGE-25",
       "title": "Khu vực đối tác",
       "group": "PARTNER",
-      "route": "/partner (not mounted)",
-      "state": "MISSING"
+      "route": "/partner",
+      "state": "IMPLEMENTED_SCOPE"
     },
     {
       "id": "PAGE-26",
@@ -1080,21 +1092,21 @@
       "id": "TC-10",
       "title": "Hoàn một phần/nhiều lần",
       "group": "PAYMENT",
-      "test": "backend/tests/test_payment_refund_lifecycle.py",
-      "function": "test_cancel_policy_snapshot_refund_cap_and_no_fake_completion",
+      "test": "backend/tests/test_payment_reschedule_reconcile.py",
+      "function": "test_verified_partial_and_full_refund_update_ledger_once",
       "browser": "",
       "state": "PARTIAL",
-      "note": "Kiểm trần và idempotency request/approve; chưa provider refund/query/settlement (#7)."
+      "note": "Post-E1 local tests: signed partial/full refunds, replay, caps and ledger status. Provider transport is synthetic; live settlement remains #7."
     },
     {
       "id": "TC-11",
       "title": "Partner truy cập tenant khác",
       "group": "PARTNER",
-      "test": "backend/tests/test_content_community.py",
-      "function": "test_review_eligibility_moderation_images_reports_and_provider_isolation",
-      "browser": "",
-      "state": "PARTIAL",
-      "note": "Review reply A/B bị chặn. Chưa portal booking/tour/export/settlement; không suy rộng TC-11 (#12)."
+      "test": "backend/tests/test_partner_portal.py",
+      "function": "test_tc11_cross_tenant_isolation_and_audit",
+      "browser": "frontend/e2e/partner.spec.ts",
+      "state": "VERIFIED_SCOPE",
+      "note": "Partner A cannot read or mutate partner B data; portal lifecycle and access denials covered at E1."
     },
     {
       "id": "TC-12",

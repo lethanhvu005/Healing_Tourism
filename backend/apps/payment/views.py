@@ -307,6 +307,9 @@ class BookingRescheduleView(APIView):
     def post(self, request: Request, booking_id: str) -> Response:
         from apps.booking.operations import reschedule_booking
 
+        if request.user.role in ('STAFF', 'ADMIN', 'SUPER_ADMIN') and request.session.get('mfa_verified') is not True:
+            raise DomainError(detail='Yêu cầu xác thực MFA.', code='MFA_REQUIRED', status_code=403)
+
         ser = RescheduleBookingSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         result = reschedule_booking(

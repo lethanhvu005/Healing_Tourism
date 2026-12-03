@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def render(data):
     e = data['baseline']
     lines = ['# Ma trận truy vết Healing Tourism', '', f"Cập nhật: {data['date']}. Nguồn dữ liệu: [traceability.json](traceability.json). Sinh lại bằng `python tests/verify_traceability.py --write`.", '',
-        f"**E1 — bằng chứng CI đã xác minh:** SHA `{e['sha']}`, [run]({e['ci']}); `pytest` {e['backend']}, `npm run test` {e['frontend']}, Playwright {e['browser']} (31 có dữ liệu + 1 DB trống), QA baseline {e['baselineChecks']}; các lệnh exit 0, không job skipped.", '',
+        f"**E1 — bằng chứng CI đã xác minh:** SHA `{e['sha']}`, [run]({e['ci']}); `pytest` {e['backend']}, `npm run test` {e['frontend']}, Playwright {e['browser']} ({e['browser'] - 1} có dữ liệu + 1 DB trống), QA baseline {e['baselineChecks']}; các lệnh exit 0, không job skipped.", '',
         '`IMPLEMENTED_SCOPE`/`VERIFIED_SCOPE` chỉ mô tả phạm vi ứng dụng và assertions bên dưới tại E1. Không đồng nghĩa toàn bộ SRS/production đã đạt. `PARTIAL` và `MISSING` là phần còn thiếu. `LOCAL_NEW` thuộc thay đổi #13, chưa dùng E1 để chứng nhận; bằng chứng commit mới ghi ở issue #13.', '',
         'Test backend dùng PostgreSQL; browser dùng Django thật trừ những test chủ động chặn/tiêm phản hồi để kiểm tra lỗi, XSS hoặc carousel. Vitest là unit/component với mock. Payment provider và email locmem là boundary tổng hợp, không phải giao dịch/email production.', '',
         '## 42 yêu cầu chức năng', '', '| ID | Yêu cầu | Nhóm bằng chứng | Trạng thái | Giới hạn |', '|---|---|---|---|---|']

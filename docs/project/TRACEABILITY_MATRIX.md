@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-03. Nguồn dữ liệu: [traceability.json](traceability.json). Sinh lại bằng `python tests/verify_traceability.py --write`.
 
-**E1 — bằng chứng CI đã xác minh:** SHA `0b61b1e8ef139c92ef987497249241ff9bac1cbf`, [run](https://github.com/lethanhvu005/Healing_Tourism/actions/runs/46846483732); `pytest` 121, `npm run test` 17, Playwright 32 (31 có dữ liệu + 1 DB trống), QA baseline 10; các lệnh exit 0, không job skipped.
+**E1 — bằng chứng CI đã xác minh:** SHA `596284640b57cacbda6e7cc056cf9a90e9c1f0c5`, [run](https://github.com/lethanhvu005/Healing_Tourism/actions/runs/47063404692); `pytest` 172, `npm run test` 17, Playwright 34 (33 có dữ liệu + 1 DB trống), QA baseline 10; các lệnh exit 0, không job skipped.
 
 `IMPLEMENTED_SCOPE`/`VERIFIED_SCOPE` chỉ mô tả phạm vi ứng dụng và assertions bên dưới tại E1. Không đồng nghĩa toàn bộ SRS/production đã đạt. `PARTIAL` và `MISSING` là phần còn thiếu. `LOCAL_NEW` thuộc thay đổi #13, chưa dùng E1 để chứng nhận; bằng chứng commit mới ghi ở issue #13.
 
@@ -31,10 +31,10 @@ Test backend dùng PostgreSQL; browser dùng Django thật trừ những test ch
 | FR-17 | Kiểm soát số lượng chỗ & TTL Hold | [INVENTORY](#inventory) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
 | FR-18 | Thông tin khách & người giám hộ | [BOOKING](#booking) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
 | FR-19 | Tính giá VND tại máy chủ & Snapshot | [PRICING](#pricing) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
-| FR-20 | Máy trạng thái đơn đặt tour | [PAYMENT](#payment) | PARTIAL | State machine đã kiểm chứng nội bộ; đổi lịch/thu chênh lệch còn thiếu. |
-| FR-21 | Phương thức thanh toán (QR/Online/Cọc) | [PAYMENT](#payment) | PARTIAL | Adapter VNPay có kiểm thử chữ ký; cấu hình merchant/IPN thật chưa có. |
+| FR-20 | Máy trạng thái đơn đặt tour | [PAYMENT](#payment) | PARTIAL | Same-price rescheduling moves booking and hold atomically; price differences still require an adjustment workflow (#7). |
+| FR-21 | Phương thức thanh toán (QR/Online/Cọc) | [PAYMENT](#payment) | PARTIAL | User reports rotated merchant credentials on Render; actual checkout/IPN verification is blocked by imported tour safety records. |
 | FR-22 | Xử lý giao dịch & Webhook HMAC | [PAYMENT](#payment) | PARTIAL | HMAC và IPN dùng dữ liệu ký tổng hợp trong test, chưa giao dịch sandbox thật. |
-| FR-23 | Hủy tour và hoàn tiền | [PAYMENT](#payment) | PARTIAL | Hủy và trần yêu cầu refund có test; provider query/refund chưa triển khai. |
+| FR-23 | Hủy tour và hoàn tiền | [PAYMENT](#payment) | PARTIAL | Signed refund/query adapters implemented. Post-E1 hardening verifies status/binding, persists request claims and updates ledger; live provider settlement and uncertain-result reconciliation remain open. |
 | FR-24 | Xác nhận đặt tour & Mã QR | [PAYMENT](#payment) | PARTIAL | Có trang xác nhận từ server; QR và nghiệm thu xác nhận đầy đủ còn thiếu. |
 | FR-25 | Authentication | [ACCOUNT](#account) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
 | FR-26 | Hồ sơ cá nhân & Quyền riêng tư | [ACCOUNT](#account) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
@@ -46,14 +46,14 @@ Test backend dùng PostgreSQL; browser dùng Django thật trừ những test ch
 | FR-32 | Admin Dashboard thống kê thực | [OPERATIONS](#operations) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
 | FR-33 | Admin Quản lý tour & kiểm duyệt | [CATALOG_ADMIN](#catalog_admin) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
 | FR-34 | Admin Quản lý điểm đến & danh mục | [CATALOG_ADMIN](#catalog_admin) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
-| FR-35 | Admin Quản lý đơn hàng & hoàn tiền | [OPERATIONS](#operations) | PARTIAL | Confirm/cancel/start/complete có kiểm tra; đổi lịch và provider refund phụ thuộc #7. |
+| FR-35 | Admin Quản lý đơn hàng & hoàn tiền | [OPERATIONS](#operations) | PARTIAL | Admin execution and exception reconciliation implemented; live refund settlement and reschedule price adjustment still require #7. |
 | FR-36 | Admin Quản lý khách hàng | [OPERATIONS](#operations) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
-| FR-37 | Admin Quản lý đối tác & đối soát | [PARTNER](#partner) | PARTIAL | Model/view chưa nối router; chưa có portal/settlement workflow. |
+| FR-37 | Admin Quản lý đối tác & đối soát | [PARTNER](#partner) | IMPLEMENTED_SCOPE | Portal, approval and settlement workflow covered by PostgreSQL tests and CI; this does not certify actual bank settlement. |
 | FR-38 | Admin Quản lý khuyến mãi (Voucher) | [PRICING](#pricing) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
 | FR-39 | CMS Quản lý nội dung & SEO | [CMS](#cms) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
 | FR-40 | Báo cáo và xuất dữ liệu CSV/Excel | [OPERATIONS](#operations) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
 | FR-41 | Phân quyền RBAC và Nhật ký Audit | [ACCESS](#access) | IMPLEMENTED_SCOPE | Phạm vi ứng dụng theo nhóm và test liên kết; không chứng nhận production. |
-| FR-42 | Partner Portal (Multi-tenant) | [PARTNER](#partner) | PARTIAL | Chưa có route /partner hoặc E2E Marketplace. |
+| FR-42 | Partner Portal (Multi-tenant) | [PARTNER](#partner) | IMPLEMENTED_SCOPE | Mounted /partner portal; CI covers draft lifecycle and cross-tenant isolation. |
 
 ## 26 trang
 
@@ -83,7 +83,7 @@ Test backend dùng PostgreSQL; browser dùng Django thật trừ những test ch
 | PAGE-22 | Giới thiệu | `/about` | [CMS](#cms) | IMPLEMENTED_SCOPE |
 | PAGE-23 | Câu hỏi thường gặp | `/faq` | [CMS](#cms) | IMPLEMENTED_SCOPE |
 | PAGE-24 | Chính sách | `/policies` | [CMS](#cms) | IMPLEMENTED_SCOPE |
-| PAGE-25 | Khu vực đối tác | `/partner (not mounted)` | [PARTNER](#partner) | MISSING |
+| PAGE-25 | Khu vực đối tác | `/partner` | [PARTNER](#partner) | IMPLEMENTED_SCOPE |
 | PAGE-26 | Khu vực quản trị | `/management; /admin/` | [OPERATIONS](#operations) | PARTIAL |
 
 ## 8 yêu cầu phi chức năng
@@ -114,8 +114,8 @@ Không suy ra PASS cả tình huống từ tên test gộp. Các assertions và 
 | TC-07 | Sai số tiền | [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py) · `test_mismatch_reconciles_and_releases_inventory_without_blocking_expiry` | VERIFIED_SCOPE | Mismatch amount/currency/merchant/order đi đối soát, giải phóng chỗ. |
 | TC-08 | Hết hạn giữ chỗ | [backend/tests/test_checkout_recovery_and_worker.py](../../backend/tests/test_checkout_recovery_and_worker.py) · `test_expiry_worker_process_releases_once_and_recovers_after_restart` | VERIFIED_SCOPE | Worker thật giải phóng một lần; late/racing webhook có test_payment_refund_lifecycle. |
 | TC-09 | Khách hủy tour | [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py) · `test_cancel_policy_snapshot_refund_cap_and_no_fake_completion` | VERIFIED_SCOPE | Tính theo snapshot, giải phóng tồn, tạo refund REQUESTED; không gọi đó là đã hoàn tiền. |
-| TC-10 | Hoàn một phần/nhiều lần | [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py) · `test_cancel_policy_snapshot_refund_cap_and_no_fake_completion` | PARTIAL | Kiểm trần và idempotency request/approve; chưa provider refund/query/settlement (#7). |
-| TC-11 | Partner truy cập tenant khác | [backend/tests/test_content_community.py](../../backend/tests/test_content_community.py) · `test_review_eligibility_moderation_images_reports_and_provider_isolation` | PARTIAL | Review reply A/B bị chặn. Chưa portal booking/tour/export/settlement; không suy rộng TC-11 (#12). |
+| TC-10 | Hoàn một phần/nhiều lần | [backend/tests/test_payment_reschedule_reconcile.py](../../backend/tests/test_payment_reschedule_reconcile.py) · `test_verified_partial_and_full_refund_update_ledger_once` | PARTIAL | Post-E1 local tests: signed partial/full refunds, replay, caps and ledger status. Provider transport is synthetic; live settlement remains #7. |
+| TC-11 | Partner truy cập tenant khác | [backend/tests/test_partner_portal.py](../../backend/tests/test_partner_portal.py) · `test_tc11_cross_tenant_isolation_and_audit` · [frontend/e2e/partner.spec.ts](../../frontend/e2e/partner.spec.ts) | VERIFIED_SCOPE | Partner A cannot read or mutate partner B data; portal lifecycle and access denials covered at E1. |
 | TC-12 | Truy cập admin trái phép | [backend/tests/test_operations.py](../../backend/tests/test_operations.py) · `test_role_mfa_and_direct_admin_routes` · [frontend/e2e/operations.spec.ts](../../frontend/e2e/operations.spec.ts) | VERIFIED_SCOPE | Direct URL, MFA, staff/customer, export và audit append-only. |
 | TC-13 | Mất mạng khi đặt tour | [backend/tests/test_checkout_recovery_and_worker.py](../../backend/tests/test_checkout_recovery_and_worker.py) · `test_concurrent_retries_return_the_same_booking` · [frontend/e2e/checkout-recovery.spec.ts](../../frontend/e2e/checkout-recovery.spec.ts) | VERIFIED_SCOPE | Browser abort response sau server commit; form còn, retry cùng key, không tạo booking thứ hai. |
 | TC-14 | Hủy vì thời tiết | [backend/tests/test_quality_scenarios.py](../../backend/tests/test_quality_scenarios.py) · `test_tc14_weather_cancellation_rolls_back_then_closes_sales_and_requests_refund_once` | PARTIAL | Rollback rồi chặn bán, trả tồn, outbox và APPROVED refund một lần; tiền hoàn provider còn #7. |
@@ -204,7 +204,7 @@ Code: [backend/apps/payment/services.py](../../backend/apps/payment/services.py)
 
 UI: [frontend/src/features/booking/pages/PaymentPage.tsx](../../frontend/src/features/booking/pages/PaymentPage.tsx), [frontend/src/features/booking/pages/BookingDetailPage.tsx](../../frontend/src/features/booking/pages/BookingDetailPage.tsx).
 
-Test: [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py).
+Test: [backend/tests/test_payment_refund_lifecycle.py](../../backend/tests/test_payment_refund_lifecycle.py), [backend/tests/test_payment_reschedule_reconcile.py](../../backend/tests/test_payment_reschedule_reconcile.py), [backend/tests/test_vnpay_api_signatures.py](../../backend/tests/test_vnpay_api_signatures.py).
 
 API: `POST:/api/v1/payments/initiate/`, `GET:/api/v1/payments/vnpay/ipn/`, `POST:/api/v1/bookings/{booking_id}/cancel/`.
 
@@ -308,13 +308,13 @@ API: `ADMIN:/admin/catalog/tour/`, `ADMIN:/admin/catalog/destination/`, `ADMIN:/
 
 Phase: **Marketplace**. Issue: [#12](https://github.com/lethanhvu005/Healing_Tourism/issues/12).
 
-Code: [backend/apps/partner/models.py](../../backend/apps/partner/models.py), [backend/apps/partner/views.py](../../backend/apps/partner/views.py).
+Code: [backend/apps/partner/models.py](../../backend/apps/partner/models.py), [backend/apps/partner/views.py](../../backend/apps/partner/views.py), [backend/apps/partner/urls.py](../../backend/apps/partner/urls.py).
 
-UI: Chưa có / không áp dụng.
+UI: [frontend/src/features/partner/PartnerPortalPage.tsx](../../frontend/src/features/partner/PartnerPortalPage.tsx).
 
-Test: [backend/tests/test_content_community.py](../../backend/tests/test_content_community.py).
+Test: [backend/tests/test_partner_portal.py](../../backend/tests/test_partner_portal.py), [frontend/e2e/partner.spec.ts](../../frontend/e2e/partner.spec.ts).
 
-API: `UNMOUNTED:/api/v1/partner/`.
+API: `GET:/api/v1/partner/summary/`, `GET:/api/v1/partner/profile/`, `GET:/api/v1/partner/tours/`, `POST:/api/v1/partner/tours/`, `GET:/api/v1/partner/bookings/`, `GET:/api/v1/partner/reviews/`, `POST:/api/v1/partner/settlements/`.
 
 ### ACCESS
 

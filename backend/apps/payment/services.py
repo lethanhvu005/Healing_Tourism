@@ -5,7 +5,7 @@ import json
 import uuid
 from django.conf import settings
 from django.db import connection, transaction
-from django.db.models import Sum
+from django.db.models import F, Sum
 from django.utils import timezone
 from apps.booking.models import Booking, BookingStatusHistory
 from apps.booking.pricing import transition_voucher
@@ -26,7 +26,10 @@ def lock_booking(pk):
         fail('Không tìm thấy đơn.', 'BOOKING_NOT_FOUND', 404)
     departure = TourDeparture.objects.select_for_update().filter(pk=ref['departure_id']).first()
     hold = InventoryHold.objects.select_for_update().filter(pk=ref['hold_id']).first()
-    return Booking.objects.select_for_update().get(pk=pk), departure, hold
+    booking = Booking.objects.select_for_update().get(pk=pk)
+    if booking.departure_id != ref['departure_id'] or booking.hold_id != ref['hold_id']:
+        fail('Lịch của đơn vừa thay đổi. Vui lòng tải lại.', 'STALE_BOOKING')
+    return booking, departure, hold
 
 
 def history(booking, target, reason, actor=None):
@@ -256,62 +259,95 @@ def cancel_departure_for_weather_or_operator(*, actor, departure_id, reason):
     return {'departureId': str(departure.pk), 'status': departure.status, 'cancelledBookingsCount': count, 'refundsCreatedCount': refunds}
 
 
-@transaction.atomic
 def execute_refund(*, actor, refund_id, provider_refund_ref='', ip_address='127.0.0.1', transport=None):
+    """Commit the claim before calling the provider; ambiguous outcomes never resend."""
     from apps.payment.vnpay import configured as vnpay_configured, refund_transaction
 
     if actor.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN):
         fail('Chỉ quản trị viên mới được thực thi hoàn tiền.', 'FORBIDDEN_ROLE', 403)
-    refund = Refund.objects.select_for_update().select_related('booking').filter(pk=refund_id).first()
-    if not refund:
+    if provider_refund_ref:
+        fail('Mã nhập tay không thay thế xác nhận từ cổng thanh toán.', 'PROVIDER_CONFIRMATION_REQUIRED', 422)
+    reference = Refund.objects.filter(pk=refund_id).values('booking_id').first()
+    if not reference:
         fail('Không tìm thấy yêu cầu hoàn tiền.', 'REFUND_NOT_FOUND', 404)
-    booking, _, _ = lock_booking(refund.booking_id)
-    if refund.status == 'COMPLETED':
-        return refund
-    if refund.status not in ('APPROVED', 'FAILED'):
-        fail('Yêu cầu hoàn tiền chưa được duyệt.', 'INVALID_REFUND_STATE')
-    completed_sum = booking.refunds.filter(status='COMPLETED').aggregate(n=Sum('amount_vnd'))['n'] or 0
-    if completed_sum + refund.amount_vnd > paid(booking):
-        fail('Tổng tiền hoàn vượt quá số tiền đã thu.', 'REFUND_EXCEEDS_PAID_AMOUNT')
 
-    payment = booking.payments.filter(status='SUCCEEDED').order_by('-created_at').first()
-    resolved_ref = (provider_refund_ref or '').strip()
-    if not resolved_ref and payment and payment.provider == 'VNPAY_SANDBOX' and (vnpay_configured() or transport):
-        resp = refund_transaction(refund, payment, ip_address=ip_address, actor_email=actor.email, transport=transport)
-        if str(resp.get('vnp_ResponseCode', '')) != '00':
-            refund.status = 'FAILED'
-            refund.save(update_fields=['status', 'updated_at'])
-            AuditLog.objects.create(
-                actor=actor,
-                action='REFUND_EXECUTION_FAILED',
-                target_type='Refund',
-                target_id=str(refund.pk),
-                correlation_id='',
-                metadata_jsonb={'responseCode': resp.get('vnp_ResponseCode'), 'message': resp.get('vnp_Message', '')},
-            )
+    # Durable prevents a caller from wrapping the network request in an outer
+    # transaction, rolling back the claim after money may have moved.
+    with transaction.atomic(durable=True):
+        booking, _, _ = lock_booking(reference['booking_id'])
+        refund = Refund.objects.select_for_update().get(pk=refund_id)
+        if refund.status in ('COMPLETED', 'PROCESSING', 'RECONCILE_REQUIRED'):
             return refund
-        resolved_ref = str(resp.get('vnp_TransactionNo') or resp.get('vnp_RequestId') or f'vnpay-rf-{refund.pk}')
+        if refund.status != 'APPROVED' or refund.provider_requested_at:
+            fail('Yêu cầu hoàn tiền cần được xét duyệt trước khi thực thi.', 'INVALID_REFUND_STATE')
+        reserved = booking.refunds.exclude(status='REJECTED').aggregate(n=Sum('amount_vnd'))['n'] or 0
+        if reserved > paid(booking):
+            fail('Tổng tiền hoàn vượt quá số tiền đã thu.', 'REFUND_EXCEEDS_PAID_AMOUNT')
+        if booking.refunds.filter(status='COMPLETED', payment__isnull=True).exists():
+            fail('Cần đối soát khoản hoàn cũ với giao dịch gốc.', 'REFUND_RECONCILIATION_REQUIRED')
+        candidates = booking.payments.select_for_update().filter(status__in=['SUCCEEDED', 'PARTIALLY_REFUNDED']).order_by('created_at')
+        if refund.payment_id:
+            candidates = candidates.filter(pk=refund.payment_id)
+        payment = None
+        for candidate in candidates:
+            allocated = candidate.refunds.exclude(pk=refund.pk).exclude(status='REJECTED').aggregate(n=Sum('amount_vnd'))['n'] or 0
+            if candidate.amount_paid_vnd - allocated >= refund.amount_vnd:
+                payment = candidate
+                break
+        if not payment:
+            fail('Khoản hoàn vượt số dư còn được hoàn của một giao dịch đã xác minh.', 'REFUND_EXCEEDS_PAYMENT_BALANCE')
+        if payment.provider == 'VNPAY_SANDBOX':
+            if not vnpay_configured():
+                fail('Chưa cấu hình VNPay sandbox.', 'PAYMENT_NOT_CONFIGURED', 503)
+            if not payment.transactions.filter(outcome__in=['CONFIRMED', 'EXCEPTION_RECONCILE'],
+                    event_type='PAYMENT_SUCCEEDED', amount_vnd=payment.amount_paid_vnd,
+                    currency=payment.currency).exclude(provider_txn_ref='').exists():
+                fail('Thiếu mã giao dịch thanh toán gốc đã xác minh.', 'REFUND_RECONCILIATION_REQUIRED')
+        elif payment.provider != 'INTERNAL_TEST' or not settings.PAYMENT_SANDBOX_ENABLED:
+            fail('Cổng hoàn tiền chưa được cấu hình.', 'PAYMENT_NOT_CONFIGURED', 503)
+        refund.payment = payment
+        refund.provider_requested_at = timezone.now()
+        refund.status = 'PROCESSING'
+        refund.save(update_fields=['payment', 'provider_requested_at', 'status', 'updated_at'])
+        AuditLog.objects.create(actor=actor, action='REFUND_SUBMITTED', target_type='Refund', target_id=str(refund.pk),
+            metadata_jsonb={'requestId': refund.pk.hex, 'amountVnd': refund.amount_vnd})
 
-    if not resolved_ref:
-        if payment and payment.provider == 'INTERNAL_TEST':
-            resolved_ref = f'internal-rf-{str(refund.pk)[:12]}'
+    response = {}
+    error_code = ''
+    try:
+        if payment.provider == 'VNPAY_SANDBOX':
+            response = refund_transaction(refund, payment, ip_address=ip_address, actor_email=actor.email, transport=transport)
+            complete = str(response.get('vnp_ResponseCode')) == str(response.get('vnp_TransactionStatus')) == '00'
+            resolved_ref = str(response.get('vnp_TransactionNo', '')) if complete else ''
         else:
-            fail('Cần mã tham chiếu hoàn tiền từ cổng thanh toán.', 'PROVIDER_REFUND_REF_REQUIRED', 422)
+            complete, resolved_ref = True, f'internal-rf-{refund.pk.hex}'
+    except (DomainError, OSError, ValueError) as exc:
+        # A timeout, invalid signature or malformed response does not prove that
+        # VNPay rejected the transfer. Retain its reservation and require review.
+        complete, resolved_ref = False, ''
+        error_code = type(exc).__name__
 
-    refund.provider_refund_ref = resolved_ref
-    refund.status = 'COMPLETED'
-    refund.reviewed_by = refund.reviewed_by or actor
-    refund.save(update_fields=['provider_refund_ref', 'status', 'reviewed_by', 'updated_at'])
-    AuditLog.objects.create(
-        actor=actor,
-        action='REFUND_COMPLETED',
-        target_type='Refund',
-        target_id=str(refund.pk),
-        correlation_id='',
-        metadata_jsonb={'amountVnd': refund.amount_vnd, 'providerRefundRef': resolved_ref},
-    )
-    notify(booking, 'REFUND_PROCESSED')
-    return refund
+    with transaction.atomic():
+        booking, _, _ = lock_booking(reference['booking_id'])
+        payment = Payment.objects.select_for_update().get(pk=payment.pk)
+        refund = Refund.objects.select_for_update().get(pk=refund_id)
+        if refund.status != 'PROCESSING':
+            return refund
+        refund.status = 'COMPLETED' if complete else 'RECONCILE_REQUIRED'
+        refund.provider_refund_ref = resolved_ref
+        refund.save(update_fields=['status', 'provider_refund_ref', 'updated_at'])
+        if complete:
+            PaymentTransaction.objects.create(payment=payment, booking=booking,
+                provider_event_id=f'refund:{refund.pk}', provider_txn_ref=resolved_ref,
+                payload_hash=hashlib.sha256(json.dumps(response, sort_keys=True).encode()).hexdigest(),
+                event_type='REFUND_SUCCEEDED', amount_vnd=refund.amount_vnd, currency=payment.currency, outcome='CONFIRMED')
+            refunded = payment.refunds.filter(status='COMPLETED').aggregate(n=Sum('amount_vnd'))['n'] or 0
+            payment.status = 'REFUNDED' if refunded == payment.amount_paid_vnd else 'PARTIALLY_REFUNDED'
+            payment.save(update_fields=['status', 'updated_at'])
+        AuditLog.objects.create(actor=actor, action=f'REFUND_{refund.status}', target_type='Refund', target_id=str(refund.pk),
+            metadata_jsonb={'amountVnd': refund.amount_vnd, 'responseCode': str(response.get('vnp_ResponseCode', ''))[:2],
+                            'transactionStatus': str(response.get('vnp_TransactionStatus', ''))[:2], 'errorType': error_code})
+        return refund
 
 
 @transaction.atomic
@@ -323,16 +359,29 @@ def reconcile_exception_booking(*, actor, booking_id, resolution, reason=''):
         fail('Đơn không ở trạng thái chờ đối soát ngoại lệ.', 'INVALID_RECONCILE_STATE')
 
     if resolution == 'FORCE_CONFIRM':
+        if not hold or hold.status not in ('RELEASED', 'EXPIRED'):
+            fail('Cần đối soát dữ liệu giữ chỗ trước khi xác nhận.', 'INVENTORY_INCONSISTENCY')
+        if hold.departure_id != booking.departure_id or hold.seats != booking.guest_count:
+            fail('Dữ liệu giữ chỗ không khớp đơn.', 'INVENTORY_INCONSISTENCY')
+        if booking.refunds.exclude(status='REJECTED').exists():
+            fail('Đơn đã có yêu cầu hoàn tiền.', 'REFUND_RECONCILIATION_REQUIRED')
         if not departure or departure.status != 'OPEN' or (departure.confirmed_seats + departure.active_hold_seats + booking.guest_count > departure.max_capacity):
             fail('Lịch khởi hành không còn đủ chỗ để xác nhận bổ sung.', 'SOLD_OUT', 409)
-        booking.payments.filter(status='RECONCILE_REQUIRED').update(status='SUCCEEDED')
-        if paid(booking) <= 0:
+        if departure.start_date <= timezone.localdate():
+            fail('Lịch khởi hành đã đến hạn.', 'DEPARTURE_CLOSED')
+        from apps.booking.pricing import validate_package
+        validate_package(departure, booking.package, list(booking.guests.values('age')))
+        booking.payments.filter(status='RECONCILE_REQUIRED', amount_paid_vnd__gt=0,
+            amount_paid_vnd=F('amount_due_vnd')).update(status='SUCCEEDED')
+        required = max(1, int(booking.price_snapshot_jsonb.get('depositAmountVnd', booking.final_amount_vnd)))
+        if paid(booking) < required:
             fail('Đơn chưa có giao dịch thanh toán thành công để xác nhận.', 'PAYMENT_REQUIRED', 422)
         departure.confirmed_seats += booking.guest_count
         departure.save(update_fields=['confirmed_seats', 'updated_at'])
         if hold:
             hold.status = 'CONVERTED'
-            hold.save(update_fields=['status', 'updated_at'])
+            hold.package = booking.package
+            hold.save(update_fields=['status', 'package', 'updated_at'])
         history(booking, 'CONFIRMED', reason or 'Đối soát xác nhận bổ sung.', actor)
         notify(booking, 'BOOKING_CONFIRMED')
         AuditLog.objects.create(
@@ -346,7 +395,9 @@ def reconcile_exception_booking(*, actor, booking_id, resolution, reason=''):
         return {'bookingStatus': booking.status, 'resolution': resolution, 'refundId': None}
 
     if resolution == 'CREATE_REFUND':
-        booking.payments.filter(status='RECONCILE_REQUIRED').update(status='SUCCEEDED')
+        release(booking, departure, hold)
+        booking.payments.filter(status='RECONCILE_REQUIRED', amount_paid_vnd__gt=0,
+            amount_paid_vnd=F('amount_due_vnd')).update(status='SUCCEEDED')
         history(booking, 'CANCELLED', reason or 'Đối soát hủy & hoàn tiền do thanh toán muộn/sai lệch.', actor)
         reserved = booking.refunds.exclude(status='REJECTED').aggregate(n=Sum('amount_vnd'))['n'] or 0
         amount = max(0, paid(booking) - reserved)

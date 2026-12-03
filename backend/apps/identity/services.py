@@ -95,7 +95,8 @@ def request_account_deletion(*, user: User, current_password: str, reason: str =
     ).exists()
     pending_refunds = Refund.objects.filter(
         booking__user=user,
-        status__in=[RefundStatus.REQUESTED, RefundStatus.UNDER_REVIEW, RefundStatus.APPROVED],
+        status__in=[RefundStatus.REQUESTED, RefundStatus.UNDER_REVIEW, RefundStatus.APPROVED,
+                    RefundStatus.PROCESSING, RefundStatus.RECONCILE_REQUIRED, RefundStatus.FAILED],
     ).exists()
 
     pending_payments = Payment.objects.filter(booking__user=user, status__in=['INITIATED', 'PENDING', 'RECONCILE_REQUIRED']).exists()

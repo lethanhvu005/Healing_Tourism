@@ -7,7 +7,7 @@ import hmac
 import json
 import urllib.request
 import uuid
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse, parse_qs
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -17,6 +17,41 @@ from config.exceptions import DomainError
 
 
 VNPAY_API_URL = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction"
+
+# VNPay querydr/refund response checksum order differs from the PAY redirect API.
+# https://sandbox.vnpayment.vn/apis/docs/truy-van-hoan-tien/querydr&refund.html
+API_RESPONSE_FIELDS = (
+    'vnp_ResponseId', 'vnp_Command', 'vnp_ResponseCode', 'vnp_Message',
+    'vnp_TmnCode', 'vnp_TxnRef', 'vnp_Amount', 'vnp_BankCode', 'vnp_PayDate',
+    'vnp_TransactionNo', 'vnp_TransactionType', 'vnp_TransactionStatus', 'vnp_OrderInfo',
+)
+
+
+def verify_api_response(response, request):
+    fields = API_RESPONSE_FIELDS
+    if request['vnp_Command'] == 'querydr':
+        fields += ('vnp_PromotionCode', 'vnp_PromotionAmount')
+    if not isinstance(response, dict) or any(
+        not isinstance(response.get(key, ''), (str, int)) for key in (*fields, 'vnp_SecureHash')
+    ):
+        raise DomainError(detail='Invalid VNPay response.', code='INVALID_PROVIDER_RESPONSE', status_code=502)
+    signature = _sign_api_data('|'.join(str(response.get(key, '')) for key in fields))
+    supplied = str(response.get('vnp_SecureHash', ''))
+    if not supplied.isascii() or not hmac.compare_digest(signature, supplied):
+        raise DomainError(detail='Invalid VNPay signature.', code='INVALID_PROVIDER_SIGNATURE', status_code=502)
+    expected = {key: request[key] for key in ('vnp_Command', 'vnp_TmnCode', 'vnp_TxnRef')}
+    if str(response.get('vnp_ResponseCode')) == '00':
+        expected['vnp_Amount'] = request.get('vnp_Amount', '')
+        if request['vnp_Command'] == 'refund':
+            expected.update({key: request[key] for key in ('vnp_TransactionType', 'vnp_OrderInfo')})
+        else:
+            expected['vnp_TransactionType'] = '01'
+        txn_no = str(response.get('vnp_TransactionNo', ''))
+        if not txn_no.isascii() or not txn_no.isdigit() or len(txn_no) > 15:
+            raise DomainError(detail='Invalid VNPay transaction.', code='INVALID_PROVIDER_RESPONSE', status_code=502)
+    if any(str(response.get(key, '')) != str(value) for key, value in expected.items()):
+        raise DomainError(detail='VNPay response does not match request.', code='PROVIDER_RESPONSE_MISMATCH', status_code=502)
+    return response
 
 
 def configured():
@@ -46,7 +81,18 @@ def _post_json(url: str, payload: dict) -> dict:
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        body = resp.read(65537)
+        if len(body) > 65536:
+            raise ValueError('VNPay response exceeds size limit')
+        return json.loads(body.decode("utf-8"))
+
+
+def _payment_transaction_date(payment):
+    # VNPay expects the original checkout CreateDate, not the later query time.
+    original = parse_qs(urlparse(payment.checkout_url).query).get('vnp_CreateDate', [''])[0]
+    if original.isascii() and original.isdigit() and len(original) == 14:
+        return original
+    return payment.created_at.astimezone(ZoneInfo('Asia/Ho_Chi_Minh')).strftime('%Y%m%d%H%M%S')
 
 
 def checkout_url(payment, expiry, ip_address):
@@ -111,7 +157,7 @@ def query_dr(payment, *, ip_address="127.0.0.1", transport=None):
     local = ZoneInfo("Asia/Ho_Chi_Minh")
     req_id = uuid.uuid4().hex[:16]
     create_date = timezone.now().astimezone(local).strftime("%Y%m%d%H%M%S")
-    txn_date = payment.created_at.astimezone(local).strftime("%Y%m%d%H%M%S")
+    txn_date = _payment_transaction_date(payment)
     order_info = f"Query {payment.booking.booking_code}"
     raw_hash = "|".join(
         [
@@ -139,25 +185,27 @@ def query_dr(payment, *, ip_address="127.0.0.1", transport=None):
         "vnp_SecureHash": _sign_api_data(raw_hash),
     }
     sender = transport or _post_json
-    return sender(VNPAY_API_URL, payload)
+    response = sender(VNPAY_API_URL, payload)
+    return verify_api_response(response, {**payload, 'vnp_Amount': str(payment.amount_due_vnd * 100)})
 
 
 def refund_transaction(refund, payment, *, ip_address="127.0.0.1", actor_email="ops@healing.local", transport=None):
     if not configured():
         raise DomainError(detail="Chưa cấu hình VNPay sandbox.", code="PAYMENT_NOT_CONFIGURED", status_code=503)
     local = ZoneInfo("Asia/Ho_Chi_Minh")
-    req_id = uuid.uuid4().hex[:16]
-    create_date = timezone.now().astimezone(local).strftime("%Y%m%d%H%M%S")
-    txn_date = payment.created_at.astimezone(local).strftime("%Y%m%d%H%M%S")
+    req_id = refund.pk.hex
+    create_date = refund.provider_requested_at.astimezone(local).strftime("%Y%m%d%H%M%S")
+    txn_date = _payment_transaction_date(payment)
     txn_type = "02" if refund.amount_vnd == payment.amount_paid_vnd else "03"
     vnp_amount = str(refund.amount_vnd * 100)
     txn_no = (
-        payment.transactions.filter(outcome="CONFIRMED", event_type="PAYMENT_SUCCEEDED")
+        payment.transactions.filter(outcome__in=['CONFIRMED', 'EXCEPTION_RECONCILE'],
+            event_type="PAYMENT_SUCCEEDED", amount_vnd=payment.amount_paid_vnd, currency=payment.currency)
         .values_list("provider_txn_ref", flat=True)
         .first()
         or ""
     )
-    order_info = f"Refund {refund.booking.booking_code}"
+    order_info = f"Refund {refund.pk.hex}"
     raw_hash = "|".join(
         [
             req_id,
@@ -192,4 +240,4 @@ def refund_transaction(refund, payment, *, ip_address="127.0.0.1", actor_email="
         "vnp_SecureHash": _sign_api_data(raw_hash),
     }
     sender = transport or _post_json
-    return sender(VNPAY_API_URL, payload)
+    return verify_api_response(sender(VNPAY_API_URL, payload), payload)

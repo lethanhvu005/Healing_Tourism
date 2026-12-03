@@ -78,7 +78,7 @@ def set_customer_active(request, pk, active, expected_active):
 def reschedule_booking(*, actor, booking_id, new_departure_id, reason=''):
     from apps.booking.models import Booking, BookingStatusHistory
     from apps.booking.pricing import calculate_server_quote
-    from apps.inventory.models import TourDeparture
+    from apps.inventory.models import TourDeparture, InventoryHold
 
     ref = Booking.objects.filter(pk=booking_id).values('departure_id', 'hold_id', 'user_id').first()
     if not ref:
@@ -92,12 +92,20 @@ def reschedule_booking(*, actor, booking_id, new_departure_id, reason=''):
     locked_deps = {str(d.pk): d for d in TourDeparture.objects.select_for_update().filter(pk__in=dep_ids).order_by('pk')}
     old_dep = locked_deps.get(str(ref['departure_id']))
     new_dep = locked_deps.get(str(new_departure_id))
+    hold = InventoryHold.objects.select_for_update().filter(pk=ref['hold_id']).first()
     booking = Booking.objects.select_for_update().select_related('user').get(pk=booking_id)
+
+    if booking.departure_id != ref['departure_id'] or booking.hold_id != ref['hold_id']:
+        reject('Lịch của đơn vừa thay đổi. Vui lòng tải lại.', 'STALE_BOOKING', 409)
 
     if not new_dep or not old_dep or new_dep.tour_id != old_dep.tour_id:
         reject('Lịch khởi hành mới không hợp lệ hoặc không thuộc cùng tour.', 'INVALID_DEPARTURE', 422)
     if booking.status != 'CONFIRMED':
         reject('Chỉ có thể đổi lịch cho đơn đã xác nhận (CONFIRMED).', 'INVALID_BOOKING_STATUS', 409)
+    if not hold or hold.status != 'CONVERTED' or hold.departure_id != old_dep.pk or hold.seats != booking.guest_count:
+        reject('Dữ liệu giữ chỗ không nhất quán.', 'INVENTORY_INCONSISTENCY', 409)
+    if old_dep.start_date <= timezone.localdate() or new_dep.start_date <= timezone.localdate():
+        reject('Không thể đổi lịch đã đến ngày khởi hành.', 'DEPARTURE_CLOSED', 409)
     if new_dep.status != 'OPEN' or (new_dep.booking_cutoff_at and new_dep.booking_cutoff_at <= timezone.now()):
         reject('Lịch khởi hành mới đã đóng nhận khách.', 'DEPARTURE_CLOSED', 409)
     if new_dep.confirmed_seats + new_dep.active_hold_seats + booking.guest_count > new_dep.max_capacity:
@@ -106,8 +114,8 @@ def reschedule_booking(*, actor, booking_id, new_departure_id, reason=''):
         reject('Dữ liệu tồn chỗ lịch cũ không nhất quán.', 'INVENTORY_INCONSISTENCY', 409)
 
     guests = list(booking.guests.values('age'))
-    if not guests:
-        guests = [{'age': 25} for _ in range(booking.guest_count)]
+    if len(guests) != booking.guest_count:
+        reject('Cần đủ thông tin hành khách để tính giá đổi lịch.', 'GUEST_DETAILS_REQUIRED', 422)
     new_quote = calculate_server_quote(
         departure=new_dep,
         package=booking.package,
@@ -117,6 +125,8 @@ def reschedule_booking(*, actor, booking_id, new_departure_id, reason=''):
     old_final = booking.final_amount_vnd
     new_final = max(0, int(new_quote['totalAmountVnd']) - int(booking.discount_amount_vnd))
     price_delta = new_final - old_final
+    if price_delta:
+        reject('Lịch mới có chênh lệch giá. Vui lòng liên hệ hỗ trợ để xử lý thanh toán trước khi đổi lịch.', 'RESCHEDULE_PRICE_REVIEW_REQUIRED', 409)
 
     old_dep.confirmed_seats -= booking.guest_count
     new_dep.confirmed_seats += booking.guest_count
@@ -124,7 +134,14 @@ def reschedule_booking(*, actor, booking_id, new_departure_id, reason=''):
     new_dep.save(update_fields=['confirmed_seats', 'updated_at'])
 
     booking.departure = new_dep
-    booking.save(update_fields=['departure', 'updated_at'])
+    hold.departure = new_dep
+    hold.package = booking.package
+    hold.save(update_fields=['departure', 'package', 'updated_at'])
+    # Only an explicitly approved schedule change updates dates; contracted
+    # prices and cancellation terms remain frozen against catalog edits.
+    booking.price_snapshot_jsonb = {**booking.price_snapshot_jsonb,
+        'startDate': new_dep.start_date.isoformat(), 'endDate': new_dep.end_date.isoformat()}
+    booking.save(update_fields=['departure', 'price_snapshot_jsonb', 'updated_at'])
     note = f"Đổi lịch từ {old_dep.start_date} sang {new_dep.start_date} (chênh lệch: {price_delta:+,} VND). {reason}".strip()
     BookingStatusHistory.objects.create(
         booking=booking,

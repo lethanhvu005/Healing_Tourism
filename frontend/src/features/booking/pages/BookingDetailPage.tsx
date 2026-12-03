@@ -94,6 +94,7 @@ export default function BookingDetailPage() {
     {booking.status === 'CONFIRMED' && (
       <section className="detail-box">
         <h2>Đổi lịch khởi hành</h2>
+        <p>Bạn có thể đổi sang lịch cùng giá còn chỗ. Với lịch có chênh lệch giá, vui lòng liên hệ hỗ trợ.</p>
         <form className="filter-panel" onSubmit={async (e) => {
           e.preventDefault();
           const fd = new FormData(e.currentTarget);

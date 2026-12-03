@@ -18,6 +18,9 @@ class RefundStatus(models.TextChoices):
     REQUESTED = "REQUESTED", "Requested"
     UNDER_REVIEW = "UNDER_REVIEW", "Under review"
     APPROVED = "APPROVED", "Approved"
+    PROCESSING = "PROCESSING", "Processing"
+    RECONCILE_REQUIRED = "RECONCILE_REQUIRED", "Reconcile required"
+    FAILED = "FAILED", "Failed (requires review)"
     COMPLETED = "COMPLETED", "Completed"
     REJECTED = "REJECTED", "Rejected"
 
@@ -86,6 +89,7 @@ class Refund(models.Model):
         db_index=True,
     )
     provider_refund_ref = models.CharField(max_length=128, blank=True, default="")
+    provider_requested_at = models.DateTimeField(null=True, blank=True)
     idempotency_key = models.CharField(max_length=128, blank=True, default="")
     requested_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
