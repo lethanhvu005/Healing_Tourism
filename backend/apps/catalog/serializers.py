@@ -35,6 +35,8 @@ class DestinationSerializer(serializers.ModelSerializer):
         return destination_verified(obj)
 
     def get_openTourCount(self, obj) -> int:
+        if hasattr(obj, 'open_tour_count'):
+            return obj.open_tour_count
         from apps.catalog.discovery import public_tours
         from apps.inventory.services import bookable_departures
         from django.db.models import F
@@ -256,7 +258,8 @@ class TourListSerializer(serializers.ModelSerializer):
     @extend_schema_field(schema_fields.NextDeparture(allow_null=True))
     def get_nextOpenDeparture(self, obj: Tour) -> dict[str, Any] | None:
         from apps.inventory.services import bookable_departures
-        dep = bookable_departures().filter(tour=obj).order_by("start_date").first()
+        dep = (next(iter(obj._open_departures), None) if hasattr(obj, '_open_departures')
+               else bookable_departures().filter(tour=obj).order_by("start_date", 'pk').first())
         if not dep:
             return None
         return {

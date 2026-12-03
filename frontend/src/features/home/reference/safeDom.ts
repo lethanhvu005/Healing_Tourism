@@ -10,6 +10,8 @@ const templates = new WeakMap<TemplateStringsArray, DocumentFragment>();
 
 export function setImageSource(image: HTMLImageElement, value: unknown) {
   const url = safeImageUrl(value);
+  image.loading = 'lazy';
+  image.decoding = 'async';
   if (url) image.src = url;
   else image.removeAttribute('src');
 }
@@ -23,6 +25,10 @@ function setAttribute(element: Element, name: string, value: string) {
     const safe = name === 'href' && value.startsWith('#') ? value : safeImageUrl(value);
     if (!safe) { element.removeAttribute(name); return; }
     value = safe;
+    if (name === 'src' && element instanceof HTMLImageElement) {
+      element.loading = 'lazy';
+      element.decoding = 'async';
+    }
   }
   if (name === 'style' && /url\s*\(|expression\s*\(|@import|\\/i.test(value)) {
     element.removeAttribute(name);

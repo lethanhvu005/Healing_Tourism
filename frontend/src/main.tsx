@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./app/App";
 import AppProviders from "./app/AppProviders";
+import "./styles/fonts.css";
 import "./styles/global.css";
 import "./styles/app.css";
 import "./features/home/styles/home.css";

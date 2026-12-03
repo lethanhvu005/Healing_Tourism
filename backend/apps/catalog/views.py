@@ -136,7 +136,8 @@ class DestinationListView(generics.ListAPIView):
     serializer_class = DestinationSerializer
 
     def get_queryset(self):
-        qs = Destination.objects.all()
+        from apps.catalog.discovery import destinations_with_counts
+        qs = destinations_with_counts()
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
             qs = qs.filter(is_demo_data=False)
         q = (self.request.query_params.get("q") or "").strip()

@@ -3,14 +3,11 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query';
 import { apiMutate, ApiError } from '../../services/api/authBookingApi';
 import QueryState from '../../components/ui/QueryState';
-import { contentRead, contentCategories, type Block, type Entry, type PageData } from './api';
+import { contentRead, contentCategories, type Entry, type PageData } from './api';
 import { safeImageUrl } from '../../utils/safeImageUrl';
 import './content.css';
 
-function href(value = '') { return (value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')) || /^https:\/\//i.test(value) ? value : undefined; }
-export function ContentBlocks({ blocks }: { blocks: Block[] }) {
-  return <div className="cms-body">{blocks.map((b, i) => b.type === 'heading' ? <h2 key={i}>{b.text}</h2> : b.type === 'quote' ? <blockquote key={i}>{b.text}</blockquote> : b.type === 'bullet' ? <ul key={i}><li>{b.text}</li></ul> : b.type === 'link' ? <p key={i}><a href={href(b.url)} rel="noopener noreferrer">{b.text}</a></p> : <p key={i}>{b.text}</p>)}</div>;
-}
+import { ContentBlocks } from './ContentBlocks';
 const names: Record<string, string> = { about: 'Giới thiệu', faq: 'Câu hỏi thường gặp', policies: 'Chính sách', contact: 'Liên hệ' };
 export function ContentPage({ page }: { page?: string }) {
   const { slug } = useParams();

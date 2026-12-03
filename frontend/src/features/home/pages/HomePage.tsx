@@ -7,13 +7,19 @@ import Header from "../../../components/layout/Header";
 import ReferenceExperience from "../components/ReferenceExperience";
 import QueryState from "../../../components/ui/QueryState";
 import { useSiteContent, contentRead, type Entry, type PageData } from '../../content/api';
-import { ContentBlocks } from '../../content/ContentPages';
+import { ContentBlocks } from '../../content/ContentBlocks';
 
 export default function Home() {
+  // The server supplies this public DB image before the catalog API completes.
+  const [initialHeroImage] = useState(() => safeImageUrl(
+    document.querySelector<HTMLLinkElement>('link[data-home-hero]')?.href));
   const siteContent = useSiteContent();
   const heroContent = siteContent.data?.data.find(row => row.slug === 'home-hero');
   const banners = useQuery({ queryKey: ['content', 'banners'], queryFn: ({ signal }) => contentRead<PageData<Entry>>('entries/?kind=BANNER&pageSize=50', signal) });
   const [activeSlide, setActiveSlide] = useState(0);
+  const [visitedSlides, setVisitedSlides] = useState<number[]>([0]);
+  const [loadedHeroIds, setLoadedHeroIds] = useState<string[]>([]);
+  const [lastReadyHeroId, setLastReadyHeroId] = useState<string | null>(null);
   const [autoplay, setAutoplay] = useState(true);
   const [interacting, setInteracting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -44,6 +50,11 @@ export default function Home() {
   const currentFeatured = featuredTours[activeSlide % Math.max(1, featuredTours.length)];
   const slideCount = featuredTours.length;
   const slideIndex = activeSlide % Math.max(1, slideCount);
+  const visibleHeroId = currentFeatured && loadedHeroIds.includes(currentFeatured.id) ? currentFeatured.id : lastReadyHeroId;
+  useEffect(() => {
+    if (currentFeatured && loadedHeroIds.includes(currentFeatured.id)) setLastReadyHeroId(currentFeatured.id);
+  }, [currentFeatured, loadedHeroIds]);
+  useEffect(() => { setVisitedSlides(previous => previous.includes(slideIndex) ? previous : [...previous, slideIndex]); }, [slideIndex]);
   const changeSlide = (delta: number) => setActiveSlide(index => (index + delta + slideCount) % Math.max(1, slideCount));
   const motionPlaying = autoplay && !reducedMotion && heroVisible && pageVisible;
   const slidePlaying = motionPlaying && !interacting && slideCount > 1;
@@ -89,10 +100,17 @@ export default function Home() {
         }}>
         <div className="ht-hero-bg" aria-hidden="true" />
         <div className="ht-hero-slides" aria-hidden="true">
+          {toursQuery.isLoading && !featuredTours.length && initialHeroImage && (
+            <img className="ht-hero-slide is-active ht-hero-preview" src={initialHeroImage}
+              fetchPriority="high" alt="" decoding="async" />
+          )}
           {featuredTours.map((tour, index) => (
-            <img key={tour.id} className={`ht-hero-slide ${index === slideIndex ? "is-active" : ""}`}
-              src={safeImageUrl(tour.coverImage?.url || tour.destination.heroImageUrl) || undefined}
-              alt="" decoding="async" onError={event => { event.currentTarget.style.visibility = "hidden"; }} />
+            <img key={tour.id} className={`ht-hero-slide ${visibleHeroId ? tour.id === visibleHeroId ? "is-active" : "" : index === slideIndex ? "is-active" : ""}`}
+              src={visitedSlides.includes(index) || index === slideIndex ? safeImageUrl(tour.coverImage?.url || tour.destination.heroImageUrl) || undefined : undefined}
+              fetchPriority={index === slideIndex ? 'high' : 'low'}
+              alt="" decoding="async"
+              onLoad={() => setLoadedHeroIds(previous => previous.includes(tour.id) ? previous : [...previous, tour.id])}
+              onError={event => { event.currentTarget.style.visibility = "hidden"; }} />
           ))}
         </div>
         <div className="ht-hero-shade" aria-hidden="true" />
@@ -200,6 +218,7 @@ export default function Home() {
             <div key={`image-${currentFeatured.id}`} className="ht-card-thumb-wrap ht-slide-enter">
               <img
                 src={safeImageUrl(currentFeatured.coverImage?.url || currentFeatured.destination.heroImageUrl) || undefined}
+                decoding="async" loading="lazy"
                 alt={currentFeatured.coverImage?.altText || currentFeatured.title}
                 className="ht-card-thumb"
               />
@@ -245,7 +264,7 @@ export default function Home() {
         <a className="ht-scroll-cue" href="#destinations">Cuộn xuống khám phá <span aria-hidden="true">↓</span></a>
       </section>
 
-      {banners.data?.data.map(banner => <section className="cms-banner detail-box" key={banner.id}>{banner.imageUrl && <img className="cms-cover" src={safeImageUrl(banner.imageUrl)} alt={banner.title} />}<h2>{banner.title}</h2><p>{banner.summary}</p><ContentBlocks blocks={banner.blocks} /></section>)}
+      {banners.data?.data.map(banner => <section className="cms-banner detail-box" key={banner.id}>{banner.imageUrl && <img className="cms-cover" src={safeImageUrl(banner.imageUrl)} loading="lazy" decoding="async" alt={banner.title} />}<h2>{banner.title}</h2><p>{banner.summary}</p><ContentBlocks blocks={banner.blocks} /></section>)}
       <ReferenceExperience tours={tours} activities={activities}>
         <section slot="catalog-status" aria-label="Trạng thái hành trình">
           <div className="ht-container">

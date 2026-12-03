@@ -47,6 +47,8 @@ def frontend(request, path=''):
                 f'<meta property="og:url" content="{canonical}"><meta property="og:type" content="website">')
         if data['image']:
             head += f'<meta property="og:image" content="{escape(data["image"])}">'
+        if data.get('heroImage'):
+            head += f'<link rel="preload" as="image" fetchpriority="high" data-home-hero href="{escape(data["heroImage"])}">'
         if data['schema']:
             encoded = json.dumps(data['schema'], ensure_ascii=False).replace('<', '\\u003c')
             head += f'<script id="catalog-structured-data" type="application/ld+json">{encoded}</script>'

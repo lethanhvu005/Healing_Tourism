@@ -43,6 +43,18 @@ def metadata_for_path(path):
     image = ''
     schema_type = 'WebSite' if path == '/' else 'CollectionPage'
     demo = False
+    hero_image = ''
+    if path == '/':
+        from django.db.models import Subquery
+        from apps.catalog.discovery import search_tours
+        from apps.catalog.models import TourImage
+        first_tour = search_tours({}).values('pk')[:1]
+        hero_image = TourImage.objects.filter(tour_id=Subquery(first_tour)).order_by(
+            '-is_cover', 'sort_order', 'pk').values_list('image_url', flat=True).first() or ''
+        # Never preload an untrusted/external URL from content fields.
+        if not (re.fullmatch(r'/api/v1/catalog/images/[a-fA-F0-9-]+/', hero_image)
+                or re.fullmatch(r'/assets/[a-zA-Z0-9_./-]+', hero_image)):
+            hero_image = ''
     if path == '/blog':
         title = 'Cẩm nang hành trình'
     cms_page = path in ('/about', '/contact', '/faq', '/policies')
@@ -81,7 +93,7 @@ def metadata_for_path(path):
         schema['image'] = image
     # Unknown paths and missing public slugs return an actual 404 HTML response.
     private = re.match(r'^/(login|register|forgot-password|reset-password|verify-email|profile|favorites|checkout|payment|bookings|my-bookings|management|admin|partner|support|inbox|newsletter)(/|$)', path)
-    return {'title': (title or 'Không tìm thấy trang' if not private else 'Tài khoản') + ' | Healing Tourism',
+    return {'heroImage': hero_image, 'title': (title or 'Không tìm thấy trang' if not private else 'Tài khoản') + ' | Healing Tourism',
         'description': description, 'canonical': canonical, 'image': image, 'schema': schema,
         'robots': 'index,follow' if indexed else 'noindex,follow' if path == '/search' else 'noindex,nofollow',
         'status': 200 if title or private or cms_page else 404}

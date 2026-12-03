@@ -1,13 +1,22 @@
 from django.conf import settings
-from django.db.models import Count, F, OuterRef, Q, Subquery
+from django.db.models import Count, F, OuterRef, Q, Subquery, Prefetch, IntegerField
+from django.db.models.functions import Coalesce
 from rest_framework import serializers
-from apps.catalog.models import Tour
+from apps.catalog.models import Tour, Destination
 from apps.inventory.services import bookable_departures
 
 
 def public_tours():
     qs = Tour.objects.filter(status='PUBLISHED', partner__verification_status='VERIFIED', partner__user__is_active=True, partner__user__is_deleted=False)
     return qs if settings.ALLOW_DEMO_DATA else qs.filter(is_demo_data=False)
+
+
+def destinations_with_counts(queryset=None):
+    departures = bookable_departures().filter(max_capacity__gt=F('confirmed_seats') + F('active_hold_seats'))
+    counts = public_tours().filter(destination_id=OuterRef('pk'), pk__in=departures.values('tour_id')).order_by().values(
+        'destination_id').annotate(n=Count('pk')).values('n')
+    return (queryset if queryset is not None else Destination.objects.all()).annotate(
+        open_tour_count=Coalesce(Subquery(counts, output_field=IntegerField()), 0))
 
 
 class DiscoveryFilters(serializers.Serializer):
@@ -45,7 +54,9 @@ def search_tours(params):
     form = DiscoveryFilters(data=data)
     form.is_valid(raise_exception=True)
     p = form.validated_data
-    qs = public_tours().select_related('destination', 'partner__user', 'safety_requirement').prefetch_related('images', 'departures', 'activities')
+    qs = public_tours().select_related('partner__user', 'safety_requirement').prefetch_related(
+        'images', 'activities', Prefetch('destination', queryset=destinations_with_counts()),
+        Prefetch('departures', queryset=bookable_departures().order_by('start_date', 'pk'), to_attr='_open_departures'))
     if p.get('q'):
         q = p['q']
         qs = qs.filter(Q(title__icontains=q) | Q(summary__icontains=q) | Q(destination__name__icontains=q) | Q(destination__province__icontains=q) | Q(code__icontains=q))

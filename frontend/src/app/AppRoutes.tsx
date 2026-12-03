@@ -1,26 +1,33 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import Home from "../features/home/pages/HomePage";
-import Tours from "../features/catalog/pages/ToursPage";
-import TourDetails from "../features/catalog/pages/TourDetailsPage";
-import Destinations from "../features/catalog/pages/DestinationsPage";
-import DestinationDetails from "../features/catalog/pages/DestinationDetailsPage";
-import LoginPage from "../features/auth/pages/LoginPage";
-import RegisterPage from "../features/auth/pages/RegisterPage";
-import FavoritesPage from "../features/account/pages/FavoritesPage";
-import ProfilePage from "../features/account/pages/ProfilePage";
-import CheckoutPage from "../features/booking/pages/CheckoutPage";
-import MyBookingsPage from "../features/booking/pages/MyBookingsPage";
-import BookingDetailPage from "../features/booking/pages/BookingDetailPage";
-import PaymentPage from "../features/booking/pages/PaymentPage";
-import RecoveryPage from '../features/auth/pages/RecoveryPage';
-import OperationsPage from '../features/operations/OperationsPage';
-import PartnerPortalPage from '../features/partner/PartnerPortalPage';
-import { BlogPage, ContentPage, NewsletterPage } from '../features/content/ContentPages';
-import { SupportPage } from '../features/content/CustomerContent';
-import { ActivitiesPage, ActivityPage, ExplorePage, NotFoundPage } from '../features/catalog/pages/DiscoveryPages';
+const Tours = lazy(() => import("../features/catalog/pages/ToursPage"));
+const TourDetails = lazy(() => import("../features/catalog/pages/TourDetailsPage"));
+const Destinations = lazy(() => import("../features/catalog/pages/DestinationsPage"));
+const DestinationDetails = lazy(() => import("../features/catalog/pages/DestinationDetailsPage"));
+const LoginPage = lazy(() => import("../features/auth/pages/LoginPage"));
+const RegisterPage = lazy(() => import("../features/auth/pages/RegisterPage"));
+const FavoritesPage = lazy(() => import("../features/account/pages/FavoritesPage"));
+const ProfilePage = lazy(() => import("../features/account/pages/ProfilePage"));
+const CheckoutPage = lazy(() => import("../features/booking/pages/CheckoutPage"));
+const MyBookingsPage = lazy(() => import("../features/booking/pages/MyBookingsPage"));
+const BookingDetailPage = lazy(() => import("../features/booking/pages/BookingDetailPage"));
+const PaymentPage = lazy(() => import("../features/booking/pages/PaymentPage"));
+const RecoveryPage = lazy(() => import('../features/auth/pages/RecoveryPage'));
+const OperationsPage = lazy(() => import('../features/operations/OperationsPage'));
+const PartnerPortalPage = lazy(() => import('../features/partner/PartnerPortalPage'));
+const BlogPage = lazy(() => import("../features/content/ContentPages").then(module => ({ default: module.BlogPage })));
+const ContentPage = lazy(() => import("../features/content/ContentPages").then(module => ({ default: module.ContentPage })));
+const NewsletterPage = lazy(() => import("../features/content/ContentPages").then(module => ({ default: module.NewsletterPage })));
+const SupportPage = lazy(() => import("../features/content/CustomerContent").then(module => ({ default: module.SupportPage })));
+const ActivitiesPage = lazy(() => import("../features/catalog/pages/DiscoveryPages").then(module => ({ default: module.ActivitiesPage })));
+const ActivityPage = lazy(() => import("../features/catalog/pages/DiscoveryPages").then(module => ({ default: module.ActivityPage })));
+const ExplorePage = lazy(() => import("../features/catalog/pages/DiscoveryPages").then(module => ({ default: module.ExplorePage })));
+const NotFoundPage = lazy(() => import("../features/catalog/pages/DiscoveryPages").then(module => ({ default: module.NotFoundPage })));
 
 export default function AppRoutes() {
   return (
+      <Suspense fallback={<main className="content page"><p role="status">Đang tải trang…</p></main>}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/blog" element={<BlogPage />} />
@@ -58,5 +65,6 @@ export default function AppRoutes() {
         <Route path="/my-bookings/:bookingId" element={<BookingDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </Suspense>
   );
 }

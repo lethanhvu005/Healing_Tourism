@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useSiteContent } from '../../features/content/api';
-import { ContentBlocks } from '../../features/content/ContentPages';
+import { ContentBlocks } from '../../features/content/ContentBlocks';
 
 export default function Footer() {
   const site = useSiteContent();

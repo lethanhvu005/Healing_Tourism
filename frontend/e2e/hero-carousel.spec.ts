@@ -25,12 +25,15 @@ test('hero synchronizes next/previous, background, dots, autoplay and pause',asy
  await page.getByRole('button',{name:'Hành trình tiếp theo',exact:true}).click();
  await expect(page.locator('.ht-card-title')).not.toHaveText(first);
  await expect(page.locator('.ht-slide-count')).toHaveText('02 / 04');
- expect(await page.locator('.ht-hero-slide.is-active').getAttribute('src')).toBe(await page.locator('.ht-card-thumb').getAttribute('src'));
+ const cardUrl = new URL((await page.locator('.ht-card-thumb').getAttribute('src'))!, page.url());
+ await expect(page.locator('.ht-hero-slide.is-active')).toHaveAttribute('src', cardUrl.href);
  await page.getByRole('button',{name:'Hành trình trước',exact:true}).click();
  await expect(page.locator('.ht-card-title')).toHaveText(first);
  await page.getByRole('button',{name:'Tạm dừng slideshow',exact:true}).click();
  await page.waitForTimeout(6300);
  await expect(page.locator('.ht-card-title')).toHaveText(first);
  await page.getByRole('button',{name:'Tự chuyển slideshow',exact:true}).click();
+ // Autoplay intentionally pauses when the hero is mostly outside the viewport.
+ await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
  await expect(page.locator('.ht-card-title')).not.toHaveText(first,{timeout:7500});
 });
