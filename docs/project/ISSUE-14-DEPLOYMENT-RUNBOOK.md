@@ -2,6 +2,8 @@
 
 Cập nhật 2026-12-03, issue #14. Các bước dưới đây chuẩn bị ứng viên phát hành; chưa có deployment production, SMTP delivery thật, cảnh báo tới người trực, CWV/load benchmark hay RPO/RTO production được nghiệm thu. Không dùng CI xanh để bỏ qua các phần này. Bằng chứng theo SHA và CI ghi ở [issue #14](https://github.com/lethanhvu005/Healing_Tourism/issues/14).
 
+Nếu hiện chỉ có môi trường local, bắt đầu từ [hướng dẫn dựng staging trên Render](ISSUE-14-STAGING-RENDER.md): database riêng, web và hai worker, SMTP sandbox, VNPay sandbox, cách thu thập bằng chứng cho issue #14.
+
 ## Cấu hình và image
 
 - `docker-compose.yml` và Dockerfile cũ là development. Deployment dùng riêng `compose.production.yml` và `infrastructure/backend/Dockerfile.production`; không merge hai cấu hình vì development có fallback secret/ports.
