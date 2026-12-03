@@ -15,7 +15,8 @@ export default function LoginPage() {
   const [code, setCode] = useState('');
   const [enrollment, setEnrollment] = useState('');
   const [mfaPending, setMfaPending] = useState(false);
-  const next = params.get('next')?.startsWith('/management') ? '/management' : '/';
+  const rawNext = params.get('next') || '';
+  const next = rawNext.startsWith('/management') ? '/management' : rawNext.startsWith('/partner') ? '/partner' : '/';
 
   const mut = useMutation({
     mutationFn: () => loginUser(email, password),

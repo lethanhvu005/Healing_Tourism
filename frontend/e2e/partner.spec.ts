@@ -13,7 +13,7 @@ async function login(page: Page, email: string) {
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill('SyntheticPartner!2098');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await expect(page).toHaveURL(/\/partner$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/partner$/);
 }
 
 test('partner portal lifecycle, draft submission and cross-tenant isolation (TC-11)', async ({ page }) => {
