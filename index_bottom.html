@@ -2733,7 +2733,7 @@
       catBadge.className = `rounded-[6px] px-3 py-1 text-xs font-display font-bold shadow-sm ${catStyle.bg} ${catStyle.text}`;
       catBadge.textContent = d.primaryCategory;
 
-      document.getElementById('dest-modal-rating').innerHTML = `<span class="text-sunrise">★</span> ${d.rating}`;
+      document.getElementById('dest-modal-rating').textContent = `★ ${d.rating}`;
       document.getElementById('dest-modal-title').textContent = d.title;
       const locationElement = document.getElementById('dest-modal-location');
       locationElement.replaceChildren();
