@@ -291,7 +291,13 @@ export default function CreateEditPostModal({ open, editingPost, onClose }: Crea
               disabled={mutation.isPending}
               onClick={() => setSubmitStatus("PENDING")}
             >
-              {mutation.isPending ? "Đang gửi…" : editingPost ? "Cập nhật & gửi duyệt" : "Gửi bài viết"}
+              {mutation.isPending
+                ? "Đang gửi…"
+                : editingPost
+                  ? "Cập nhật & gửi duyệt"
+                  : body.trim().length > 0 && files.length === 0
+                    ? "Gửi duyệt & đăng bài"
+                    : "Gửi bài viết"}
             </button>
           </div>
         </form>
