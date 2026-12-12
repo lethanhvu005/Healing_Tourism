@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addFavorite } from "../../../services/api/authBookingApi";
 import { privateQueryKeys, useAuthSession } from "../../../services/api/queryKeys";
 import { fetchTour, fetchRelatedTours } from "../../../services/api/catalogApi";
+import { fetchDepartureGuides } from "../../../services/api/guidesApi";
 import TourCard from '../components/TourCard';
 import { formatVnd } from "../../../utils/format";
 import QueryState from "../../../components/ui/QueryState";
@@ -25,6 +26,25 @@ export default function TourDetails() {
     enabled: Boolean(slug),
   });
   const related = useQuery({ queryKey: ['related-tours', slug], queryFn: ({ signal }) => fetchRelatedTours(slug, signal), enabled: Boolean(slug) });
+
+  const resolvedDepId =
+    departure ||
+    query.data?.nextOpenDeparture?.id ||
+    query.data?.nextOpenDeparture?.departureId ||
+    query.data?.departures?.[0]?.departureId ||
+    "";
+
+  const selectedDepartureObj = query.data?.departures?.find((d) => d.departureId === resolvedDepId);
+  const inlineGuides = selectedDepartureObj?.assignedGuides;
+
+  const departureGuidesQuery = useQuery({
+    queryKey: ["departure-guides", resolvedDepId],
+    queryFn: ({ signal }) => fetchDepartureGuides(resolvedDepId, signal),
+    enabled: Boolean(resolvedDepId) && inlineGuides === undefined,
+    retry: false,
+  });
+
+  const activeGuides = inlineGuides ?? departureGuidesQuery.data ?? [];
 
   const favMut = useMutation({
     mutationFn: (tourId: string) => addFavorite(tourId),
@@ -121,6 +141,59 @@ export default function TourDetails() {
       </div>
       {!safetyReady && <p role="status">Chưa mở đặt chỗ: hồ sơ an toàn cần được xác minh hoặc hành trình đang có cảnh báo.</p>}
       <p>Chỗ trống được kiểm tra lại khi đặt. Nhập hành khách tại bước tiếp theo để nhận báo giá và giữ chỗ.</p>
+      <section className="detail-box" aria-label="Người dẫn đoàn" style={{ margin: "1.25rem 0" }}>
+        <h2>Người dẫn đoàn {selectedDepartureObj ? `(Lịch ${selectedDepartureObj.startDate})` : ""}</h2>
+        {departureGuidesQuery.isLoading && inlineGuides === undefined ? (
+          <p role="status">Đang tải thông tin người dẫn đoàn…</p>
+        ) : activeGuides.length > 0 ? (
+          <div className="detail-meta-grid" style={{ margin: "0.75rem 0 0" }}>
+            {activeGuides.map((g) => (
+              <article key={g.assignmentId || g.id} style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+                {safeImageUrl(g.avatarUrl) ? (
+                  <img
+                    src={safeImageUrl(g.avatarUrl)}
+                    alt={g.fullName}
+                    width={52}
+                    height={52}
+                    style={{ width: 52, height: 52, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className="ht-user-avatar" style={{ width: 52, height: 52 }} aria-hidden="true">
+                    {g.fullName.slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+                <div>
+                  <strong>
+                    <Link to={`/guides/${g.slug}`} style={{ color: "var(--ht-pine-900)" }}>
+                      {g.fullName}
+                    </Link>
+                  </strong>
+                  {g.title && <p style={{ margin: "0.15rem 0", fontSize: "0.86rem", color: "var(--ht-ink-muted)" }}>{g.title}</p>}
+                  <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--ht-ink-body)" }}>
+                    {g.role === "LEAD"
+                      ? "Trưởng đoàn"
+                      : g.role === "PRIMARY"
+                        ? "Hướng dẫn viên chính"
+                        : g.role === "ASSISTANT"
+                          ? "Hướng dẫn viên hỗ trợ"
+                          : g.role || "Hướng dẫn viên"}
+                    {g.experienceYears != null ? ` · ${g.experienceYears} năm kinh nghiệm` : ""}
+                    {g.verificationStatus === "VERIFIED" || g.isVerified ? " · Đã xác minh" : ""}
+                  </p>
+                  {g.specialties && g.specialties.length > 0 && (
+                    <p style={{ margin: "0.2rem 0 0", fontSize: "0.78rem", color: "var(--ht-ink-muted)" }}>
+                      Chuyên môn: {g.specialties.join(", ")}
+                    </p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p style={{ color: "var(--ht-ink-muted)", margin: 0 }}>Người dẫn đoàn đang được cập nhật</p>
+        )}
+      </section>
       <section className="detail-meta-grid" aria-label="Dịch vụ và gói tour">
         <div className="detail-box"><h2>Dịch vụ bao gồm</h2>{tour.inclusions?.length ? <ul>{tour.inclusions.map((item, i) => <li key={i}>{item}</li>)}</ul> : <p>Chưa cập nhật.</p>}</div>
         <div className="detail-box"><h2>Không bao gồm</h2>{tour.exclusions?.length ? <ul>{tour.exclusions.map((item, i) => <li key={i}>{item}</li>)}</ul> : <p>Chưa cập nhật.</p>}</div>

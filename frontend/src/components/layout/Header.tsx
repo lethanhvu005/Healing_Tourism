@@ -1,10 +1,11 @@
-import { useSiteContent } from '../../features/content/api';
-import { safeImageUrl } from '../../utils/safeImageUrl';
 import { useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { logoutUser } from "../../services/api/authBookingApi";
-import { clearPrivateSessionCache, useAuthSession } from "../../services/api/queryKeys";
+import { Link, useLocation } from "react-router-dom";
+import { useSiteContent } from "../../features/content/api";
+import { safeImageUrl } from "../../utils/safeImageUrl";
+import { useAuthSession } from "../../services/api/queryKeys";
+import HeaderSearchBar from "./HeaderSearchBar";
+import UserProfileDropdown from "./UserProfileDropdown";
+import "./header.css";
 
 function BrandMark() {
   return (
@@ -17,111 +18,50 @@ function BrandMark() {
   );
 }
 
+const NAV_LINKS = [
+  { to: "/", label: "Trang chủ" },
+  { to: "/destinations", label: "Điểm đến" },
+  { to: "/tours", label: "Khám phá tour" },
+  { to: "/experiences", label: "Trải nghiệm" },
+  { to: "/guides", label: "Hướng dẫn viên" },
+] as const;
+
 export default function Header({ variant = "solid" }: { variant?: "hero" | "solid" }) {
   const siteContent = useSiteContent();
-  const brand = siteContent.data?.data.find(row => row.slug === 'brand');
+  const brand = siteContent.data?.data.find((row) => row.slug === "brand");
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const qc = useQueryClient();
   const meQuery = useAuthSession();
   const user = meQuery.data;
-
-  const logoutMut = useMutation({
-    mutationFn: logoutUser,
-    onSuccess: async () => {
-      await clearPrivateSessionCache(qc, null);
-      setMenuOpen(false);
-    },
-  });
 
   const isActive = (prefix: string) =>
     prefix === "/" ? pathname === "/" : pathname === prefix || pathname.startsWith(`${prefix}/`);
 
   const closeMenu = () => setMenuOpen(false);
 
-  const navItems = (
-    <>
-      <li>
-        <Link to="/" aria-current={isActive("/") ? "page" : undefined} className={`ht-nav-link ${isActive("/") ? "active" : ""}`} onClick={closeMenu}>
-          Trang chủ
-          {isActive("/") && <span className="ht-active-indicator" />}
+  const navItems = NAV_LINKS.map((item) => {
+    const active = isActive(item.to);
+    return (
+      <li key={item.to}>
+        <Link
+          to={item.to}
+          aria-current={active ? "page" : undefined}
+          className={`ht-nav-link ${active ? "active" : ""}`}
+          onClick={closeMenu}
+        >
+          {item.label}
+          {active && <span className="ht-active-indicator" />}
         </Link>
       </li>
-      <li>
-        <Link to="/destinations" aria-current={isActive("/destinations") ? "page" : undefined} className={`ht-nav-link ${isActive("/destinations") ? "active" : ""}`} onClick={closeMenu}>
-          Điểm đến
-          {isActive("/destinations") && <span className="ht-active-indicator" />}
-        </Link>
-      </li>
-      <li>
-        <Link to="/tours" aria-current={isActive("/tours") ? "page" : undefined} className={`ht-nav-link ${isActive("/tours") ? "active" : ""}`} onClick={closeMenu}>
-          Khám phá tour
-          {isActive("/tours") && <span className="ht-active-indicator" />}
-        </Link>
-      </li>
-      {([['/explore', 'Khám phá'], ['/activities', 'Trải nghiệm']] as const).map(([path, label]) => (
-        <li key={path}><NavLink to={path} className={({ isActive }) => `ht-nav-link ${isActive ? 'active' : ''}`} onClick={closeMenu}>{label}</NavLink></li>
-      ))}
-      <li className="nav-search"><details><summary className="ht-nav-link">Tìm kiếm</summary><form action="/search" role="search">
-        <label htmlFor={`header-search-${variant}`}>Tìm tour hoặc điểm đến</label><input id={`header-search-${variant}`} name="q" maxLength={200} placeholder="Bạn muốn đến đâu?" />
-        <button type="submit" className="primary-button">Tìm hành trình</button>
-      </form></details></li>
-      {user ? (
-        <>
-          <li>
-            <Link to="/favorites" aria-current={isActive("/favorites") ? "page" : undefined} className={`ht-nav-link ${isActive("/favorites") ? "active" : ""}`} onClick={closeMenu}>
-              Yêu thích
-              {isActive("/favorites") && <span className="ht-active-indicator" />}
-            </Link>
-          </li>
-          <li>
-            <Link to="/my-bookings" aria-current={isActive("/my-bookings") ? "page" : undefined} className={`ht-nav-link ${isActive("/my-bookings") ? "active" : ""}`} onClick={closeMenu}>
-              Đơn của tôi
-              {isActive("/my-bookings") && <span className="ht-active-indicator" />}
-            </Link>
-          </li>
-          <li>
-            <Link to="/profile" aria-current={isActive("/profile") ? "page" : undefined} className={`ht-nav-link ${isActive("/profile") ? "active" : ""}`} onClick={closeMenu}>
-              {user.fullName || "Hồ sơ"}
-              {isActive("/profile") && <span className="ht-active-indicator" />}
-            </Link>
-          </li>
-          <li>
-            <button type="button" className="ht-nav-link ht-nav-btn" onClick={() => logoutMut.mutate()}>
-              Đăng xuất
-            </button>
-          </li>
-        </>
-      ) : (
-        <>
-          <li>
-            <Link to="/login" aria-current={isActive("/login") ? "page" : undefined} className={`ht-nav-link ${isActive("/login") ? "active" : ""}`} onClick={closeMenu}>
-              Đăng nhập
-              {isActive("/login") && <span className="ht-active-indicator" />}
-            </Link>
-          </li>
-          <li>
-            <Link to="/register" aria-current={isActive("/register") ? "page" : undefined} className={`ht-nav-link ${isActive("/register") ? "active" : ""}`} onClick={closeMenu}>
-              Đăng ký
-              {isActive("/register") && <span className="ht-active-indicator" />}
-            </Link>
-          </li>
-        </>
-      )}
-      {user && ['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role) && <li>
-        <Link to="/management" className="ht-nav-link" onClick={closeMenu}>
-          Quản trị
-        </Link>
-      </li>}
-    </>
-  );
+    );
+  });
 
   if (variant === "hero") {
     return (
       <header className="ht-top-header">
         <Link to="/" className="ht-brand-logo" aria-label="Healing Tourism Home" onClick={closeMenu}>
           {brand?.imageUrl ? <img className="cms-brand-image" src={safeImageUrl(brand.imageUrl)} alt="" /> : <BrandMark />}
-          <span className="ht-brand-text">{brand?.title || 'Healing Tourism'}</span>
+          <span className="ht-brand-text">{brand?.title || "Healing Tourism"}</span>
         </Link>
 
         <button
@@ -159,14 +99,10 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
           </svg>
         </div>
 
-        <Link to="/tours" className="ht-btn-pill ht-btn-plan">
-          <span className="ht-btn-label">Lên kế hoạch</span>
-          <span className="ht-btn-arrow-circle" aria-hidden="true">
-            <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
-              <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-        </Link>
+        <div className="ht-hero-tools">
+          <HeaderSearchBar variant="hero" onNavigate={closeMenu} />
+          <UserProfileDropdown user={user} variant="hero" onNavigate={closeMenu} />
+        </div>
       </header>
     );
   }
@@ -176,7 +112,11 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
       <Link className="brand site-brand" to="/" onClick={closeMenu}>
         {brand?.imageUrl ? <img className="cms-brand-image" src={safeImageUrl(brand.imageUrl)} alt="" /> : <BrandMark />}
         <span>
-          {brand?.title || <>Healing <strong>Tourism</strong></>}
+          {brand?.title || (
+            <>
+              Healing <strong>Tourism</strong>
+            </>
+          )}
         </span>
       </Link>
 
@@ -190,18 +130,16 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
         {menuOpen ? "Đóng ✕" : "Menu ☰"}
       </button>
 
-      <nav id="site-navigation" className={`site-nav ${menuOpen ? "is-open" : ""}`} aria-label="Điều hướng chính">
-        <ul className="site-nav-links">{navItems}</ul>
-      </nav>
+      <div id="site-navigation" className={`site-header-main ${menuOpen ? "is-open" : ""}`}>
+        <nav className="site-nav" aria-label="Điều hướng chính">
+          <ul className="site-nav-links">{navItems}</ul>
+        </nav>
 
-      <Link to="/tours" className="ht-btn-pill site-plan-cta" onClick={closeMenu}>
-        <span>Lên kế hoạch</span>
-        <span className="ht-btn-arrow-circle" aria-hidden="true">
-          <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
-            <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      </Link>
+        <div className="site-header-tools">
+          <HeaderSearchBar variant="solid" onNavigate={closeMenu} />
+          <UserProfileDropdown user={user} variant="solid" onNavigate={closeMenu} />
+        </div>
+      </div>
     </header>
   );
 }

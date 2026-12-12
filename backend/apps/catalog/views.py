@@ -1,9 +1,9 @@
 from apps.catalog import schemas as api_schemas
 from apps.catalog.safety import publish_tour, destination_verified
-from apps.catalog.discovery import public_tours, search_tours, DiscoveryFilters
+from apps.catalog.discovery import public_tours, search_tours, DiscoveryFilters, _active_departure_guides_prefetch
 from django.conf import settings
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import F, Prefetch, Q
 from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter
 from rest_framework import generics, status, serializers
 from rest_framework.permissions import AllowAny
@@ -77,9 +77,19 @@ class TourDetailView(APIView):
 
     @extend_schema(responses=api_schemas.TourEnvelope)
     def get(self, request: Request, slug_or_id: str) -> Response:
+        from apps.inventory.models import TourDeparture
         qs = (
             public_tours().select_related("destination", "partner__user", "safety_requirement")
-            .prefetch_related("images", "itineraries", "packages", "departures", "activities")
+            .prefetch_related(
+                "images",
+                "itineraries",
+                "packages",
+                Prefetch(
+                    "departures",
+                    queryset=TourDeparture.objects.prefetch_related(_active_departure_guides_prefetch()),
+                ),
+                "activities",
+            )
         )
         tour = qs.filter(slug=slug_or_id).first()
         if not tour:

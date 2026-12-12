@@ -24,6 +24,13 @@ const ActivitiesPage = lazy(() => import("../features/catalog/pages/DiscoveryPag
 const ActivityPage = lazy(() => import("../features/catalog/pages/DiscoveryPages").then(module => ({ default: module.ActivityPage })));
 const ExplorePage = lazy(() => import("../features/catalog/pages/DiscoveryPages").then(module => ({ default: module.ExplorePage })));
 const NotFoundPage = lazy(() => import("../features/catalog/pages/DiscoveryPages").then(module => ({ default: module.NotFoundPage })));
+const SearchResultsPage = lazy(() => import("../features/search/pages/SearchResultsPage"));
+const ExperiencesPage = lazy(() => import("../features/community/pages/ExperiencesPage"));
+const MyPostsPage = lazy(() => import("../features/community/pages/MyPostsPage"));
+const SavedPostsPage = lazy(() => import("../features/community/pages/SavedPostsPage"));
+const GuidesListPage = lazy(() => import("../features/guides/pages/GuidesListPage"));
+const OwnGuideProfilePage = lazy(() => import("../features/guides/pages/OwnGuideProfilePage"));
+const GuideProfilePage = lazy(() => import("../features/guides/pages/GuideProfilePage"));
 
 export default function AppRoutes() {
   return (
@@ -43,7 +50,13 @@ export default function AppRoutes() {
         <Route path="/partner" element={<PartnerPortalPage />} />
         <Route path="/partner/:section" element={<PartnerPortalPage />} />
         <Route path="/tours" element={<Tours />} />
-        <Route path="/search" element={<Tours searchPage />} />
+        <Route path="/search" element={<SearchResultsPage />} />
+        <Route path="/experiences" element={<ExperiencesPage />} />
+        <Route path="/my-posts" element={<MyPostsPage />} />
+        <Route path="/saved-posts" element={<SavedPostsPage />} />
+        <Route path="/guides" element={<GuidesListPage />} />
+        <Route path="/guides/me" element={<OwnGuideProfilePage />} />
+        <Route path="/guides/:slug" element={<GuideProfilePage />} />
         <Route path="/explore" element={<ExplorePage />} />
         <Route path="/activities" element={<ActivitiesPage />} />
         <Route path="/activities/:slug" element={<ActivityPage />} />

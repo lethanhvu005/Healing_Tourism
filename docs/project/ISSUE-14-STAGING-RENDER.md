@@ -181,3 +181,31 @@ Nếu đã nhập catalog local có `is_demo_data=true`, staging mặc định v
 Nếu đã nhập đúng host nhưng vẫn 400: kiểm tra SHA mới thực sự đang chạy và tìm log `event=disallowed_host`. Log này có `requestHost`, `allowedHosts`, `renderHostname`, `forwardedHost`, `useForwardedHost` để đối chiếu hostname nhận được với cấu hình runtime. Chỉ hostname có ký tự/độ dài giới hạn được ghi; chuỗi chứa URL, credentials hoặc ký tự điều khiển bị che. Không bật DEBUG, không dùng wildcard và không bật tin cậy forwarded host chỉ để bỏ qua lỗi. Bộ lọc cũ chỉ ghi exception type nên không đủ bằng chứng xác định hostname sai ở đâu.
 
 Sau khi tạo được web service, chỉ cần cung cấp URL `https://…onrender.com` và trạng thái deploy để tiếp tục kiểm chứng; không cần gửi password hoặc secret qua chat. Hướng dẫn này chuẩn bị staging, chưa phải phê duyệt hay bằng chứng deployment production.
+
+## 8. Kết nối Neon PostgreSQL 16 (Pooled Endpoint & PgBouncer)
+
+Nếu sử dụng **Neon PostgreSQL 16** làm cơ sở dữ liệu staging thay cho Render Postgres:
+
+1. **Tách rõ Pooled Endpoint vs Direct Endpoint**:
+   - **Ứng dụng Web & Background Workers**: dùng **Pooled Host** có hậu tố `-pooler` (ví dụ `ep-xxxx-pooler.<region>.aws.neon.tech`) kèm PgBouncer transaction pooling để tránh cạn kết nối khi nhiều Gunicorn worker chạy đồng thời.
+   - **Chạy migration (`python manage.py migrate`)**: ưu tiên chạy qua **Direct Host** (không có `-pooler`) khi cần lock DDL dài, hoặc đảm bảo không dùng server-side cursor.
+2. **Biến môi trường khuyến nghị cho Render + Neon**:
+   ```dotenv
+   POSTGRES_HOST=ep-xxxx-pooler.<region>.aws.neon.tech
+   POSTGRES_PORT=5432
+   POSTGRES_DB=neondb
+   POSTGRES_USER=<neon-role>
+   POSTGRES_PASSWORD=<neon-password-min-16-chars>
+   POSTGRES_SSLMODE=require
+   POSTGRES_CONN_MAX_AGE=0
+   POSTGRES_CONN_HEALTH_CHECKS=true
+   POSTGRES_DISABLE_SERVER_SIDE_CURSORS=true
+   ```
+   - `POSTGRES_CONN_MAX_AGE=0` tránh giữ kết nối nhàn rỗi khi Neon kích hoạt scale-to-zero hoặc PgBouncer thu hồi slot.
+   - `POSTGRES_CONN_HEALTH_CHECKS=true` tự kiểm tra sức khỏe kết nối trước khi tái sử dụng (Django 5.2).
+   - `POSTGRES_DISABLE_SERVER_SIDE_CURSORS=true` ngăn lỗi `InvalidCursorName` trong chế độ transaction pooling của PgBouncer.
+3. **Kiểm tra sau khi deploy đợt nâng cấp (Navigation, Filter, Guides, Community)**:
+   - Xác minh migration mới của `partner` (`0002`), `inventory` (`0005`–`0006`) và `content` (`0005`) đã apply sạch (`python manage.py migrate --check`).
+   - Kiểm tra `GET /api/v1/tours/filter-options/`, `GET /api/v1/search/?q=da+lat`, `GET /api/v1/guides/` và `GET /api/v1/community/posts/` trả về `200 OK` với dữ liệu thật từ Neon (và ẩn dữ liệu demo khi `ALLOW_DEMO_DATA=false`).
+   - Kiểm tra độ ổn định kết nối và dung lượng bảng `community_post_images` (cân nhắc chuyển sang S3/R2 object storage khi lưu lượng ảnh cộng đồng tăng lớn).
+

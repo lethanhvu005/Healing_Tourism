@@ -88,6 +88,8 @@ DATABASES = {
         "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
         "CONN_MAX_AGE": int(os.environ.get("POSTGRES_CONN_MAX_AGE", "60")),
+        "CONN_HEALTH_CHECKS": os.environ.get("POSTGRES_CONN_HEALTH_CHECKS", "true").lower() == "true",
+        "DISABLE_SERVER_SIDE_CURSORS": os.environ.get("POSTGRES_DISABLE_SERVER_SIDE_CURSORS", "false").lower() == "true",
         "OPTIONS": {
             "connect_timeout": 5,
         },
@@ -160,6 +162,8 @@ REST_FRAMEWORK = {
         "auth_mfa": "10/min",
         "booking_hold": "15/min",
         "community_write": "10/min",
+        "community_interact": "60/min",
+        "global_search": "60/min",
     },
 }
 
@@ -174,6 +178,10 @@ SPECTACULAR_SETTINGS = {
         'TourStatus': 'apps.catalog.models.TourStatus.choices',
         'SettlementStatus': 'apps.partner.models.SettlementStatus.choices',
         'DepartureStatus': 'apps.inventory.models.DepartureStatus.choices',
+        'DepartureGuideRole': 'apps.inventory.models.DepartureGuideRole.choices',
+        'GuideVerificationStatus': 'apps.partner.models.GuideVerificationStatus.choices',
+        'PartnerVerificationStatus': 'apps.partner.models.PartnerVerificationStatus.choices',
+        'UserRole': 'apps.identity.models.UserRole.choices',
     },
     "OAS_VERSION": "3.1.0",
     "TITLE": "Healing Tourism Vietnam API",

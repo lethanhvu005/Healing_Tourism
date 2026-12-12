@@ -129,3 +129,240 @@ class Favorite(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["user", "tour"], name="uq_favorite_user_tour"),
         ]
+
+
+class CommunityPostStatus(models.TextChoices):
+    DRAFT = "DRAFT", "Draft"
+    PENDING = "PENDING", "Pending"
+    PUBLISHED = "PUBLISHED", "Published"
+    REJECTED = "REJECTED", "Rejected"
+    HIDDEN = "HIDDEN", "Hidden"
+    DELETED = "DELETED", "Deleted"
+
+
+class CommunityCommentStatus(models.TextChoices):
+    PUBLISHED = "PUBLISHED", "Published"
+    HIDDEN = "HIDDEN", "Hidden"
+    DELETED = "DELETED", "Deleted"
+
+
+class CommunityReportStatus(models.TextChoices):
+    OPEN = "OPEN", "Open"
+    RESOLVED = "RESOLVED", "Resolved"
+    DISMISSED = "DISMISSED", "Dismissed"
+
+
+class CommunityPost(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="community_posts",
+    )
+    title = models.CharField(max_length=220, blank=True, default="")
+    body = models.TextField()
+    topic = models.CharField(max_length=64, db_index=True, default="healing")
+    hashtags = models.JSONField(default=list, blank=True)
+    destination = models.ForeignKey(
+        "catalog.Destination",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="community_posts",
+    )
+    tour = models.ForeignKey(
+        "catalog.Tour",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="community_posts",
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=CommunityPostStatus.choices,
+        default=CommunityPostStatus.PENDING,
+        db_index=True,
+    )
+    moderation_reason = models.CharField(max_length=500, blank=True, default="")
+    moderated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    moderated_at = models.DateTimeField(null=True, blank=True)
+    likes_count = models.PositiveIntegerField(default=0)
+    comments_count = models.PositiveIntegerField(default=0)
+    bookmarks_count = models.PositiveIntegerField(default=0)
+    is_demo_data = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "community_posts"
+        ordering = ["-created_at", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.title or str(self.id)[:8]} ({self.status})"
+
+
+class CommunityPostImage(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    post = models.ForeignKey(CommunityPost, on_delete=models.CASCADE, related_name="images")
+    data = models.BinaryField()
+    content_type = models.CharField(max_length=64)
+    alt_text = models.CharField(max_length=255, blank=True, default="")
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "community_post_images"
+        ordering = ["sort_order", "created_at", "id"]
+
+
+class CommunityComment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    post = models.ForeignKey(CommunityPost, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="community_comments",
+    )
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="replies",
+    )
+    body = models.TextField(blank=True, default="")
+    status = models.CharField(
+        max_length=16,
+        choices=CommunityCommentStatus.choices,
+        default=CommunityCommentStatus.PUBLISHED,
+        db_index=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "community_comments"
+        ordering = ["created_at", "id"]
+
+
+class CommunityCommentImage(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    comment = models.ForeignKey(CommunityComment, on_delete=models.CASCADE, related_name="images")
+    data = models.BinaryField()
+    content_type = models.CharField(max_length=64)
+    alt_text = models.CharField(max_length=255, blank=True, default="")
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "community_comment_images"
+        ordering = ["sort_order", "created_at", "id"]
+
+
+class CommunityReaction(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    post = models.ForeignKey(CommunityPost, on_delete=models.CASCADE, related_name="reactions")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="community_reactions",
+    )
+    kind = models.CharField(max_length=16, default="LIKE")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "community_reactions"
+        constraints = [
+            models.UniqueConstraint(fields=["post", "user"], name="uq_community_reaction_post_user"),
+        ]
+
+
+class CommunityBookmark(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    post = models.ForeignKey(CommunityPost, on_delete=models.CASCADE, related_name="bookmarks")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="community_bookmarks",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "community_bookmarks"
+        constraints = [
+            models.UniqueConstraint(fields=["post", "user"], name="uq_community_bookmark_post_user"),
+        ]
+
+
+class CommunityReport(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    post = models.ForeignKey(
+        CommunityPost,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="reports",
+    )
+    comment = models.ForeignKey(
+        CommunityComment,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="reports",
+    )
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="community_reports",
+    )
+    reason = models.CharField(max_length=1000)
+    status = models.CharField(
+        max_length=16,
+        choices=CommunityReportStatus.choices,
+        default=CommunityReportStatus.OPEN,
+        db_index=True,
+    )
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    resolution_note = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "community_reports"
+        ordering = ["-created_at", "id"]
+
+
+class UserFollow(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    follower = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="following_relations",
+    )
+    following = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="follower_relations",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "user_follows"
+        constraints = [
+            models.UniqueConstraint(fields=["follower", "following"], name="uq_user_follow"),
+            models.CheckConstraint(
+                condition=~models.Q(follower=models.F("following")),
+                name="chk_user_follow_not_self",
+            ),
+        ]

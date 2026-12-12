@@ -109,6 +109,54 @@ class PackageQuota(models.Model):
             super().save(*args, **kwargs)
 
 
+class DepartureGuideRole(models.TextChoices):
+    LEAD = "LEAD", "Lead"
+    PRIMARY = "PRIMARY", "Primary"
+    ASSISTANT = "ASSISTANT", "Assistant"
+
+
+class DepartureGuideStatus(models.TextChoices):
+    ASSIGNED = "ASSIGNED", "Assigned"
+    CANCELLED = "CANCELLED", "Cancelled"
+
+
+class DepartureGuide(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    departure = models.ForeignKey(TourDeparture, on_delete=models.CASCADE, related_name="departure_guides")
+    guide = models.ForeignKey("partner.GuideProfile", on_delete=models.PROTECT, related_name="departure_assignments")
+    role = models.CharField(max_length=16, choices=DepartureGuideRole.choices, default=DepartureGuideRole.LEAD)
+    status = models.CharField(
+        max_length=16,
+        choices=DepartureGuideStatus.choices,
+        default=DepartureGuideStatus.ASSIGNED,
+        db_index=True,
+    )
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    notes = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "departure_guides"
+        ordering = ["created_at", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["departure", "guide"],
+                condition=models.Q(status="ASSIGNED"),
+                name="uq_active_departure_guide",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.departure_id} -> {self.guide_id} ({self.role}/{self.status})"
+
+
 class MaintenanceHeartbeat(models.Model):
     name = models.CharField(max_length=80, primary_key=True)
     last_started_at = models.DateTimeField(null=True)

@@ -1037,7 +1037,7 @@ paths:
         name: activity
         schema:
           type: string
-          maxLength: 200
+          maxLength: 500
       - in: query
         name: age
         schema:
@@ -1057,9 +1057,14 @@ paths:
         name: departureCity
         schema:
           type: string
-          maxLength: 100
+          maxLength: 500
       - in: query
         name: destination
+        schema:
+          type: string
+          maxLength: 500
+      - in: query
+        name: durationBucket
         schema:
           type: string
           maxLength: 200
@@ -1076,16 +1081,13 @@ paths:
       - in: query
         name: fitnessLevel
         schema:
-          enum:
-          - EASY
-          - MODERATE
-          - CHALLENGING
           type: string
-          minLength: 1
-        description: |-
-          * `EASY` - EASY
-          * `MODERATE` - MODERATE
-          * `CHALLENGING` - CHALLENGING
+          maxLength: 200
+      - in: query
+        name: guide
+        schema:
+          type: string
+          maxLength: 500
       - in: query
         name: maxPriceVnd
         schema:
@@ -1122,7 +1124,7 @@ paths:
         name: province
         schema:
           type: string
-          maxLength: 100
+          maxLength: 500
       - in: query
         name: q
         schema:
@@ -1221,6 +1223,758 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RelatedToursResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/catalog/tours/filter-options/:
+    get:
+      operationId: catalog_tours_filter_options_retrieve
+      description: Real PostgreSQL-backed filter facets for tour discovery.
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TourFilterOptionsResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/comment-images/{image_id}/:
+    get:
+      operationId: community_comment_image_read
+      parameters:
+      - in: path
+        name: image_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/comments/{comment_id}/:
+    patch:
+      operationId: community_comments_partial_update
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCommunityCommentInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCommunityCommentInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCommunityCommentInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityItemEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: community_comments_destroy
+      parameters:
+      - in: path
+        name: comment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityItemEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/images/{image_id}/:
+    get:
+      operationId: community_images_retrieve
+      parameters:
+      - in: path
+        name: image_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/moderation/posts/:
+    get:
+      operationId: community_moderation_posts_retrieve
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityPagedResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/moderation/posts/{post_id}/action/:
+    post:
+      operationId: community_moderation_posts_action_create
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModerationActionInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModerationActionInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModerationActionInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityItemEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/moderation/reports/:
+    get:
+      operationId: community_moderation_reports_retrieve
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityPagedResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/moderation/reports/{report_id}/resolve/:
+    post:
+      operationId: community_moderation_reports_resolve_create
+      parameters:
+      - in: path
+        name: report_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModerationResolveInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ModerationResolveInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ModerationResolveInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityItemEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/posts/:
+    get:
+      operationId: community_posts_list
+      parameters:
+      - in: query
+        name: bookmarked
+        schema:
+          type: boolean
+      - in: query
+        name: mine
+        schema:
+          type: boolean
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: tab
+        schema:
+          type: string
+      - in: query
+        name: topic
+        schema:
+          type: string
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityPagedResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: community_posts_create
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityPostInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommunityPostInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommunityPostInputRequest'
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityItemEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/posts/{post_id}/:
+    get:
+      operationId: community_posts_detail
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityItemEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      operationId: community_posts_partial_update
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCommunityPostInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCommunityPostInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCommunityPostInputRequest'
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityItemEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: community_posts_destroy
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityItemEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/posts/{post_id}/bookmarks/:
+    post:
+      operationId: community_posts_bookmarks_create
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityBookmarkResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: community_posts_bookmarks_destroy
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityBookmarkResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/posts/{post_id}/comments/:
+    get:
+      operationId: community_posts_comments_retrieve
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityPagedResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: community_posts_comments_create
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityCommentInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommunityCommentInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommunityCommentInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityItemEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/posts/{post_id}/reactions/:
+    post:
+      operationId: community_posts_reactions_create
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityReactionInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommunityReactionInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommunityReactionInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityReactionResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: community_posts_reactions_destroy
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityReactionResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/posts/{post_id}/reports/:
+    post:
+      operationId: community_posts_reports_create
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityReportInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommunityReportInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommunityReportInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityItemEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/community/users/{user_id}/follow/:
+    post:
+      operationId: community_users_follow_create
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityFollowResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: community_users_follow_destroy
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - community
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommunityFollowResponse'
           description: ''
         default:
           description: Validation, authentication, permission, conflict, throttling
@@ -1894,6 +2648,546 @@ paths:
               schema:
                 $ref: '#/components/schemas/SupportTicketResponse'
           description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/departures/{departure_id}/guides/:
+    get:
+      operationId: departure_guides_list
+      parameters:
+      - in: path
+        name: departure_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - departures
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepartureGuidesResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/departures/{departure_id}/guides/{assignment_id}/:
+    delete:
+      operationId: departure_guides_unassign
+      parameters:
+      - in: path
+        name: assignment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: departure_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - departures
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuideStatusEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/departures/{departure_id}/guides/assign/:
+    post:
+      operationId: departures_guides_assign_create
+      parameters:
+      - in: path
+        name: departure_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - departures
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartureGuideAssignRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DepartureGuideAssignRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DepartureGuideAssignRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepartureGuideAssignEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/guides/:
+    get:
+      operationId: guides_list
+      parameters:
+      - in: query
+        name: activeOnly
+        schema:
+          type: boolean
+      - in: query
+        name: language
+        schema:
+          type: string
+      - in: query
+        name: minRating
+        schema:
+          type: number
+          format: double
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: region
+        schema:
+          type: string
+      - in: query
+        name: specialty
+        schema:
+          type: string
+      - in: query
+        name: tourType
+        schema:
+          type: string
+      tags:
+      - guides
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuideListResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/guides/{slug}/:
+    get:
+      operationId: guides_detail
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - guides
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuideDetailEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/guides/{slug}/tours/:
+    get:
+      operationId: guides_tours_list
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - guides
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuideListResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/guides/images/{image_id}/:
+    get:
+      operationId: guide_photo_read
+      parameters:
+      - in: path
+        name: image_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - guides
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/guides/manage/:
+    get:
+      operationId: guides_manage_list
+      tags:
+      - guides
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuideListResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: guides_manage_create
+      tags:
+      - guides
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuideManageInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuideManageInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuideManageInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuideDetailEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/guides/manage/{guide_id}/:
+    patch:
+      operationId: guides_manage_partial_update
+      parameters:
+      - in: path
+        name: guide_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - guides
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGuideManageInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGuideManageInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGuideManageInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuideDetailEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: guides_manage_deactivate
+      parameters:
+      - in: path
+        name: guide_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - guides
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuideStatusEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/guides/manage/{guide_id}/account/:
+    post:
+      operationId: guide_account_link
+      parameters:
+      - in: path
+        name: guide_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - guides
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkAccountInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinkAccountInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinkAccountInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/guides/me/:
+    get:
+      operationId: guide_self_read
+      tags:
+      - guides
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnGuideResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: guide_self_create
+      tags:
+      - guides
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnGuideInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OwnGuideInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OwnGuideInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnGuideResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      operationId: guide_self_update
+      tags:
+      - guides
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOwnGuideInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOwnGuideInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOwnGuideInputRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnGuideResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/guides/me/images/:
+    post:
+      operationId: guide_self_image_upload
+      tags:
+      - guides
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuidePhotoInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuideStoredImageResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/guides/me/images/{image_id}/:
+    delete:
+      operationId: guide_self_image_delete
+      parameters:
+      - in: path
+        name: image_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - guides
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
         default:
           description: Validation, authentication, permission, conflict, throttling
             or server error. See status/code.
@@ -3571,6 +4865,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /api/v1/search/:
+    get:
+      operationId: search_retrieve
+      description: Unified public search across Tours, Destinations, Guides, and Community
+        Posts.
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - search
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GlobalSearchResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/tours/filter-options/:
+    get:
+      operationId: tours_filter_options_retrieve
+      description: Real PostgreSQL-backed filter facets for tour discovery.
+      tags:
+      - tours
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TourFilterOptionsResponse'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/health/:
     get:
       operationId: health
@@ -3897,6 +5247,16 @@ components:
       - name
       - slug
       - tours
+    AdminPartnerVerifyRequestVerificationStatusEnum:
+      enum:
+      - PENDING
+      - VERIFIED
+      - SUSPENDED
+      type: string
+      description: |-
+        * `PENDING` - PENDING
+        * `VERIFIED` - VERIFIED
+        * `SUSPENDED` - SUSPENDED
     AdminSettlementActionRequestActionEnum:
       enum:
       - APPROVE
@@ -4389,6 +5749,134 @@ components:
       - refundPercent
       - refundReviewRequired
       - status
+    CommunityBookmarkResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: {}
+        bookmarked:
+          type: boolean
+        bookmarksCount:
+          type: integer
+      required:
+      - bookmarked
+      - bookmarksCount
+      - data
+    CommunityCommentInputRequest:
+      type: object
+      properties:
+        body:
+          type: string
+        parentId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - body
+    CommunityFollowResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: {}
+        following:
+          type: boolean
+      required:
+      - data
+      - following
+    CommunityItemEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: {}
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+      required:
+      - data
+    CommunityPagedResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        results:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
+    CommunityPostInputRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+        topic:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        destinationId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        tourId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    CommunityReactionInputRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+    CommunityReactionResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: {}
+        liked:
+          type: boolean
+        likesCount:
+          type: integer
+      required:
+      - data
+      - liked
+      - likesCount
+    CommunityReportInputRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+        commentId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - reason
     ContentBlock:
       type: object
       properties:
@@ -4611,6 +6099,74 @@ components:
           minLength: 1
       required:
       - currentPassword
+    DepartureGuideAssignEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: {}
+        assignmentId:
+          type: string
+          format: uuid
+        departureId:
+          type: string
+          format: uuid
+        role:
+          type: string
+        status:
+          type: string
+      required:
+      - assignmentId
+      - data
+      - departureId
+      - role
+      - status
+    DepartureGuideAssignRequest:
+      type: object
+      properties:
+        guideId:
+          type: string
+          format: uuid
+        guide_id:
+          type: string
+          format: uuid
+        role:
+          allOf:
+          - $ref: '#/components/schemas/DepartureGuideRole'
+          default: LEAD
+        notes:
+          type: string
+          default: ''
+          maxLength: 1000
+    DepartureGuideRole:
+      enum:
+      - LEAD
+      - PRIMARY
+      - ASSISTANT
+      type: string
+      description: |-
+        * `LEAD` - Lead
+        * `PRIMARY` - Primary
+        * `ASSISTANT` - Assistant
+    DepartureGuidesResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        results:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        count:
+          type: integer
+      required:
+      - count
+      - data
+      - results
     DepartureStatus:
       enum:
       - DRAFT
@@ -5143,6 +6699,41 @@ components:
         * `EASY` - EASY
         * `MODERATE` - MODERATE
         * `CHALLENGING` - CHALLENGING
+    GlobalSearchResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: {}
+        query:
+          type: string
+        tours:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        destinations:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        guides:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        communityPosts:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - communityPosts
+      - data
+      - destinations
+      - guides
+      - query
+      - tours
     GuestInputRequest:
       type: object
       properties:
@@ -5168,6 +6759,225 @@ components:
       required:
       - age
       - fullName
+    GuideDetailEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: {}
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+      required:
+      - data
+      - id
+      - slug
+    GuideListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        results:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        count:
+          type: integer
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - count
+      - data
+      - meta
+      - results
+    GuideManageInputRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 200
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        title:
+          type: string
+          maxLength: 200
+        shortBio:
+          type: string
+          maxLength: 500
+        short_bio:
+          type: string
+          maxLength: 500
+        bio:
+          type: string
+          maxLength: 10000
+        avatarUrl:
+          type: string
+          maxLength: 500
+        avatar_url:
+          type: string
+          maxLength: 500
+        coverImageUrl:
+          type: string
+          maxLength: 500
+        cover_image_url:
+          type: string
+          maxLength: 500
+        operatingRegions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+        operating_regions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+        languages:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+        experienceYears:
+          type: integer
+          maximum: 80
+          minimum: 0
+        experience_years:
+          type: integer
+          maximum: 80
+          minimum: 0
+        skills:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+        galleryUrls:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
+        gallery_urls:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
+        specialtySlugs:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+            pattern: ^[-a-zA-Z0-9_]+$
+        specialties:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+        verificationStatus:
+          $ref: '#/components/schemas/GuideVerificationStatus'
+        verification_status:
+          $ref: '#/components/schemas/GuideVerificationStatus'
+        isActive:
+          type: boolean
+        is_active:
+          type: boolean
+        privatePhone:
+          type: string
+          maxLength: 40
+        private_phone:
+          type: string
+          maxLength: 40
+        privateIdNumber:
+          type: string
+          maxLength: 64
+        private_id_number:
+          type: string
+          maxLength: 64
+        partnerId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        certifications:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+    GuidePhotoInputRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+      required:
+      - image
+      - kind
+    GuideStatusEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: {}
+        status:
+          type: string
+      required:
+      - data
+      - status
+    GuideStoredImage:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        kind:
+          type: string
+      required:
+      - id
+      - kind
+      - url
+    GuideStoredImageResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/GuideStoredImage'
+      required:
+      - data
+    GuideVerificationStatus:
+      enum:
+      - UNVERIFIED
+      - VERIFIED
+      - SUSPENDED
+      type: string
+      description: |-
+        * `UNVERIFIED` - Unverified
+        * `VERIFIED` - Verified
+        * `SUSPENDED` - Suspended
     HomeOverviewData:
       type: object
       properties:
@@ -5333,6 +7143,26 @@ components:
       - merchant_id
       - payment_code
       - provider_txn_ref
+    KindEnum:
+      enum:
+      - AVATAR
+      - COVER
+      - GALLERY
+      type: string
+      description: |-
+        * `AVATAR` - AVATAR
+        * `COVER` - COVER
+        * `GALLERY` - GALLERY
+    LinkAccountInputRequest:
+      type: object
+      properties:
+        userId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - userId
     LoginEnvelope:
       type: object
       properties:
@@ -5345,7 +7175,7 @@ components:
           format: email
           maxLength: 255
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/UserRole'
         mfa_enabled:
           type: boolean
         is_deleted:
@@ -5451,6 +7281,22 @@ components:
           maxLength: 6
       required:
       - code
+    ModerationActionInputRequest:
+      type: object
+      properties:
+        action:
+          type: string
+        reason:
+          type: string
+      required:
+      - action
+    ModerationResolveInputRequest:
+      type: object
+      properties:
+        status:
+          type: string
+        resolutionNote:
+          type: string
     MyBookingsResponse:
       type: object
       properties:
@@ -5750,6 +7596,134 @@ components:
         * `SUCCEEDED` - SUCCEEDED
         * `FAILED` - FAILED
         * `MISMATCH` - MISMATCH
+    OwnGuideData:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        fullName:
+          type: string
+        title:
+          type: string
+        shortBio:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        coverImageUrl:
+          type: string
+        languages:
+          type: array
+          items:
+            type: string
+        operatingRegions:
+          type: array
+          items:
+            type: string
+        skills:
+          type: array
+          items:
+            type: string
+        specialties:
+          type: array
+          items:
+            type: string
+        experienceYears:
+          type: integer
+        verificationStatus:
+          type: string
+        isActive:
+          type: boolean
+        canEdit:
+          type: boolean
+        galleryUrls:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuideStoredImage'
+      required:
+      - avatarUrl
+      - bio
+      - canEdit
+      - coverImageUrl
+      - experienceYears
+      - fullName
+      - galleryUrls
+      - id
+      - images
+      - isActive
+      - languages
+      - operatingRegions
+      - shortBio
+      - skills
+      - slug
+      - specialties
+      - title
+      - verificationStatus
+    OwnGuideInputRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+        title:
+          type: string
+          maxLength: 200
+        shortBio:
+          type: string
+          maxLength: 500
+        bio:
+          type: string
+          maxLength: 10000
+        languages:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          maxItems: 20
+        operatingRegions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+          maxItems: 30
+        skills:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+          maxItems: 30
+        specialties:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+          maxItems: 20
+        experienceYears:
+          type: integer
+          maximum: 80
+          minimum: 0
+    OwnGuideResponse:
+      type: object
+      properties:
+        data:
+          oneOf:
+          - $ref: '#/components/schemas/OwnGuideData'
+          - type: 'null'
+      required:
+      - data
     PageMeta:
       type: object
       properties:
@@ -5978,7 +7952,7 @@ components:
           readOnly: true
         verification_status:
           allOf:
-          - $ref: '#/components/schemas/VerificationStatusEnum'
+          - $ref: '#/components/schemas/PartnerVerificationStatus'
           readOnly: true
         verificationStatus:
           type: string
@@ -6214,7 +8188,7 @@ components:
           readOnly: true
         verification_status:
           allOf:
-          - $ref: '#/components/schemas/VerificationStatusEnum'
+          - $ref: '#/components/schemas/PartnerVerificationStatus'
           readOnly: true
         verificationStatus:
           type: string
@@ -6567,6 +8541,16 @@ components:
       - basePriceVnd
       - destinationId
       - title
+    PartnerVerificationStatus:
+      enum:
+      - PENDING
+      - VERIFIED
+      - SUSPENDED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `VERIFIED` - Verified
+        * `SUSPENDED` - Suspended
     PasswordRequestRequest:
       type: object
       properties:
@@ -6587,7 +8571,7 @@ components:
       type: object
       properties:
         verificationStatus:
-          $ref: '#/components/schemas/VerificationStatusEnum'
+          $ref: '#/components/schemas/AdminPartnerVerifyRequestVerificationStatusEnum'
         reason:
           type: string
           default: ''
@@ -6626,6 +8610,41 @@ components:
           maxLength: 255
         status:
           $ref: '#/components/schemas/TourStatus'
+    PatchedCommunityCommentInputRequest:
+      type: object
+      properties:
+        body:
+          type: string
+        parentId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    PatchedCommunityPostInputRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+        topic:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        destinationId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        tourId:
+          type:
+          - string
+          - 'null'
+          format: uuid
     PatchedCustomerAccessRequest:
       type: object
       properties:
@@ -6633,6 +8652,183 @@ components:
           type: boolean
         expectedActive:
           type: boolean
+    PatchedGuideManageInputRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          oneOf:
+          - type: string
+            maxLength: 200
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
+        title:
+          type: string
+          maxLength: 200
+        shortBio:
+          type: string
+          maxLength: 500
+        short_bio:
+          type: string
+          maxLength: 500
+        bio:
+          type: string
+          maxLength: 10000
+        avatarUrl:
+          type: string
+          maxLength: 500
+        avatar_url:
+          type: string
+          maxLength: 500
+        coverImageUrl:
+          type: string
+          maxLength: 500
+        cover_image_url:
+          type: string
+          maxLength: 500
+        operatingRegions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+        operating_regions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+        languages:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+        experienceYears:
+          type: integer
+          maximum: 80
+          minimum: 0
+        experience_years:
+          type: integer
+          maximum: 80
+          minimum: 0
+        skills:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+        galleryUrls:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
+        gallery_urls:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
+        specialtySlugs:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+            pattern: ^[-a-zA-Z0-9_]+$
+        specialties:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+        verificationStatus:
+          $ref: '#/components/schemas/GuideVerificationStatus'
+        verification_status:
+          $ref: '#/components/schemas/GuideVerificationStatus'
+        isActive:
+          type: boolean
+        is_active:
+          type: boolean
+        privatePhone:
+          type: string
+          maxLength: 40
+        private_phone:
+          type: string
+          maxLength: 40
+        privateIdNumber:
+          type: string
+          maxLength: 64
+        private_id_number:
+          type: string
+          maxLength: 64
+        partnerId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        certifications:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+    PatchedOwnGuideInputRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+        title:
+          type: string
+          maxLength: 200
+        shortBio:
+          type: string
+          maxLength: 500
+        bio:
+          type: string
+          maxLength: 10000
+        languages:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          maxItems: 20
+        operatingRegions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+          maxItems: 30
+        skills:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+          maxItems: 30
+        specialties:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+          maxItems: 20
+        experienceYears:
+          type: integer
+          maximum: 80
+          minimum: 0
     PatchedPartnerDepartureUpdateRequestRequest:
       type: object
       properties:
@@ -7567,22 +9763,6 @@ components:
       - data
       - meta
       - results
-    RoleEnum:
-      enum:
-      - GUEST
-      - CUSTOMER
-      - PARTNER
-      - STAFF
-      - ADMIN
-      - SUPER_ADMIN
-      type: string
-      description: |-
-        * `GUEST` - Guest
-        * `CUSTOMER` - Customer
-        * `PARTNER` - Partner
-        * `STAFF` - Staff
-        * `ADMIN` - Admin
-        * `SUPER_ADMIN` - Super Admin
     SafetyRequirement:
       type: object
       properties:
@@ -7878,7 +10058,14 @@ components:
           - 'null'
           format: date-time
           readOnly: true
+        assignedGuides:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
       required:
+      - assignedGuides
       - bookingCutoffAt
       - departureId
       - endDate
@@ -7987,6 +10174,12 @@ components:
           - $ref: '#/components/schemas/NextOpenDeparture'
           - type: 'null'
           readOnly: true
+        assignedGuides:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
         description:
           type: string
         max_group_size:
@@ -8046,6 +10239,7 @@ components:
           readOnly: true
       required:
       - activities
+      - assignedGuides
       - basePriceVnd
       - base_price_vnd
       - coverImage
@@ -8170,6 +10364,12 @@ components:
           - $ref: '#/components/schemas/NextOpenDeparture'
           - type: 'null'
           readOnly: true
+        assignedGuides:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
         description:
           type: string
         max_group_size:
@@ -8231,6 +10431,7 @@ components:
           $ref: '#/components/schemas/TourDetail'
       required:
       - activities
+      - assignedGuides
       - basePriceVnd
       - base_price_vnd
       - coverImage
@@ -8254,6 +10455,66 @@ components:
       - title
       - verifiedRatingAvg
       - verifiedReviewCount
+    TourFilterOptionsResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties: {}
+        provinces:
+          type: array
+          items:
+            type: string
+        destinations:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        departureCities:
+          type: array
+          items:
+            type: string
+        activities:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        guides:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        fitnessLevels:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        priceRanges:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        minPriceVnd:
+          type: integer
+        maxPriceVnd:
+          type: integer
+        durationOptions:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - activities
+      - data
+      - departureCities
+      - destinations
+      - durationOptions
+      - fitnessLevels
+      - guides
+      - maxPriceVnd
+      - minPriceVnd
+      - priceRanges
+      - provinces
     TourImage:
       type: object
       properties:
@@ -8448,8 +10709,15 @@ components:
           - $ref: '#/components/schemas/NextOpenDeparture'
           - type: 'null'
           readOnly: true
+        assignedGuides:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
       required:
       - activities
+      - assignedGuides
       - basePriceVnd
       - base_price_vnd
       - coverImage
@@ -8567,10 +10835,17 @@ components:
           - $ref: '#/components/schemas/NextOpenDeparture'
           - type: 'null'
           readOnly: true
+        assignedGuides:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
         data:
           $ref: '#/components/schemas/TourList'
       required:
       - activities
+      - assignedGuides
       - basePriceVnd
       - base_price_vnd
       - coverImage
@@ -8740,7 +11015,7 @@ components:
           format: email
           maxLength: 255
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/UserRole'
         mfa_enabled:
           type: boolean
         is_deleted:
@@ -8809,7 +11084,7 @@ components:
           format: email
           maxLength: 255
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/UserRole'
         mfa_enabled:
           type: boolean
         is_deleted:
@@ -8863,6 +11138,22 @@ components:
       - phone
       - profile
       - transactional_consent
+    UserRole:
+      enum:
+      - GUEST
+      - CUSTOMER
+      - PARTNER
+      - STAFF
+      - ADMIN
+      - SUPER_ADMIN
+      type: string
+      description: |-
+        * `GUEST` - Guest
+        * `CUSTOMER` - Customer
+        * `PARTNER` - Partner
+        * `STAFF` - Staff
+        * `ADMIN` - Admin
+        * `SUPER_ADMIN` - Super Admin
     VNPayIPNResponse:
       type: object
       properties:
@@ -8873,16 +11164,6 @@ components:
       required:
       - Message
       - RspCode
-    VerificationStatusEnum:
-      enum:
-      - PENDING
-      - VERIFIED
-      - SUSPENDED
-      type: string
-      description: |-
-        * `PENDING` - Pending
-        * `VERIFIED` - Verified
-        * `SUSPENDED` - Suspended
     WeatherCancelDepartureRequest:
       type: object
       properties:

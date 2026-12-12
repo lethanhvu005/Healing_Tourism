@@ -16,7 +16,10 @@ export default function LoginPage() {
   const [enrollment, setEnrollment] = useState('');
   const [mfaPending, setMfaPending] = useState(false);
   const rawNext = params.get('next') || '';
-  const next = rawNext.startsWith('/management') ? '/management' : rawNext.startsWith('/partner') ? '/partner' : '/';
+  const next =
+    rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.includes('\\')
+      ? rawNext
+      : '/';
 
   const mut = useMutation({
     mutationFn: () => loginUser(email, password),
@@ -78,7 +81,10 @@ export default function LoginPage() {
           {mut.isPending ? "Đang đăng nhập…" : "Đăng nhập"}
         </button>
       </form>
-      <Link to="/forgot-password">Quên mật khẩu?</Link>
+      <p style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+        <Link to="/forgot-password">Quên mật khẩu?</Link>
+        <Link to="/register">Chưa có tài khoản? Đăng ký ngay</Link>
+      </p>
       </>}
     </main>
   );

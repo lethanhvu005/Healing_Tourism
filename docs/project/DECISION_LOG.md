@@ -106,3 +106,16 @@
   - **Production Demo Guard**: Biến cấu hình `ALLOW_DEMO_DATA` mặc định là `False` trên `base.py` và `prod.py`; mọi API công khai lọc `is_demo_data=False` khi `ALLOW_DEMO_DATA=False`, và lệnh `python manage.py seed_demo` bị chặn hoàn toàn khi `DEBUG=False` và `ALLOW_DEMO_DATA=False`.
   - **Real Rating Origin**: `Tour.rating_avg` mặc định là `0.00` (`review_count=0`) và chỉ được tính lại từ bảng `reviews` thực tế qua `Tour.recalculate_rating()`.
   - **Definition of Done**: Mọi chức năng nghiệp vụ chỉ đạt `DONE` sau khi vượt qua kiểm chứng End-to-End Database-Driven trên PostgreSQL thực tế.
+
+
+---
+
+## ADR-010: Chính Sách Kiểm Duyệt Cộng Đồng & Quan Hệ Hướng Dẫn Viên (`Tour → Departure → DepartureGuide → GuideProfile`)
+
+- **Ngày**: 2026-12-03
+- **Trạng thái**: `PROPOSED_IMPLEMENTED` (Chính sách pre-moderation mặc định `PENDING` được đề xuất và ghi rõ chờ người dùng xác nhận nếu muốn đổi sang post-moderation)
+- **Bối cảnh**: Nâng cấp nền tảng với mục Trải nghiệm cộng đồng (`/experiences`), Hướng dẫn viên (`/guides`), bộ lọc đa tiêu chí `/tours` và tìm kiếm toàn hệ thống `/search`.
+- **Quyết định**:
+  1. **Quan hệ Hướng dẫn viên**: Gắn hướng dẫn viên theo lịch khởi hành (`Tour → TourDeparture → DepartureGuide → GuideProfile`) thay vì gắn cứng vào `Tour`, có ràng buộc `uq_active_departure_guide` và kiểm tra trùng khoảng ngày khởi hành trong transaction `select_for_update()`. Tách biệt hoàn toàn **Đơn vị tổ chức (`Partner`)** với **Người dẫn đoàn (`GuideProfile`)**, không bao giờ lộ số điện thoại/giấy tờ cá nhân hoặc chứng chỉ `is_public=False` qua API công khai.
+  2. **Kiểm duyệt Cộng đồng**: Áp dụng vòng đời `DRAFT → PENDING → PUBLISHED` (cùng `REJECTED`, `HIDDEN`, `DELETED`). Bài viết mới từ người dùng thường mặc định vào `PENDING` (duyệt trước) để tránh nội dung vi phạm/spam xuất hiện công khai ngay lập tức; tách biệt hoàn toàn với `Review` tour đã xác minh (yêu cầu booking `COMPLETED`).
+  3. **Tìm kiếm & Bộ lọc**: Thêm `/api/v1/tours/filter-options/` và `/api/v1/search/` trả 4 nhóm dữ liệu công khai (`tours`, `destinations`, `guides`, `communityPosts`) hoàn toàn từ PostgreSQL.

@@ -192,6 +192,7 @@ class TourListSerializer(serializers.ModelSerializer):
     safetySummary = serializers.SerializerMethodField()
     coverImage = serializers.SerializerMethodField()
     nextOpenDeparture = serializers.SerializerMethodField()
+    assignedGuides = serializers.SerializerMethodField()
 
     class Meta:
         model = Tour
@@ -225,6 +226,7 @@ class TourListSerializer(serializers.ModelSerializer):
             "safetySummary",
             "coverImage",
             "nextOpenDeparture",
+            "assignedGuides",
         ]
 
     @extend_schema_field(schema_fields.SafetySummary)
@@ -267,6 +269,51 @@ class TourListSerializer(serializers.ModelSerializer):
             "startDate": str(dep.start_date),
             "remainingSeats": dep.remaining_seats,
         }
+
+    @extend_schema_field(serializers.ListField(child=serializers.DictField()))
+    def get_assignedGuides(self, obj: Tour) -> list[dict[str, Any]]:
+        from django.conf import settings
+        from apps.inventory.models import DepartureGuide, DepartureGuideStatus
+        from apps.inventory.serializers import _serialize_departure_guide
+        from apps.inventory.services import bookable_departures
+        from apps.partner.models import GuideVerificationStatus
+
+        allow_demo = getattr(settings, "ALLOW_DEMO_DATA", False)
+        seen: set[str] = set()
+        guides: list[dict[str, Any]] = []
+
+        departures = getattr(obj, "_open_departures", None)
+        next_dep = next(iter(departures), None) if departures is not None else (
+            bookable_departures().filter(tour=obj).order_by("start_date", "pk").first()
+        )
+        if not next_dep:
+            return guides
+
+        dep_guides = getattr(next_dep, "_active_departure_guides", None)
+        if dep_guides is None:
+            qs = (
+                DepartureGuide.objects.filter(
+                    departure=next_dep,
+                    status=DepartureGuideStatus.ASSIGNED,
+                    guide__is_active=True,
+                )
+                .exclude(guide__verification_status=GuideVerificationStatus.SUSPENDED)
+                .select_related("guide")
+            )
+            if not allow_demo:
+                qs = qs.filter(guide__is_demo_data=False)
+            dep_guides = list(qs)
+
+        for a in dep_guides:
+            g = a.guide
+            gid = str(g.id)
+            if gid in seen or not g.is_active or g.verification_status == GuideVerificationStatus.SUSPENDED:
+                continue
+            if g.is_demo_data and not allow_demo:
+                continue
+            seen.add(gid)
+            guides.append(_serialize_departure_guide(a))
+        return guides
 
 
 class TourDetailSerializer(TourListSerializer):

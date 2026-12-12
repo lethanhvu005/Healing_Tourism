@@ -1,5 +1,6 @@
 from apps.catalog.safety import verify_destination, verify_safety, publish_tour
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 
 from django.conf import settings
@@ -19,9 +20,30 @@ from apps.catalog.models import (
     TourPackage,
     TourStatus,
 )
+from apps.content.models import (
+    CommunityComment,
+    CommunityCommentImage,
+    CommunityCommentStatus,
+    CommunityPost,
+    CommunityPostImage,
+    CommunityPostStatus,
+)
 from apps.identity.models import Profile, User, UserRole
-from apps.inventory.models import DepartureStatus, TourDeparture
-from apps.partner.models import Partner, PartnerVerificationStatus
+from apps.inventory.models import (
+    DepartureGuide,
+    DepartureGuideRole,
+    DepartureGuideStatus,
+    DepartureStatus,
+    TourDeparture,
+)
+from apps.partner.models import (
+    GuideCertification,
+    GuideProfile,
+    GuideSpecialty,
+    GuideVerificationStatus,
+    Partner,
+    PartnerVerificationStatus,
+)
 
 
 class Command(BaseCommand):
@@ -118,6 +140,7 @@ class Command(BaseCommand):
                 ("thien-ho-ba-be-2n1d", "ho-ba-be-bac-kan", "HT-BB06", "Hồ Ba Bể & Vườn Tĩnh Lặng 2N1Đ", "Thư giãn bên mặt hồ xanh ngọc, đi bộ nhẹ nhàng và nghỉ dưỡng nhà sàn.", 2, 1, 2750000, FitnessLevel.EASY, "/assets/dest-garden-bridge.jpg", "cozy-campsites"),
             ]
 
+            seeded_departures: list[tuple[str, Tour, TourDeparture]] = []
             for idx, (slug, dest_slug, code, title, summary, days, nights, price, fitness, img_url, primary_act_slug) in enumerate(tours_seed):
                 tour, _ = Tour.objects.update_or_create(
                     slug=slug,
@@ -180,7 +203,7 @@ class Command(BaseCommand):
                 tour.refresh_from_db()
                 publish_tour(tour, actor=verifier)
                 start = date.today() + timedelta(days=10 + idx * 3)
-                TourDeparture.objects.get_or_create(
+                dep, _ = TourDeparture.objects.get_or_create(
                     tour=tour,
                     start_date=start,
                     defaults={
@@ -191,5 +214,255 @@ class Command(BaseCommand):
                         "status": DepartureStatus.OPEN,
                     },
                 )
+                seeded_departures.append((slug, tour, dep))
 
-        self.stdout.write(self.style.SUCCESS("Seeded DEMO catalog data safely (is_demo_data=True)."))
+            # Seed DEMO GuideSpecialties, 3 GuideProfiles, Certifications & DepartureGuide assignments
+            specialties_seed = [
+                ("forest-bathing", "Tắm rừng (Shinrin-yoku)"),
+                ("mindfulness-meditation", "Thiền chánh niệm & Hơi thở"),
+                ("mountain-trekking", "Trekking địa hình an toàn"),
+                ("eco-wellness", "Sinh thái & Chữa lành tự nhiên"),
+            ]
+            spec_map: dict[str, GuideSpecialty] = {}
+            for sp_slug, sp_name in specialties_seed:
+                sp, _ = GuideSpecialty.objects.update_or_create(slug=sp_slug, defaults={"name": sp_name})
+                spec_map[sp_slug] = sp
+
+            guides_seed = [
+                (
+                    "nguyen-minh-an-demo",
+                    "Nguyễn Minh An",
+                    "Chuyên gia Tắm rừng & Thiền hành",
+                    "8 năm dẫn đoàn sinh thái tại Đà Lạt và Tây Nguyên, am hiểu liệu pháp rừng thông và sơ cứu dã ngoại.",
+                    "Nguyễn Minh An là hướng dẫn viên được cấp chứng chỉ sơ cứu Wilderness First Aid và dẫn đoàn chậm chánh niệm qua hơn 140 hành trình tại Lâm Đồng.",
+                    "/assets/dest-dalat-mist.jpg",
+                    ["Đà Lạt, Lâm Đồng", "Tây Nguyên"],
+                    ["Tiếng Việt", "English"],
+                    8,
+                    ["Sơ cứu dã ngoại", "Thiền hơi thở", "Nhận diện hệ thực vật"],
+                    ["forest-bathing", "mindfulness-meditation"],
+                    142,
+                    "4.92",
+                    48,
+                    "0909000111",
+                    "079090000111",
+                    [("Chứng chỉ Hướng dẫn viên Quốc tế", "Tổng cục Du lịch", 2019, True), ("Hồ sơ kiểm tra sức khỏe nội bộ", "Phòng khám Đa khoa", 2025, False)],
+                ),
+                (
+                    "tran-thao-vy-demo",
+                    "Trần Thảo Vy",
+                    "Hướng dẫn viên Sinh thái Biển & Rừng",
+                    "6 năm đồng hành các hành trình chữa lành ven biển Đà Nẵng, Quảng Ninh và Cúc Phương.",
+                    "Trần Thảo Vy chuyên thiết kế nhịp đi bộ phục hồi năng lượng kết hợp lắng nghe tự nhiên cho nhóm nhỏ và gia đình.",
+                    "/assets/dest-sontra-peninsula.jpg",
+                    ["Đà Nẵng", "Quảng Ninh", "Ninh Bình"],
+                    ["Tiếng Việt", "English", "Français"],
+                    6,
+                    ["Dẫn đoàn gia đình", "An toàn đường mòn ven biển", "Kể chuyện văn hóa địa phương"],
+                    ["eco-wellness", "mountain-trekking"],
+                    98,
+                    "4.88",
+                    35,
+                    "0909000222",
+                    "048092000222",
+                    [("Wilderness First Aid (WFA)", "Hội Chữ thập đỏ", 2022, True), ("Xác minh lý lịch tư pháp nội bộ", "Đối tác", 2025, False)],
+                ),
+                (
+                    "le-quoc-bao-demo",
+                    "Lê Quốc Bảo",
+                    "Trưởng đoàn Trekking & Cắm trại An toàn",
+                    "10 năm kinh nghiệm dẫn đoàn núi cao, cắm trại sinh thái không rác thải tại miền Bắc và Tây Nguyên.",
+                    "Lê Quốc Bảo đặt tiêu chuẩn an toàn thiết bị, dự báo thời tiết địa phương và bảo tồn thiên nhiên lên hàng đầu trong mọi chuyến đi.",
+                    "/assets/guide-featured-demo.jpg",
+                    "/assets/guides-hero-group-demo.jpg",
+                    ["Lâm Đồng", "Bắc Kạn", "Ninh Bình"],
+                    ["Tiếng Việt", "English"],
+                    10,
+                    ["Kỹ năng cắm trại Leave No Trace", "Định vị địa hình", "Quản trị rủi ro thời tiết"],
+                    ["mountain-trekking", "eco-wellness"],
+                    210,
+                    "4.95",
+                    64,
+                    "0909000333",
+                    "001086000333",
+                    [("Chứng chỉ Dẫn đoàn Trekking An toàn", "Hiệp hội Du lịch Mạo hiểm", 2020, True), ("Bản sao CCCD đối chiếu nội bộ", "Đối tác", 2025, False)],
+                ),
+            ]
+            seeded_guides: list[GuideProfile] = []
+            for row in guides_seed:
+                if len(row) == 18:
+                    (
+                        g_slug, full_name, title, short_bio, bio, avatar, cover_img, regions, langs, exp, skills,
+                        sp_slugs, trips_cnt, rating, rev_cnt, p_phone, p_id, certs,
+                    ) = row
+                else:
+                    (
+                        g_slug, full_name, title, short_bio, bio, avatar, regions, langs, exp, skills,
+                        sp_slugs, trips_cnt, rating, rev_cnt, p_phone, p_id, certs,
+                    ) = row
+                    cover_img = avatar
+                guide, _ = GuideProfile.objects.update_or_create(
+                    slug=g_slug,
+                    defaults={
+                        "partner": partner,
+                        "full_name": full_name,
+                        "title": title,
+                        "short_bio": short_bio,
+                        "bio": bio,
+                        "avatar_url": avatar,
+                        "cover_image_url": cover_img,
+                        "operating_regions": regions,
+                        "languages": langs,
+                        "experience_years": exp,
+                        "skills": skills,
+                        "completed_trips_count": trips_cnt,
+                        "rating_avg": rating,
+                        "review_count": rev_cnt,
+                        "verification_status": GuideVerificationStatus.VERIFIED,
+                        "is_active": True,
+                        "is_demo_data": True,
+                        "private_phone": p_phone,
+                        "private_id_number": p_id,
+                    },
+                )
+                guide.specialties.set([spec_map[s] for s in sp_slugs])
+                for c_name, c_issuer, c_year, c_pub in certs:
+                    GuideCertification.objects.update_or_create(
+                        guide=guide,
+                        name=c_name,
+                        defaults={"issuer": c_issuer, "issued_year": c_year, "is_public": c_pub},
+                    )
+                seeded_guides.append(guide)
+
+            # Assign demo guides to all open demo departures lacking an active assignment
+            all_open_demo_deps = list(
+                TourDeparture.objects.filter(
+                    tour__is_demo_data=True,
+                    status=DepartureStatus.OPEN,
+                ).order_by("start_date", "id")
+            )
+            for idx, dep in enumerate(all_open_demo_deps):
+                if not DepartureGuide.objects.filter(
+                    departure=dep, status=DepartureGuideStatus.ASSIGNED
+                ).exists():
+                    guide = seeded_guides[idx % len(seeded_guides)]
+                    DepartureGuide.objects.create(
+                        departure=dep,
+                        guide=guide,
+                        role=DepartureGuideRole.LEAD,
+                        status=DepartureGuideStatus.ASSIGNED,
+                        assigned_by=verifier,
+                        notes="Phân công mẫu cho lịch khởi hành DEMO.",
+                    )
+
+            # Seed 3 published DEMO CommunityPosts
+            demo_author, created_da = User.objects.get_or_create(
+                email="traveler.demo@demo.healingtourism.vn",
+                defaults={"role": UserRole.CUSTOMER, "is_active": True, "is_demo_data": True},
+            )
+            if created_da:
+                demo_author.set_unusable_password()
+                demo_author.save(update_fields=["password"])
+            Profile.objects.update_or_create(
+                user=demo_author,
+                defaults={"full_name": "Minh Khuê (Du khách Demo)"},
+            )
+
+            assets_dir = Path(__file__).resolve().parents[5] / "frontend" / "public" / "assets"
+            demo_posts_seed = [
+                (
+                    "Buổi sáng sương mù dịu nhẹ bên Hồ Tuyền Lâm",
+                    "Cảm giác bước đi chậm dưới tán rừng thông lúc 6 giờ sáng, nghe tiếng chim và hít thở không khí lạnh trong lành giúp mình thật sự buông bỏ căng thẳng sau nhiều tháng làm việc.",
+                    "healing",
+                    ["DaLat", "TamRung", "ChuaLanh"],
+                    "da-lat-ho-tuyen-lam",
+                    "tam-rung-ho-tuyen-lam-3n2d",
+                    18,
+                    [
+                        ("dest-dalat-mist.jpg", "Sương sớm trên rừng thông Hồ Tuyền Lâm"),
+                        ("dest-alpine-lake.jpg", "Mặt hồ tĩnh lặng buổi bình minh"),
+                    ],
+                ),
+                (
+                    "Một ngày đi bộ chậm qua rừng trúc Yên Tử",
+                    "Nhịp đi bộ vừa phải, hướng dẫn viên chia sẻ rất kỹ về cách giữ hơi thở đều và nghỉ ngơi đúng lúc. Rất phù hợp cho người mới bắt đầu hành trình chữa lành.",
+                    "mindfulness",
+                    ["YenTu", "ThienHanh", "RungTruc"],
+                    "rung-truc-yen-tu",
+                    "tam-rung-truc-yen-tu-2n1d",
+                    12,
+                    [
+                        ("dest-bamboo-forest.jpg", "Lối đi xuyên qua rừng trúc xanh mát"),
+                        ("dest-emerald-falls.jpg", "Dòng suối trong lành ven đường mòn"),
+                    ],
+                ),
+                (
+                    "Đón bình minh không tín hiệu điện thoại tại Thảo Nguyên Tà Năng",
+                    "Tạm rời màn hình suốt 48 giờ, ngồi nhâm nhi trà nóng trước nhà gỗ nhìn mây trôi qua thung lũng là trải nghiệm đáng nhớ nhất năm nay của mình.",
+                    "camping",
+                    ["TaNang", "CamTraiSinhThai", "DigitalDetox"],
+                    "thao-nguyen-ta-nang",
+                    "cam-trai-thao-nguyen-ta-nang-2n1d",
+                    24,
+                    [
+                        ("dest-meadow-cabin.jpg", "Nhà gỗ giữa thảo nguyên Tà Năng buổi sáng"),
+                        ("dest-coastal-sunset.jpg", "Ánh nắng chiều trên cung đường chữa lành"),
+                    ],
+                ),
+            ]
+            seeded_posts: list[CommunityPost] = []
+            for p_title, p_body, p_topic, p_tags, d_slug, t_slug, p_likes, p_images in demo_posts_seed:
+                post_obj, _ = CommunityPost.objects.update_or_create(
+                    author=demo_author,
+                    title=p_title,
+                    defaults={
+                        "body": p_body,
+                        "topic": p_topic,
+                        "hashtags": p_tags,
+                        "destination": dest_map.get(d_slug),
+                        "tour": Tour.objects.filter(slug=t_slug).first(),
+                        "status": CommunityPostStatus.PUBLISHED,
+                        "likes_count": p_likes,
+                        "is_demo_data": True,
+                    },
+                )
+                if not post_obj.images.exists():
+                    for sort_idx, (fname, alt_text) in enumerate(p_images):
+                        fpath = assets_dir / fname
+                        if fpath.is_file():
+                            CommunityPostImage.objects.create(
+                                post=post_obj,
+                                data=fpath.read_bytes(),
+                                content_type="image/jpeg",
+                                alt_text=alt_text,
+                                sort_order=sort_idx,
+                            )
+                seeded_posts.append(post_obj)
+
+            # Seed 1 sample comment with an attached photo on the first demo post (idempotent)
+            if seeded_posts:
+                first_post = seeded_posts[0]
+                sample_comment, _ = CommunityComment.objects.get_or_create(
+                    post=first_post,
+                    author=partner_user,
+                    body="Góc rừng thông lúc sáng sớm đẹp quá! Mình cũng vừa ghé cây cầu gỗ gần đó tuần trước.",
+                    defaults={"status": CommunityCommentStatus.PUBLISHED},
+                )
+                if not sample_comment.images.exists():
+                    comment_img_path = assets_dir / "dest-garden-bridge.jpg"
+                    if comment_img_path.is_file():
+                        CommunityCommentImage.objects.create(
+                            comment=sample_comment,
+                            data=comment_img_path.read_bytes(),
+                            content_type="image/jpeg",
+                            alt_text="Góc cầu gỗ giữa vườn sinh thái Đà Lạt",
+                            sort_order=0,
+                        )
+                published_cmt_count = CommunityComment.objects.filter(
+                    post=first_post, status=CommunityCommentStatus.PUBLISHED
+                ).count()
+                if first_post.comments_count != published_cmt_count:
+                    first_post.comments_count = published_cmt_count
+                    first_post.save(update_fields=["comments_count"])
+
+        self.stdout.write(self.style.SUCCESS("Seeded DEMO catalog, guides, and community data safely (is_demo_data=True)."))

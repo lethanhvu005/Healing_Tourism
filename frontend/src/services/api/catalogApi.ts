@@ -43,6 +43,20 @@ export interface TourPackage {
   is_active?: boolean;
 }
 
+export interface AssignedGuideSummary {
+  id: string;
+  slug: string;
+  fullName: string;
+  title?: string;
+  avatarUrl?: string;
+  role?: string;
+  experienceYears?: number;
+  specialties?: string[];
+  verificationStatus?: string;
+  isVerified?: boolean;
+  assignmentId?: string;
+}
+
 export interface TourDeparture {
   departureId: string;
   startDate: string;
@@ -50,6 +64,7 @@ export interface TourDeparture {
   status: string;
   remainingSeats: number;
   bookingCutoffAt?: string | null;
+  assignedGuides?: AssignedGuideSummary[];
 }
 
 export interface TourItinerary {
@@ -102,6 +117,8 @@ export interface Tour {
     medicalDisclaimer?: string;
   } | null;
   nextOpenDeparture?: { id?: string; departureId?: string; startDate: string; endDate?: string; remainingSeats: number } | null;
+  assignedGuides?: AssignedGuideSummary[];
+  isFeatured?: boolean;
   isDemoData?: boolean;
 }
 
@@ -119,15 +136,29 @@ export async function fetchHomeOverview(signal?: AbortSignal): Promise<HomeOverv
   return result.data;
 }
 
+export interface TourFilterOptions {
+  provinces: string[];
+  destinations: Array<{ id: string; slug: string; name: string; province: string }>;
+  departureCities: string[];
+  activities: Array<{ id: string; slug: string; name: string }>;
+  guides: Array<{ id: string; slug: string; fullName: string; title?: string; avatarUrl?: string }>;
+  fitnessLevels: Array<{ value: string; label: string }>;
+  priceRanges: Array<{ key: string; label: string; minPriceVnd?: number | null; maxPriceVnd?: number | null }>;
+  durationOptions: Array<{ key: string; label: string }>;
+}
+
 export interface TourQueryParams {
   province?: string;
   departureCity?: string;
   date?: string;
   durationDays?: string;
+  durationBucket?: string;
   age?: string;
   rating?: string;
   availableOnly?: string;
   minSeats?: string;
+  guide?: string;
+  featured?: string;
   q?: string;
   destination?: string;
   activity?: string;
@@ -187,7 +218,7 @@ export async function fetchToursPage(params: TourQueryParams = {}, signal?: Abor
   if (params.fitnessLevel) sp.set("fitnessLevel", params.fitnessLevel);
   if (params.minPriceVnd) sp.set("minPriceVnd", params.minPriceVnd);
   if (params.maxPriceVnd) sp.set("maxPriceVnd", params.maxPriceVnd);
-  for (const key of ['province', 'departureCity', 'date', 'durationDays', 'age', 'rating', 'availableOnly', 'minSeats'] as const) {
+  for (const key of ['province', 'departureCity', 'date', 'durationDays', 'durationBucket', 'age', 'rating', 'availableOnly', 'minSeats', 'guide', 'featured'] as const) {
     if (params[key]) sp.set(key, params[key]!);
   }
   if (params.sort) sp.set("sort", params.sort);
@@ -272,4 +303,50 @@ export async function fetchActivity(slug: string, signal?: AbortSignal): Promise
 export async function fetchRelatedTours(slug: string, signal?: AbortSignal): Promise<Tour[]> {
   const result = await request<ApiEnvelope<Tour[]>>(`/catalog/tours/${encodeURIComponent(slug)}/related/`, signal);
   return result.data ?? [];
+}
+
+function extractStringList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      if (typeof item === "string") return item;
+      if (item && typeof item === "object") {
+        const rec = item as { value?: unknown; label?: unknown; name?: unknown };
+        const candidate = rec.value ?? rec.label ?? rec.name;
+        return typeof candidate === "string" ? candidate : "";
+      }
+      return "";
+    })
+    .filter(Boolean);
+}
+
+export async function fetchTourFilterOptions(signal?: AbortSignal): Promise<TourFilterOptions> {
+  const result = await request<ApiEnvelope<Record<string, unknown>> & Record<string, unknown>>("/tours/filter-options/", signal);
+  const payload = (result.data && typeof result.data === "object" ? result.data : result) as Record<string, unknown>;
+  const rawPrices = Array.isArray(payload.priceRanges) ? payload.priceRanges : [];
+  const rawDurations = Array.isArray(payload.durationOptions) ? payload.durationOptions : [];
+  return {
+    provinces: extractStringList(payload.provinces),
+    destinations: Array.isArray(payload.destinations) ? (payload.destinations as TourFilterOptions["destinations"]) : [],
+    departureCities: extractStringList(payload.departureCities),
+    activities: Array.isArray(payload.activities) ? (payload.activities as TourFilterOptions["activities"]) : [],
+    guides: Array.isArray(payload.guides) ? (payload.guides as TourFilterOptions["guides"]) : [],
+    fitnessLevels: Array.isArray(payload.fitnessLevels) ? (payload.fitnessLevels as TourFilterOptions["fitnessLevels"]) : [],
+    priceRanges: rawPrices.map((r) => {
+      const rec = r as { key?: string; id?: string; label?: string; minPriceVnd?: number | null; maxPriceVnd?: number | null };
+      return {
+        key: rec.key || rec.id || "",
+        label: rec.label || "",
+        minPriceVnd: rec.minPriceVnd ?? null,
+        maxPriceVnd: rec.maxPriceVnd ?? null,
+      };
+    }),
+    durationOptions: rawDurations.map((d) => {
+      const rec = d as { key?: string; value?: string; label?: string };
+      return {
+        key: rec.key || rec.value || "",
+        label: rec.label || "",
+      };
+    }),
+  };
 }

@@ -922,3 +922,61 @@ Tuân thủ **Rule `05-ui-ux-accessibility.md`** (*"Structured data chỉ phản
 | **5. Ma trận 10 Trạng thái UI & User Flows** | Phần 5: Đầy đủ 10 trạng thái (`Loading Skeleton`, `Empty State` `TC-01`, `Error/Retry`, `Offline` `TC-13`, `Sold Out` `TC-02/03`, `Hold Expired` `TC-08`, `Ineligible Guest` `TC-15`, `403` `TC-11/12`, `404`, `500`) + Sơ đồ Mermaid User Flow đầu-cuối. | **ĐẠT (PASS)** |
 | **6. Responsive 5 Breakpoints, CWV & Technical SEO** | Phần 6: Ma trận 5 breakpoints (`360px`, `390px`, `768px`, `1024px`, `1440px`), chiến lược `LCP <= 2.5s`, `INP <= 200ms`, `CLS <= 0.1`, `robots.txt`, `sitemap.xml`, JSON-LD trung thực và `noindex` cho private routes. | **ĐẠT (PASS)** |
 | **7. Bảo toàn tệp giao diện gốc (`INV-09`)** | Không chỉnh sửa, ghi đè hay xóa `index.html`, `index_bottom.html`, `styles.css`, `background.jpg`, `assets/**`. | **ĐẠT (PASS)** |
+
+---
+
+## PHẦN 7 — CẬP NHẬT SITEMAP, NAVIGATION & USER FLOWS v1.1 (2026-12-03)
+
+### 7.1. Cấu trúc Thanh Điều hướng Mới (Header Navigation & User Profile Dropdown)
+- **Menu chính**: `Logo | Trang chủ (/) | Điểm đến (/destinations) | Khám phá tour (/tours) | Trải nghiệm (/experiences) | Hướng dẫn viên (/guides) | Ô tìm kiếm thường trực | Tài khoản`
+- **Tương thích route cũ**: Route `/explore` vẫn giữ hoạt động cho deep-link, bookmark và SEO cũ; không còn hiển thị nút "Khám phá" tách biệt trên Header.
+- **User Profile Dropdown**:
+  - Chưa đăng nhập: hiển thị gọn `Đăng nhập` (`/login`) và `Đăng ký` (`/register`).
+  - Đã đăng nhập: hiển thị 1 nút duy nhất `[Avatar/Initials] Tên người dùng ⌄` (rút gọn ellipsis khi tên dài) mở dropdown căn mép phải gồm: `Điểm đến yêu thích` (`/favorites`), `Đơn của tôi` (`/my-bookings`), `Hồ sơ cá nhân` (`/profile`), `Bài viết của tôi` (`/my-posts`), `Bài viết đã lưu` (`/saved-posts`), `Thông báo` (`/inbox`), `Quản trị` (`/management`, chỉ khi có quyền `STAFF`/`ADMIN`/`SUPER_ADMIN`), `Cổng đối tác` (`/partner`, chỉ khi có quyền `PARTNER`), đường phân cách, `Đăng xuất` (màu đỏ).
+
+### 7.2. Sitemap Mở rộng (`PAGE-27`..`PAGE-31` & Cập nhật Robots/SEO)
+| Mã Trang | Route | Mô tả & Quyền truy cập | Chính sách SEO (`robots`) |
+| :---: | :--- | :--- | :---: |
+| **`PAGE-03` (Cập nhật)** | `/tours` | Khám phá tour 2 cột: Sidebar bộ lọc sticky trái (23–27%) + Danh sách tour phải; Mobile dùng Filter Drawer. | `index, follow` |
+| **`PAGE-04` (Cập nhật)** | `/tours/:slug` | Chi tiết tour bổ sung mục **Người dẫn đoàn** tự động đồng bộ theo lịch khởi hành đang chọn. | `index, follow` |
+| **`PAGE-09` (Cập nhật)** | `/search` | Tìm kiếm hợp nhất 4 nhóm kết quả công khai (`tours`, `destinations`, `guides`, `communityPosts`). | `noindex, follow` |
+| **`PAGE-27` (Mới)** | `/experiences` | Cộng đồng Trải nghiệm: social feed, bộ lọc chủ đề/sắp xếp, composer đăng bài & upload nhiều ảnh, like/comment/bookmark/report/follow. | `index, follow` |
+| **`PAGE-28` (Mới)** | `/my-posts` | Quản lý bài viết cộng đồng cá nhân (bao gồm trạng thái `PENDING`/`PUBLISHED`/`REJECTED`/`HIDDEN`, sửa/xóa). | `noindex, nofollow` |
+| **`PAGE-29` (Mới)** | `/saved-posts` | Danh sách bài viết cộng đồng người dùng đã lưu (`community_bookmarks`). | `noindex, nofollow` |
+| **`PAGE-30` (Mới)** | `/guides` | Thư mục Hướng dẫn viên công khai với bộ lọc khu vực, chuyên môn, loại tour, ngôn ngữ, đánh giá, trạng thái. | `index, follow` |
+| **`PAGE-31` (Mới)** | `/guides/:slug` | Hồ sơ Hướng dẫn viên chi tiết: giới thiệu, kinh nghiệm, chuyên môn, chứng chỉ công khai, tour đảm nhận, lịch dẫn sắp tới công khai. | `index, follow` |
+
+### 7.3. Sơ đồ Luồng Người dùng Mới (User Flows)
+
+```mermaid
+flowchart LR
+  subgraph NavSearch["1. Header Search & User Dropdown"]
+    U["Người dùng"] --> SB["Ô tìm kiếm Header (Debounce + AbortController)"]
+    SB -->|Enter / Chọn gợi ý| SR["/search?q=... (4 nhóm: Tour, Điểm đến, HDV, Bài viết)"]
+    U -->|Đã đăng nhập| DD["Nút Tài khoản [LV] ⌄"]
+    DD --> MY["Đơn / Yêu thích / Hồ sơ / Bài viết của tôi / Đã lưu / Thông báo"]
+    DD -->|RBAC Server + UI| OPS["Quản trị (/management) / Đối tác (/partner)"]
+    DD -->|Đăng xuất| LO["POST /auth/logout -> Clear Session & React Query Cache"]
+  end
+
+  subgraph ToursFilter["2. Khám phá Tour 2 Cột (/tours)"]
+    TF["Sidebar trái (Desktop sticky) / Drawer (Mobile)"] -->|Click checkbox/radio/select/date| URL["Đồng bộ URL Query + Reset page=1"]
+    URL --> APIF["GET /api/v1/tours/?... (Server filter + pagination)"]
+    APIF --> TC["Danh sách TourCard + Filter Chips + Hiển thị HDV nếu đã phân công"]
+  end
+
+  subgraph GuideFlow["3. Hướng dẫn viên & Phân công"]
+    ADM["Admin / Partner (trong tenant)"] -->|Transaction + Overlap Check| ASG["POST /api/v1/departures/{id}/guides/"]
+    ASG --> DB[(PostgreSQL: departure_guides)]
+    DB --> TD["/tours/:slug -> Đổi lịch khởi hành -> Cập nhật 'Người dẫn đoàn'"]
+    TD -->|Xem hồ sơ| GP["/guides/:slug (Chỉ xuất chứng chỉ is_public=True)"]
+  end
+
+  subgraph CommunityFlow["4. Cộng đồng Trải nghiệm (/experiences)"]
+    USR["Thành viên đăng nhập"] -->|Đăng bài + Upload ảnh hợp lệ| POST["POST /api/v1/community/posts/ (PENDING - ADR-010)"]
+    POST --> MOD["Admin Kiểm duyệt (/management -> Cộng đồng)"]
+    MOD -->|Approve + AuditLog| PUB["PUBLISHED trên /experiences"]
+    MOD -->|Reject / Hide + Lý do| HID["Ẩn khỏi Public API, tác giả thấy trạng thái tại /my-posts"]
+  end
+```
+

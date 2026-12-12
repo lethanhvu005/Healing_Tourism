@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -98,8 +98,9 @@ describe("Issue #2: Private Query Cache Isolation across Session Changes", () =>
       expect(screen.getByText(/PRIVATE-A/)).toBeInTheDocument();
     });
 
-    // 2. Account A logs out
-    await userEvent.click(screen.getByRole("button", { name: /Đăng xuất/i }));
+    // 2. Account A logs out via UserProfileDropdown
+    await userEvent.click(screen.getByRole("button", { name: /Tài khoản Account A/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /Đăng xuất/i }));
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: /Đăng nhập/i })).toBeInTheDocument();
     });
@@ -116,8 +117,9 @@ describe("Issue #2: Private Query Cache Isolation across Session Changes", () =>
     // Wait for the destination before clicking; the old header can be detached.
     await screen.findByRole('region', { name: 'Hero Healing Tourism' });
 
-    // 4. Account B navigates to "Đơn của tôi" and MUST NOT see PRIVATE-A
-    await userEvent.click(within(screen.getByRole('navigation', { name: 'Điều hướng chính' })).getByRole("link", { name: /Đơn của tôi/i }));
+    // 4. Account B navigates to "Đơn của tôi" via UserProfileDropdown and MUST NOT see PRIVATE-A
+    await userEvent.click(screen.getByRole("button", { name: /Tài khoản Account B/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /Đơn của tôi/i }));
     await waitFor(() => {
       expect(screen.getByText(/PRIVATE-B/)).toBeInTheDocument();
     });

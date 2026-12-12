@@ -30,6 +30,7 @@ def readiness(request):
 
 
 from apps.booking.views import MyBookingsListView
+from apps.catalog.search_views import GlobalSearchView, TourFilterOptionsView
 from apps.catalog.seo import robots, sitemap
 
 urlpatterns = [
@@ -43,6 +44,10 @@ urlpatterns = [
     path("api/v1/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("api/v1/auth/", include("apps.identity.urls")),
     path("api/v1/catalog/", include("apps.catalog.urls")),
+    path("api/v1/tours/filter-options/", TourFilterOptionsView.as_view(), name="tours-filter-options"),
+    path("api/v1/search/", GlobalSearchView.as_view(), name="global-search"),
+    path("api/v1/community/", include("apps.content.experiences_urls")),
+    path("api/v1/", include("apps.partner.guide_urls")),
     path("api/v1/me/favorites/", include("apps.content.urls")),
     path("api/v1/me/bookings/", MyBookingsListView.as_view()),
     path("api/v1/bookings/", include("apps.booking.urls")),

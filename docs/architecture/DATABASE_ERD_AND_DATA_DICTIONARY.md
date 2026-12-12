@@ -958,3 +958,25 @@ Tuân thủ skill `database-migration` và Rule `02-architecture-code.md`:
      1. `SELECT COUNT(*) FROM tour_departures WHERE confirmed_seats < 0 OR active_hold_seats < 0 OR (confirmed_seats + active_hold_seats) > max_capacity;` (Kỳ vọng: `0`).
      2. `SELECT COUNT(*) FROM bookings WHERE refunded_amount_vnd > paid_amount_vnd OR total_amount_vnd != (subtotal_amount_vnd - discount_amount_vnd);` (Kỳ vọng: `0`).
      3. `SELECT COUNT(*) FROM reviews r JOIN bookings b ON r.booking_id = b.id WHERE b.status != 'COMPLETED';` (Kỳ vọng: `0`).
+
+
+---
+
+## Phần Bổ Sung: Bảng Cơ Sở Dữ Liệu Cho Hướng Dẫn Viên & Cộng Đồng Trải Nghiệm (2026-12-03)
+
+| Bảng (`db_table`) | App | Vai trò & Ràng buộc chính |
+| :--- | :--- | :--- |
+| `guide_specialties` | `partner` | Danh mục chuyên môn hướng dẫn viên (`slug` unique). |
+| `guide_profiles` | `partner` | Hồ sơ người dẫn đoàn (`slug` unique, FK `partner`, `user` OneToOne nullable cho HDV tự quản lý, `verification_status` mặc định `UNVERIFIED`, tách riêng thông tin riêng tư không lộ qua API công khai). |
+| `guide_images` | `partner` | Ảnh gốc do HDV tự tải lên (`AVATAR`, `COVER`, `GALLERY`; unique partial constraint cho `AVATAR`/`COVER`, kiểm tra MIME/size qua `image_bytes`). |
+| `guide_certifications` | `partner` | Chứng chỉ hướng dẫn viên (`is_public` mặc định `False`, chỉ công khai chứng chỉ được phép). |
+| `guide_reviews` | `partner` | Đánh giá hướng dẫn viên gắn `booking` hoàn thành (`rating` 1..5, `status` kiểm duyệt). |
+| `departure_guides` | `inventory` | Phân công hướng dẫn viên theo lịch khởi hành (`Tour → TourDeparture → DepartureGuide → GuideProfile`), partial unique constraint `uq_active_departure_guide` (`status='ASSIGNED'`), kiểm tra trùng ngày khởi hành trong transaction `select_for_update()`. |
+| `community_posts` | `content` | Bài viết cộng đồng (`DRAFT → PENDING → PUBLISHED / REJECTED / HIDDEN / DELETED`), gắn tùy chọn `destination` / `tour`, tách biệt hoàn toàn với `reviews` xác minh booking. |
+| `community_post_images` | `content` | Ảnh đính kèm bài viết (tối đa 6 ảnh/bài, kiểm tra MIME/size thực tế). |
+| `community_comments` | `content` | Bình luận & trả lời bình luận (`parent` self-FK, owner-only edit/delete). |
+| `community_comment_images` | `content` | Ảnh đính kèm bình luận/trả lời (tối đa 4 ảnh/bình luận, kiểm tra MIME/magic bytes/size, ẩn khi bài cha chưa xuất bản). |
+| `community_reactions` | `content` | Lượt thích bài viết (`uq_community_reaction_post_user`). |
+| `community_bookmarks` | `content` | Lưu bài viết (`uq_community_bookmark_post_user`). |
+| `community_reports` | `content` | Báo cáo vi phạm bài viết/bình luận kèm trạng thái xử lý kiểm duyệt. |
+| `user_follows` | `content` | Theo dõi giữa người dùng (`uq_user_follow`, chặn tự theo dõi). |

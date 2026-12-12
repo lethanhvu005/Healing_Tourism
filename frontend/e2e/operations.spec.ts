@@ -60,7 +60,7 @@ test('staff role denies direct reports, finance dashboard and catalog while mobi
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page, 'STAFF');
   await expect(page.getByRole('heading', { name: 'Đơn đặt tour', exact: true })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Điều hướng quản trị' }).getByRole('link')).toHaveCount(1);
+  await expect(page.getByRole('navigation', { name: 'Điều hướng quản trị' }).getByRole('link')).toHaveCount(2);
   expect((await page.request.get('/api/v1/operations/reports/')).status()).toBe(403);
   expect((await page.request.get('/admin/catalog/tour/', { maxRedirects: 0 })).status()).toBe(302);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();

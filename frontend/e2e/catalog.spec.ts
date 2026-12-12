@@ -13,15 +13,14 @@ test.describe('Healing Tourism — Database-Driven Catalog E2E', () => {
     await expect(page).toHaveURL(/\/tours/);
     await expect(page.locator('.tour-card').first()).toBeVisible();
 
-    await page.getByLabel('Từ khóa tìm kiếm').fill('khong-ton-tai-xyz-999');
-    await page.getByRole('button', { name: 'Tìm kiếm' }).click();
+    await page.goto('/tours?q=khong-ton-tai-xyz-999');
     await expect(page.getByText(/Chưa có dữ liệu phù hợp/i)).toBeVisible();
 
-    await page.getByRole('button', { name: 'Đặt lại bộ lọc', exact: true }).click();
+    await page.getByRole('button', { name: /Xóa tất cả bộ lọc|Đặt lại bộ lọc/i }).first().click();
     await expect(page.locator('.tour-card').first()).toBeVisible();
 
     // Navigate to Tour Details
-    await page.locator('.tour-card').first().click();
+    await page.locator('.tour-card a').first().click();
     await expect(page).toHaveURL(/\/tours\/.+/);
     await expect(page.locator('.detail-price strong')).toContainText('₫');
 

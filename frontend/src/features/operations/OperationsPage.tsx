@@ -6,10 +6,20 @@ import { useAuthSession, privateQueryKeys } from '../../services/api/queryKeys';
 import { formatVnd } from '../../utils/format';
 import QueryState from '../../components/ui/QueryState';
 import { operationsRead, type Dashboard, type OrderRow, type CustomerRow, type AuditRow, type PageData } from './api';
+import CommunityModerationPanel from './CommunityModerationPanel';
+import GuidesManagementPanel from './GuidesManagementPanel';
 import './operations.css';
 
-type Tab = 'dashboard' | 'bookings' | 'customers' | 'audit' | 'catalog';
-const titles: Record<Tab, string> = { dashboard: 'Tổng quan', bookings: 'Đơn đặt tour', customers: 'Khách hàng', audit: 'Nhật ký', catalog: 'Nội dung và lịch tour' };
+type Tab = 'dashboard' | 'bookings' | 'customers' | 'audit' | 'catalog' | 'community' | 'guides';
+const titles: Record<Tab, string> = {
+  dashboard: 'Tổng quan',
+  bookings: 'Đơn đặt tour',
+  customers: 'Khách hàng',
+  audit: 'Nhật ký',
+  catalog: 'Nội dung và lịch tour',
+  community: 'Kiểm duyệt cộng đồng',
+  guides: 'Hướng dẫn viên & Phân công',
+};
 
 export default function OperationsPage() {
   const auth = useAuthSession();
@@ -24,12 +34,13 @@ function OperationsContent({ user }: { user: AuthUser }) {
   const tab = section as Tab;
   const [params, setParams] = useSearchParams();
   const isAdmin = user.role !== 'STAFF';
-  const allowed = tab === 'bookings' || isAdmin;
+  const allowed = tab === 'bookings' || tab === 'community' || isAdmin;
+  const isCustomPanel = tab === 'community' || tab === 'guides';
   const endpoint = tab === 'catalog' ? 'dashboard' : tab;
   const query = useQuery({
     queryKey: ['private', user.id, 'operations', tab, id, params.toString()],
     queryFn: ({ signal }) => operationsRead<Dashboard | PageData<OrderRow | CustomerRow | AuditRow> | BookingRecord | { customer: CustomerRow; bookings: PageData<OrderRow> }>(`${endpoint}/${id ? `${id}/` : ''}?${params}`, signal),
-    enabled: Boolean(titles[tab]) && allowed, retry: false,
+    enabled: Boolean(titles[tab]) && allowed && !isCustomPanel, retry: false,
   });
   const cache = useQueryClient();
   const [reason, setReason] = useState('');
@@ -55,8 +66,8 @@ function OperationsContent({ user }: { user: AuthUser }) {
   const customer = data && 'customer' in data ? data : undefined;
   return <main className="content page operations-page">
     <p className="eyebrow">Healing Tourism · Vận hành</p><h1>{titles[tab] || 'Không tìm thấy trang quản trị'}</h1>
-    <nav className="operations-tabs" aria-label="Điều hướng quản trị">{(Object.keys(titles) as Tab[]).filter(t => isAdmin || t === 'bookings').map(t => <Link key={t} to={`/management/${t}`} aria-current={tab === t ? 'page' : undefined}>{titles[t]}</Link>)}</nav>
-    {!allowed ? <p role="alert">Vai trò hiện tại không có quyền xem mục này.</p> : <>
+    <nav className="operations-tabs" aria-label="Điều hướng quản trị">{(Object.keys(titles) as Tab[]).filter(t => isAdmin || t === 'bookings' || t === 'community').map(t => <Link key={t} to={`/management/${t}`} aria-current={tab === t ? 'page' : undefined}>{titles[t]}</Link>)}</nav>
+    {!allowed ? <p role="alert">Vai trò hiện tại không có quyền xem mục này.</p> : tab === 'community' ? <CommunityModerationPanel /> : tab === 'guides' ? <GuidesManagementPanel /> : <>
       {!id && tab !== 'catalog' && <form className="filter-panel" onSubmit={e => { e.preventDefault(); const form = new FormData(e.currentTarget); const next = new URLSearchParams(); for (const key of ['start', 'end', 'q', 'status']) { const value = form.get(key)?.toString(); if (value) next.set(key, value); } setParams(next); }}>
         <div className="filter-field"><label htmlFor="op-start">Từ ngày</label><input key={`start-${params.get('start')}`} id="op-start" name="start" type="date" defaultValue={params.get('start') || ''} /></div>
         <div className="filter-field"><label htmlFor="op-end">Đến ngày</label><input key={`end-${params.get('end')}`} id="op-end" name="end" type="date" defaultValue={params.get('end') || ''} /></div>

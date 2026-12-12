@@ -562,3 +562,31 @@ Mọi phản hồi lỗi (`4xx`, `5xx`) sử dụng header `Content-Type: applic
 | `FR-40` | Báo cáo & xuất dữ liệu CSV/Excel | `PAGE-26` (`/admin`) | `GET /api/v1/admin/reports/export` | `TC-12` |
 | `FR-41` | Phân quyền RBAC & Nhật ký Audit | `PAGE-26` (`/admin`) | `GET /api/v1/admin/audit-logs`, `POST /api/v1/admin/roles/assign`, `POST /api/v1/auth/mfa/verify` | `TC-11`, `TC-12` |
 | `FR-42` | Partner Portal (Multi-tenant) | `PAGE-25` (`/partner`) | `GET/POST/PATCH /api/v1/partner/profile`, `/tours`, `/departures`, `/bookings`, `/reviews/{id}/reply`, `/settlements` | `TC-11` |
+
+
+---
+
+## Phần Bổ Sung: API Contract — Bộ Lọc Tour, Tìm Kiếm Toàn Hệ Thống, Hướng Dẫn Viên & Cộng Đồng (2026-12-03)
+
+### 1. Bộ lọc Tour & Tìm kiếm toàn hệ thống
+- `GET /api/v1/tours/filter-options/` — Trả về tùy chọn lọc thực từ PostgreSQL (`provinces`, `destinations`, `departureCities`, `activities`, `guides`, `fitnessLevels`, `priceRanges`, `durationOptions`).
+- `GET /api/v1/search/?q=...` — Tìm kiếm toàn hệ thống (hỗ trợ tiếng Việt có dấu/không dấu, rate-limited), trả về 4 nhóm dữ liệu công khai: `tours`, `destinations`, `guides`, `communityPosts`.
+
+### 2. Hướng dẫn viên & Phân công theo lịch khởi hành
+- `GET /api/v1/guides/` — Danh sách hướng dẫn viên công khai có lọc (`region`, `specialty`, `language`, `tourType`, `minRating`, `activeOnly`, `q`) và phân trang.
+- `GET /api/v1/guides/{slug}/` — Hồ sơ chi tiết công khai (chỉ chứng chỉ `is_public=True`, không lộ liên hệ/giấy tờ riêng tư, kèm `upcomingTours`, `completedTours`).
+- `GET /api/v1/guides/{slug}/tours/` — Danh sách tour mà hướng dẫn viên đang đảm nhận / đã hoàn thành.
+- `GET /api/v1/departures/{id}/guides/` — Danh sách người dẫn đoàn đang được phân công cho lịch khởi hành.
+- `GET/POST /api/v1/guides/manage/`, `PATCH/DELETE /api/v1/guides/manage/{id}/`, `POST /api/v1/guides/manage/{id}/account/`, `POST /api/v1/departures/{id}/guides/assign/`, `DELETE /api/v1/departures/{id}/guides/{assignment_id}/` — Quản trị, liên kết tài khoản & phân công hướng dẫn viên (RBAC Admin+MFA / Partner theo tenant, kiểm tra trùng lịch khởi hành).
+- `GET/POST/PATCH /api/v1/guides/me/`, `POST /api/v1/guides/me/images/`, `DELETE /api/v1/guides/me/images/{image_id}/`, `GET /api/v1/guides/images/{image_id}/` — Hồ sơ hướng dẫn viên tự quản lý (tạo/cập nhật thông tin dẫn đoàn với trạng thái `UNVERIFIED` trung thực; tải/xóa ảnh chân dung `AVATAR`, ảnh bìa `COVER`, bộ ảnh hoạt động `GALLERY` kiểm tra chặt MIME/kích thước).
+
+### 3. Cộng đồng trải nghiệm & Kiểm duyệt
+- `GET/POST /api/v1/community/posts/` — Feed bài viết công khai (`tab=latest|featured|following`, `topic`, `mine=true`, `bookmarked=true`, `q`) & tạo bài viết (hỗ trợ văn bản, chỉ hình ảnh, hoặc kết hợp; tối đa 6 ảnh kiểm tra MIME/size, trạng thái `DRAFT` hoặc `PENDING`).
+- `GET/PATCH/DELETE /api/v1/community/posts/{id}/` — Chi tiết / sửa / xóa bài viết (kiểm tra quyền sở hữu; bài `PUBLISHED` sửa nội dung tự quay lại `PENDING`; bài ẩn/chờ duyệt không lộ qua API công khai).
+- `GET /api/v1/community/images/{id}/` — Trả ảnh bài viết theo đúng quyền hiển thị của bài viết.
+- `GET/POST /api/v1/community/posts/{id}/comments/`, `PATCH/DELETE /api/v1/community/comments/{id}/`, `GET /api/v1/community/comment-images/{id}/` — Bình luận và trả lời bình luận hỗ trợ đính kèm tối đa 4 hình ảnh (chỉ ảnh hoặc ảnh + văn bản, kiểm tra MIME/size).
+- `POST/DELETE /api/v1/community/posts/{id}/reactions/` — Thích / bỏ thích (atomic).
+- `POST/DELETE /api/v1/community/posts/{id}/bookmarks/` — Lưu / bỏ lưu bài viết (atomic).
+- `POST /api/v1/community/posts/{id}/reports/` — Báo cáo bài viết hoặc bình luận vi phạm.
+- `POST/DELETE /api/v1/community/users/{user_id}/follow/` — Theo dõi / bỏ theo dõi tác giả.
+- `GET /api/v1/community/moderation/posts/`, `POST /api/v1/community/moderation/posts/{id}/action/`, `GET /api/v1/community/moderation/reports/`, `POST /api/v1/community/moderation/reports/{id}/resolve/` — Kiểm duyệt cộng đồng kèm `AuditLog`.
