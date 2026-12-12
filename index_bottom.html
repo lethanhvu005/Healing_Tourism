@@ -1826,11 +1826,13 @@
         <!-- Instant Confirmation Form -->
         <form id="planner-form" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label for="planner-user-name" class="sr-only">Your full name</label>
             <input id="planner-user-name" type="text" required placeholder="Your full name" class="w-full rounded-[8px] bg-white border border-crispborder px-4 py-3 text-sm text-pine-900 placeholder-mutedink focus:outline-none focus:border-botanical" />
+            <label for="planner-user-email" class="sr-only">Email for custom itinerary</label>
             <input id="planner-user-email" type="email" required placeholder="Email for custom itinerary" class="w-full rounded-[8px] bg-white border border-crispborder px-4 py-3 text-sm text-pine-900 placeholder-mutedink focus:outline-none focus:border-botanical" />
           </div>
           <button type="submit" class="btn-magnetic magnetic-target w-full justify-center sm:justify-between">
-            <span>Confirm &amp; Send Itinerary</span>
+            <span>Preview Itinerary (Demo Only)</span>
             <span class="arrow-circle" aria-hidden="true">
               <svg class="w-4 h-4 arrow-primary" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
@@ -2856,7 +2858,7 @@
       const name = document.getElementById('planner-user-name').value.trim();
       closeModal('planner-modal');
       e.target.reset();
-      showToast(`Custom itinerary for ${planner.destination} (${planner.days} days) sent to ${name}!`);
+      showToast(`Demo only: ${name}, your ${planner.days}-day ${planner.destination} itinerary has not been sent. Online booking is not available yet.`);
     });
 
     document.getElementById('newsletter-form').addEventListener('submit', (e) => {
@@ -2864,7 +2866,7 @@
       const input = document.getElementById('newsletter-input');
       if (!input.value.trim()) return;
       input.value = '';
-      showToast('Subscribed to Trail Dispatch! Your first trail guide is on its way.');
+      showToast('Demo only: newsletter subscriptions are not connected yet. Your email was not submitted.');
     });
 
     /* -----------------------------------------------------------------------
@@ -2874,10 +2876,11 @@
       const root = document.getElementById('toast-root');
       const toast = document.createElement('div');
       toast.className = 'pointer-events-auto bg-pine-900 text-white border border-brandlime/45 rounded-[10px] px-4 py-3.5 shadow-pine-deep flex items-center gap-3 text-sm transform translate-y-5 opacity-0 transition-all duration-300';
-      toast.innerHTML = `
-        <span class="w-6 h-6 rounded-[6px] bg-brandlime text-pine-900 flex items-center justify-center font-extrabold text-xs shrink-0">✓</span>
-        <span class="leading-snug font-medium">${message}</span>
-      `;
+      toast.innerHTML = '<span class="w-6 h-6 rounded-[6px] bg-brandlime text-pine-900 flex items-center justify-center font-extrabold text-xs shrink-0" aria-hidden="true">✓</span>';
+      const messageElement = document.createElement('span');
+      messageElement.className = 'leading-snug font-medium';
+      messageElement.textContent = String(message);
+      toast.appendChild(messageElement);
       root.appendChild(toast);
 
       requestAnimationFrame(() => {
