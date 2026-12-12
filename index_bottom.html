@@ -2735,22 +2735,31 @@
 
       document.getElementById('dest-modal-rating').innerHTML = `<span class="text-sunrise">★</span> ${d.rating}`;
       document.getElementById('dest-modal-title').textContent = d.title;
-      document.getElementById('dest-modal-location').innerHTML = `
-        <svg class="w-4 h-4 text-botanical shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
-          <circle cx="12" cy="11" r="2.2"/>
-        </svg>
-        <span>${d.location}</span>
-      `;
+      const locationElement = document.getElementById('dest-modal-location');
+      locationElement.replaceChildren();
+      const locationText = document.createElement('span');
+      locationText.textContent = d.location;
+      locationElement.appendChild(locationText);
       document.getElementById('dest-modal-price').textContent = `$${d.price.toLocaleString()}`;
       document.getElementById('dest-modal-desc').textContent = d.description;
       document.getElementById('dest-modal-duration').textContent = d.duration;
       document.getElementById('dest-modal-difficulty').textContent = d.difficulty;
       document.getElementById('dest-modal-elevation').textContent = d.elevation;
       document.getElementById('dest-modal-season').textContent = d.season;
-      document.getElementById('dest-modal-highlights').innerHTML = d.highlights
-        .map(h => `<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-[6px] bg-botanical text-white flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">✓</span><span>${h}</span></li>`)
-        .join('');
+      const highlightsElement = document.getElementById('dest-modal-highlights');
+      highlightsElement.replaceChildren();
+      d.highlights.forEach(highlight => {
+        const item = document.createElement('li');
+        item.className = 'flex items-start gap-2.5';
+        const marker = document.createElement('span');
+        marker.className = 'w-5 h-5 rounded-[6px] bg-botanical text-white flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5';
+        marker.textContent = '✓';
+        marker.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.textContent = highlight;
+        item.append(marker, label);
+        highlightsElement.appendChild(item);
+      });
 
       document.getElementById('dest-modal-plan-btn').onclick = () => {
         closeModal('destination-modal');
