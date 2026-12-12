@@ -58,10 +58,13 @@ export default function SearchResultsPage() {
       </form>
 
       {!q && (
+        <>
         <div className="state">
           <strong>Nhập từ khóa để bắt đầu tìm kiếm</strong>
           <p>Bạn có thể tìm theo tour du lịch, điểm đến, hướng dẫn viên hoặc bài viết chia sẻ từ cộng đồng.</p>
         </div>
+        <QueryState empty />
+        </>
       )}
 
       {q && query.isLoading && (
