@@ -12,6 +12,10 @@ Booking = shape('BookingResponse', id=s.UUIDField(), bookingCode=Text(), status=
     guests=Guest(many=True), history=History(many=True), payments=Payment(many=True, required=False), refunds=Refund(many=True, required=False),
     paymentAvailable=Boolean(), paymentSimulation=Boolean())
 BookingEnvelope = dual('BookingEnvelope', Booking)
+BookingConfirmation = shape('BookingConfirmation', bookingCode=Text(), status=Text(), tourTitle=Text(), startDate=Text(allow_null=True), endDate=Text(allow_null=True), guestCount=Integer(), finalAmountVnd=Integer(), issuedAt=Text(), verificationToken=Text(), qrPayload=Text(required=False), bookingId=s.UUIDField(required=False), contactName=Text(required=False), contactEmail=Text(required=False), contactPhone=Text(required=False))
+BookingConfirmationEnvelope = dual('BookingConfirmationEnvelope', BookingConfirmation)
+PublicBookingConfirmation = shape('PublicBookingConfirmation', bookingCode=Text(), status=Text(), tourTitle=Text(), startDate=Text(allow_null=True), endDate=Text(allow_null=True), guestCount=Integer(), finalAmountVnd=Integer(), issuedAt=Text(), verificationToken=Text())
+PublicBookingConfirmationEnvelope = dual('PublicBookingConfirmationEnvelope', PublicBookingConfirmation)
 Hold = type('BookingHoldResponse', (Booking,), {'idempotentReplay': Boolean()})
 HoldEnvelope = dual('BookingHoldEnvelope', Hold)
 Bookings = listing('MyBookingsResponse', Booking, count=True)

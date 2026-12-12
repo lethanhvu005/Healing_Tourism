@@ -25,6 +25,7 @@ from apps.payment.services import (
     initiate_sandbox_payment,
     process_payment_webhook,
     reconcile_exception_booking,
+    reconcile_payment_with_provider,
     sign_sandbox_webhook_payload,
 )
 from config.exceptions import DomainError
@@ -298,6 +299,23 @@ class BookingReconcileView(APIView):
             reason=ser.validated_data.get("reason", ""),
         )
         return Response({"data": result, **result}, status=status.HTTP_200_OK)
+
+
+class PaymentProviderReconcileView(APIView):
+    """Admin-only VNPay querydr reconciliation; no browser return trust."""
+
+    permission_classes = [IsStaffOrAdminUser]
+
+    @extend_schema(request=None, responses=api_schemas.ReconcilePaymentEnvelope)
+    def post(self, request: Request, payment_id: str) -> Response:
+        if request.session.get('mfa_verified') is not True:
+            raise DomainError(detail='Yêu cầu xác thực MFA.', code='MFA_REQUIRED', status_code=403)
+        result = reconcile_payment_with_provider(
+            actor=request.user,
+            payment_id=payment_id,
+            ip_address=request.META.get('REMOTE_ADDR', '127.0.0.1'),
+        )
+        return Response({'data': result, **result}, status=status.HTTP_200_OK)
 
 
 class BookingRescheduleView(APIView):

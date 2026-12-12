@@ -10,12 +10,12 @@ Cập nhật 2026-12-03. Owner thực thi phiên này: Codex, theo yêu cầu ti
 | TASK-0701 | 07 | VERIFIED_SCOPE | #9 closed; catalog/home/API DB/browser; live SEO chưa nghiệm thu |
 | TASK-0702 | 07 | VERIFIED_SCOPE | #2/#4 closed; account/RBAC/MFA/privacy; không khẳng định RBAC động đa vai trò |
 | TASK-0703 | 07 | VERIFIED_SCOPE | #5/#6/#8 closed; inventory/quote/holds/eligibility/checkout recovery |
-| TASK-0704 | 07 | IN_PROGRESS | #7: còn VNPay sandbox thật, query/refund và đổi lịch tài chính |
+| TASK-0704 | 07 | IN_PROGRESS | #7: querydr reconciliation + confirmation QR payload đã có; còn VNPay sandbox/refund settlement và đổi lịch có chênh lệch giá |
 | TASK-0705 | 07 | IN_PROGRESS | #11: dashboard/orders/customer/audit có; reschedule/provider refund còn thiếu |
 | TASK-0706 | 07 | VERIFIED_SCOPE | #10 closed; CMS/reviews/support/inbox/newsletter; email production chưa chứng nhận |
 | TASK-0707 | 07 | IN_PROGRESS | #12 P2; model/service có, portal/URL chưa mounted |
 | TASK-0801 | 08 | IN_PROGRESS | #13; TC-05/10/11/14 còn giới hạn, không 16/16 PASS |
-| TASK-0901 | 09 | IN_PROGRESS | Runtime XSS/RBAC/CSRF có tests; #14 khắc phục 9 dependency advisory, chưa ASVS toàn bộ |
+| TASK-0901 | 09 | IN_PROGRESS | Runtime XSS/RBAC/CSRF có tests; metrics/alert command và backup/restore helpers đã có, chưa ASVS/monitoring provider toàn bộ |
 | TASK-1001 | 10 | BACKLOG nghiệm thu | #14: CWV/staging load chưa đo |
 | TASK-1101 | 11 | IN_PROGRESS | #14: image/guards/restore tổng hợp có kiểm tra; offsite backup, alert delivery và production chưa nghiệm thu |
 | TASK-1201 | 12 | BACKLOG | #15 tổng hợp, phụ thuộc #7/#11/#12/#13/#14 |

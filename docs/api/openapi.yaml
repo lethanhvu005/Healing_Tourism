@@ -589,6 +589,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /api/v1/bookings/{booking_id}/confirmation/:
+    get:
+      operationId: bookings_confirmation_retrieve
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingConfirmationEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/bookings/{booking_id}/refunds/:
     post:
       operationId: bookings_refunds_create
@@ -667,6 +694,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RescheduleEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /api/v1/bookings/confirmations/{token}/:
+    get:
+      operationId: bookings_confirmations_retrieve
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicBookingConfirmationEnvelope'
           description: ''
         default:
           description: Validation, authentication, permission, conflict, throttling
@@ -4447,6 +4502,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /api/v1/payments/{payment_id}/reconcile/:
+    post:
+      operationId: payments_reconcile_create
+      description: Admin-only VNPay querydr reconciliation; no browser return trust.
+      parameters:
+      - in: path
+        name: payment_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - payments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReconcilePaymentEnvelope'
+          description: ''
+        default:
+          description: Validation, authentication, permission, conflict, throttling
+            or server error. See status/code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /api/v1/payments/bookings/{booking_id}/reconcile/:
     post:
       operationId: payments_bookings_reconcile_create
@@ -5299,6 +5382,101 @@ components:
           format: binary
       required:
       - avatar
+    BookingConfirmation:
+      type: object
+      properties:
+        bookingCode:
+          type: string
+        status:
+          type: string
+        tourTitle:
+          type: string
+        startDate:
+          type:
+          - string
+          - 'null'
+        endDate:
+          type:
+          - string
+          - 'null'
+        guestCount:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        issuedAt:
+          type: string
+        verificationToken:
+          type: string
+        qrPayload:
+          type: string
+        bookingId:
+          type: string
+          format: uuid
+        contactName:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+      required:
+      - bookingCode
+      - endDate
+      - finalAmountVnd
+      - guestCount
+      - issuedAt
+      - startDate
+      - status
+      - tourTitle
+      - verificationToken
+    BookingConfirmationEnvelope:
+      type: object
+      properties:
+        bookingCode:
+          type: string
+        status:
+          type: string
+        tourTitle:
+          type: string
+        startDate:
+          type:
+          - string
+          - 'null'
+        endDate:
+          type:
+          - string
+          - 'null'
+        guestCount:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        issuedAt:
+          type: string
+        verificationToken:
+          type: string
+        qrPayload:
+          type: string
+        bookingId:
+          type: string
+          format: uuid
+        contactName:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        data:
+          $ref: '#/components/schemas/BookingConfirmation'
+      required:
+      - bookingCode
+      - data
+      - endDate
+      - finalAmountVnd
+      - guestCount
+      - issuedAt
+      - startDate
+      - status
+      - tourTitle
+      - verificationToken
     BookingEnvelope:
       type: object
       properties:
@@ -9225,6 +9403,79 @@ components:
       required:
       - full_name
       - transactionalConsent
+    PublicBookingConfirmation:
+      type: object
+      properties:
+        bookingCode:
+          type: string
+        status:
+          type: string
+        tourTitle:
+          type: string
+        startDate:
+          type:
+          - string
+          - 'null'
+        endDate:
+          type:
+          - string
+          - 'null'
+        guestCount:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        issuedAt:
+          type: string
+        verificationToken:
+          type: string
+      required:
+      - bookingCode
+      - endDate
+      - finalAmountVnd
+      - guestCount
+      - issuedAt
+      - startDate
+      - status
+      - tourTitle
+      - verificationToken
+    PublicBookingConfirmationEnvelope:
+      type: object
+      properties:
+        bookingCode:
+          type: string
+        status:
+          type: string
+        tourTitle:
+          type: string
+        startDate:
+          type:
+          - string
+          - 'null'
+        endDate:
+          type:
+          - string
+          - 'null'
+        guestCount:
+          type: integer
+        finalAmountVnd:
+          type: integer
+        issuedAt:
+          type: string
+        verificationToken:
+          type: string
+        data:
+          $ref: '#/components/schemas/PublicBookingConfirmation'
+      required:
+      - bookingCode
+      - data
+      - endDate
+      - finalAmountVnd
+      - guestCount
+      - issuedAt
+      - startDate
+      - status
+      - tourTitle
+      - verificationToken
     QuoteEnvelope:
       type: object
       properties:
@@ -9443,6 +9694,41 @@ components:
       - data
       - refundId
       - resolution
+    ReconcilePaymentEnvelope:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        outcome:
+          type: string
+        bookingStatus:
+          type: string
+        data:
+          $ref: '#/components/schemas/ReconcilePaymentResponse'
+      required:
+      - data
+      - outcome
+      - paymentId
+      - status
+    ReconcilePaymentResponse:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        outcome:
+          type: string
+        bookingStatus:
+          type: string
+      required:
+      - outcome
+      - paymentId
+      - status
     ReconcileResultResponse:
       type: object
       properties:

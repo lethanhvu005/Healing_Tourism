@@ -4,6 +4,7 @@ from apps.payment.views import (
     BookingReconcileView,
     DepartureWeatherCancelView,
     PaymentInitiateView,
+    PaymentProviderReconcileView,
     RefundExecuteView,
     SandboxPaymentWebhookView,
     SandboxSimulateWebhookView,
@@ -20,4 +21,5 @@ urlpatterns = [
     path("departures/<str:departure_id>/weather-cancel/", DepartureWeatherCancelView.as_view()),
     path("refunds/<str:refund_id>/execute/", RefundExecuteView.as_view()),
     path("bookings/<str:booking_id>/reconcile/", BookingReconcileView.as_view()),
+    path("<str:payment_id>/reconcile/", PaymentProviderReconcileView.as_view()),
 ]

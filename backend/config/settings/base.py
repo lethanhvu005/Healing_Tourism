@@ -240,6 +240,8 @@ PAYMENT_WEBHOOK_SECRET_SANDBOX = os.environ.get(
 )
 PAYMENT_SANDBOX_ENABLED = os.environ.get("PAYMENT_SANDBOX_ENABLED", "false").lower() == "true"
 PAYMENT_MERCHANT_ID = os.environ.get("PAYMENT_MERCHANT_ID", "HEALING_TOURISM_VN")
+METRICS_TOKEN = os.environ.get("METRICS_TOKEN", "")
+ALERT_WEBHOOK_URL = os.environ.get("ALERT_WEBHOOK_URL", "")
 
 # Read only these explicit keys from the ignored local file; environment wins.
 _payment_env = {}

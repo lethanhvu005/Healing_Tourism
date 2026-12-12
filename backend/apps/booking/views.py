@@ -2,6 +2,7 @@ from apps.booking import schemas as api_schemas
 from config.schema_parameters import IDEMPOTENCY
 from django.db import transaction
 from django.conf import settings
+from django.core import signing
 from apps.payment.vnpay import configured as payment_configured
 from apps.catalog.safety import validate_sale
 from apps.booking.services import _validate_guest_eligibility
@@ -97,6 +98,38 @@ def _serialize_booking(booking: Booking) -> dict:
     }
 
 
+def _confirmation_payload(booking: Booking, token: str, *, public=False) -> dict:
+    snapshot = booking.price_snapshot_jsonb or {}
+    payload = {
+        "bookingCode": booking.booking_code,
+        "status": booking.status,
+        "tourTitle": snapshot.get("tourTitle", ""),
+        "startDate": snapshot.get("startDate"),
+        "endDate": snapshot.get("endDate"),
+        "guestCount": booking.guest_count,
+        "finalAmountVnd": booking.final_amount_vnd,
+        "issuedAt": booking.updated_at.isoformat(),
+        "verificationToken": token,
+    }
+    if not public:
+        payload.update({
+            "bookingId": str(booking.pk),
+            "contactName": booking.contact_name,
+            "contactEmail": booking.contact_email,
+            "contactPhone": booking.contact_phone,
+            "guests": [{"fullName": g.full_name, "age": g.age} for g in booking.guests.all()],
+        })
+    return payload
+
+
+def _confirmation_token(booking: Booking) -> str:
+    return signing.dumps(
+        {"bookingId": str(booking.pk), "bookingCode": booking.booking_code, "status": booking.status},
+        salt="healing-tourism-confirmation-v1",
+        compress=True,
+    )
+
+
 class BookingQuoteView(APIView):
     permission_classes = [AllowAny]
 
@@ -169,6 +202,39 @@ class BookingDetailView(APIView):
             )
         payload = _serialize_booking(booking)
         return Response({"data": payload, **payload})
+
+
+class BookingConfirmationView(APIView):
+    permission_classes = [IsAuthenticatedUser]
+
+    @extend_schema(responses=api_schemas.BookingConfirmationEnvelope)
+    def get(self, request: Request, booking_id: str) -> Response:
+        booking = Booking.objects.select_related("departure", "departure__tour").prefetch_related("guests").filter(id=booking_id).first()
+        if not booking:
+            raise DomainError(detail="Không tìm thấy đơn đặt tour.", code="RESOURCE_NOT_FOUND", status_code=404)
+        if booking.user_id != request.user.id and request.user.role not in (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN):
+            raise DomainError(detail="Bạn không có quyền xem phiếu xác nhận này.", code="FORBIDDEN_OBJECT", status_code=403)
+        if booking.status not in ("CONFIRMED", "IN_PROGRESS", "COMPLETED"):
+            raise DomainError(detail="Đơn chưa đủ điều kiện cấp phiếu xác nhận.", code="BOOKING_NOT_CONFIRMED", status_code=409)
+        token = _confirmation_token(booking)
+        payload = _confirmation_payload(booking, token)
+        payload["qrPayload"] = f"{settings.PUBLIC_APP_URL.rstrip('/')}/api/v1/bookings/confirmations/{token}/"
+        return Response({"data": payload, **payload})
+
+
+class PublicBookingConfirmationView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=api_schemas.PublicBookingConfirmationEnvelope)
+    def get(self, request: Request, token: str) -> Response:
+        try:
+            signed = signing.loads(token, salt="healing-tourism-confirmation-v1", max_age=60 * 60 * 24 * 30)
+        except signing.BadSignature:
+            raise DomainError(detail="Mã xác nhận không hợp lệ hoặc đã hết hạn.", code="INVALID_CONFIRMATION", status_code=404)
+        booking = Booking.objects.filter(id=signed.get("bookingId"), booking_code=signed.get("bookingCode")).first()
+        if not booking or booking.status not in ("CONFIRMED", "IN_PROGRESS", "COMPLETED"):
+            raise DomainError(detail="Phiếu xác nhận không còn hợp lệ.", code="INVALID_CONFIRMATION", status_code=404)
+        return Response({"data": _confirmation_payload(booking, token, public=True)})
 
 
 class MyBookingsListView(APIView):

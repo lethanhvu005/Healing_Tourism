@@ -1,10 +1,12 @@
 from django.contrib import admin
 from django.db import DatabaseError, connection
-from django.http import JsonResponse
+from django.http import HttpResponseNotFound, JsonResponse
+import hmac
 from django.urls import include, path
 from django.conf import settings
 from django.urls import re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from config.telemetry import operational_metrics
 
 
 def health(request):
@@ -29,6 +31,23 @@ def readiness(request):
     )
 
 
+def metrics(request):
+    """Authenticated operational metrics for an external monitor.
+
+    The endpoint is intentionally 404 when no token is configured, so an
+    accidentally published development service does not expose database
+    counters. Production/staging should provide ``METRICS_TOKEN`` through the
+    secret manager and send it in ``X-Metrics-Token`` from the monitor.
+    """
+    configured = getattr(settings, 'METRICS_TOKEN', '')
+    supplied = request.headers.get('X-Metrics-Token', '')
+    if not configured or not hmac.compare_digest(configured, supplied):
+        return HttpResponseNotFound()
+    response = JsonResponse({'service': 'healing-tourism-api', **operational_metrics()})
+    response['Cache-Control'] = 'no-store'
+    return response
+
+
 from apps.booking.views import MyBookingsListView
 from apps.catalog.search_views import GlobalSearchView, TourFilterOptionsView
 from apps.catalog.seo import robots, sitemap
@@ -40,6 +59,7 @@ urlpatterns = [
     path("api/v1/health/", health),
     path("api/v1/ready/", readiness),
     path("api/v1/health/ready/", readiness),
+    path("api/v1/metrics/", metrics),
     path("api/v1/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/v1/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("api/v1/auth/", include("apps.identity.urls")),

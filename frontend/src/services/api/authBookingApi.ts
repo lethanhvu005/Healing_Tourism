@@ -59,6 +59,24 @@ export interface BookingRecord {
   paymentSimulation?: boolean;
 }
 
+export interface BookingConfirmation {
+  bookingCode: string;
+  status: string;
+  tourTitle: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  guestCount: number;
+  finalAmountVnd: number;
+  issuedAt: string;
+  verificationToken: string;
+  qrPayload: string;
+  bookingId: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  guests: Array<{ fullName: string; age: number }>;
+}
+
 export interface PaymentRecord {
   id: string;
   bookingId?: string;
@@ -227,6 +245,14 @@ export async function fetchMyBookings(): Promise<BookingRecord[]> {
 export async function fetchBooking(id: string, signal?: AbortSignal): Promise<BookingRecord> {
   const response = await fetch(`/api/v1/bookings/${encodeURIComponent(id)}/`, { credentials: 'include', signal, headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error('Không thể tải đơn đặt tour này.');
+  return (await response.json()).data;
+}
+
+export async function fetchBookingConfirmation(id: string, signal?: AbortSignal): Promise<BookingConfirmation> {
+  const response = await fetch(`/api/v1/bookings/${encodeURIComponent(id)}/confirmation/`, {
+    credentials: 'include', signal, headers: { Accept: 'application/json' },
+  });
+  if (!response.ok) throw new Error('Chưa thể cấp phiếu xác nhận cho đơn này.');
   return (await response.json()).data;
 }
 

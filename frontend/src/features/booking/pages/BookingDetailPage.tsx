@@ -2,7 +2,7 @@ import { ReviewForm } from '../../content/CustomerContent';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiMutate, cancelBooking, fetchBooking } from '../../../services/api/authBookingApi';
+import { apiMutate, cancelBooking, fetchBooking, fetchBookingConfirmation } from '../../../services/api/authBookingApi';
 import { privateQueryKeys, useAuthSession } from '../../../services/api/queryKeys';
 import { formatVnd } from '../../../utils/format';
 import QueryState from '../../../components/ui/QueryState';
@@ -26,6 +26,11 @@ export default function BookingDetailPage() {
     queryFn: ({ signal }) => fetchBooking(bookingId, signal),
     enabled: Boolean(userId && bookingId) && !session.isFetching,
     refetchInterval: 10_000,
+  });
+  const confirmationQuery = useQuery({
+    queryKey: [...privateQueryKeys.booking(userId, bookingId), 'confirmation'],
+    queryFn: ({ signal }) => fetchBookingConfirmation(bookingId, signal),
+    enabled: Boolean(userId && bookingId && query.data && ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED'].includes(query.data.status)),
   });
   const cancelMut = useMutation({
     mutationFn: () => cancelBooking(bookingId, 'Khách hàng yêu cầu hủy từ trang chi tiết đơn.'),
@@ -114,6 +119,16 @@ export default function BookingDetailPage() {
           <div className="filter-field"><label htmlFor="reschedule-reason">Lý do đổi lịch</label><input id="reschedule-reason" name="reason" maxLength={500} /></div>
           <button type="submit" className="secondary-button">Xác nhận đổi lịch</button>
         </form>
+      </section>
+    )}
+    {['CONFIRMED', 'IN_PROGRESS', 'COMPLETED'].includes(booking.status) && confirmationQuery.data && (
+      <section className="detail-box" aria-labelledby="booking-confirmation-title">
+        <h2 id="booking-confirmation-title">Phiếu xác nhận &amp; mã QR</h2>
+        <p>Mã đơn <strong>{confirmationQuery.data.bookingCode}</strong> đã được ký và xác minh từ máy chủ.</p>
+        <a className="secondary-button" href={confirmationQuery.data.qrPayload} target="_blank" rel="noreferrer">
+          Mở trang xác minh để quét mã
+        </a>
+        <p className="muted">Payload QR: <code>{confirmationQuery.data.qrPayload}</code></p>
       </section>
     )}
   </main>;

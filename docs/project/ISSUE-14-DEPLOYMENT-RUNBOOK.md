@@ -39,6 +39,7 @@ Xác minh từ public HTTPS: health/ready 200, JS và `/static/admin/css/base.cs
 ## Health, log và cảnh báo
 
 - `/api/v1/health/`: tiến trình còn trả lời; `/api/v1/ready/`: truy vấn DB thành công, lỗi DB trả 503. Khi DB mất kết nối, public HTML trả 503/noindex thay vì báo website khỏe. Health endpoint không thay thế chứng cứ migration, khả năng booking hoặc worker.
+- `/api/v1/metrics/`: counters RED theo process và counters PostgreSQL cho expired holds, outbox, payment/refund reconciliation. Endpoint trả `404` nếu chưa cấu hình `METRICS_TOKEN`; monitor phải gửi `X-Metrics-Token` từ secret store. Không đưa token vào URL hoặc log. `python manage.py check_operational_alerts --fail-on-critical` xuất JSON cảnh báo và exit khác 0 khi có P0; thêm `--notify` chỉ với `ALERT_WEBHOOK_URL` HTTPS đã được cấp quyền.
 - `python manage.py expire_holds --check --max-age 90` và `python manage.py deliver_notifications --check`: exit khác 0 nếu heartbeat thiếu/quá hạn/lỗi. Compose sử dụng riêng cho từng worker.
 - JSON request logs chỉ có route template (không path thật/query), method, status, durationMs, correlationId; formatter deployment bỏ message tự do của thư viện vì có thể chứa token/PII. Gunicorn/ingress tắt access log chứa URL. Không log request body, cookies, Authorization hoặc secret. Đổi secret xong không in env qua `docker inspect`/`compose config` vào báo cáo.
 - Riêng lỗi `DisallowedHost`, log ghi hostname có giới hạn ký tự/độ dài, allowlist đang chạy và hostname nền tảng Render để chẩn đoán 400. Không ghi raw exception/request; credentials, URL và control characters trong các trường hostname bị che. Cơ chế này không thay đổi kiểm tra Host hay tin cậy forwarded headers.
@@ -48,6 +49,8 @@ Xác minh từ public HTTPS: health/ready 200, JS và `/static/admin/css/base.cs
 ## Backup và restore
 
 Production cần backup mã hóa, lưu ngoài host ứng dụng, kiểm soát quyền/retention và PITR/WAL phù hợp mục tiêu RPO <= 15 phút/RTO <= 60 phút. Lịch đề xuất: snapshot hằng ngày + WAL liên tục, giữ tối thiểu 30 ngày theo chính sách đã thống nhất. Chưa có provider/storage/schedule thực tế trong repo; đây là cấu hình cần triển khai, không phải backup đang hoạt động.
+
+Repo có helper an toàn để thực hiện sau khi đã cấp quyền trên backup host: `scripts/backup/pg_dump_secure.sh` tạo custom-format dump mới, dùng `PGSERVICE`/`PGPASSFILE` thay vì password trên command line, đặt mode `0600` và từ chối ghi đè; `scripts/backup/restore_verify.sh` chỉ restore vào database cô lập được chọn qua `PGSERVICE`/`PGDATABASE`, không dùng `--clean`/`--create`, rồi kiểm tra các bảng giao dịch và oversell. Hai script là tooling có kiểm thử cú pháp, chưa phải bằng chứng provider đã bật lịch backup, offsite retention hay RPO/RTO.
 
 Dùng service file/PGPASSFILE có quyền 0600 ngoài Git; không đặt mật khẩu vào command line. Ví dụ thao tác trên host backup được cấp quyền:
 

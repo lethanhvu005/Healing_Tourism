@@ -171,6 +171,67 @@ def record_payment_event(data, *, provider):
     return {'duplicate': False, 'outcome': outcome, 'bookingStatus': booking.status, 'paymentStatus': payment.status}
 
 
+def reconcile_payment_with_provider(*, actor, payment_id, ip_address='127.0.0.1', transport=None):
+    """Query VNPay for an uncertain payment and feed only verified results back.
+
+    A query response is never trusted just because it says ``00``: the VNPay
+    adapter verifies the HMAC and binds merchant, transaction, order and amount
+    before this function creates a normal payment event. Non-success responses
+    are retained as an immutable reconciliation record and remain operator
+    work; this endpoint cannot manufacture a paid booking.
+    """
+    from apps.payment.vnpay import query_dr
+
+    if actor.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN):
+        fail('Chỉ quản trị viên mới được đối soát giao dịch.', 'FORBIDDEN_ROLE', 403)
+    payment = Payment.objects.select_related('booking').filter(pk=payment_id).first()
+    if not payment:
+        fail('Không tìm thấy giao dịch thanh toán.', 'PAYMENT_NOT_FOUND', 404)
+    if payment.provider != 'VNPAY_SANDBOX':
+        fail('Giao dịch này không thuộc cổng VNPay.', 'UNSUPPORTED_PAYMENT_PROVIDER', 422)
+    if payment.status not in ('PENDING', 'FAILED', 'RECONCILE_REQUIRED'):
+        return {'status': payment.status, 'outcome': 'ALREADY_TERMINAL', 'paymentId': str(payment.pk)}
+
+    response = query_dr(payment, ip_address=ip_address, transport=transport)
+    response_hash = hashlib.sha256(json.dumps(response, sort_keys=True).encode()).hexdigest()
+    event_id = f'VNPAY:query:{payment.pk}:{response_hash[:32]}'
+    successful = str(response.get('vnp_ResponseCode')) == str(response.get('vnp_TransactionStatus')) == '00'
+    amount_matches = str(response.get('vnp_Amount', '')) == str(payment.amount_due_vnd * 100)
+    if not successful or not amount_matches:
+        PaymentTransaction.objects.get_or_create(
+            provider_event_id=event_id,
+            defaults={
+                'payment': payment,
+                'booking': payment.booking,
+                'payload_hash': response_hash,
+                'provider_txn_ref': str(response.get('vnp_TransactionNo', ''))[:128],
+                'event_type': 'PAYMENT_QUERY',
+                'amount_vnd': int(response.get('vnp_Amount', 0) or 0) // 100,
+                'currency': 'VND',
+                'outcome': 'RECONCILE_REQUIRED',
+                'raw_payload_jsonb': {k: str(v)[:256] for k, v in response.items() if k.startswith('vnp_')},
+            },
+        )
+        AuditLog.objects.create(actor=actor, action='PAYMENT_QUERY_RECONCILE_REQUIRED', target_type='Payment',
+            target_id=str(payment.pk), metadata_jsonb={'responseCode': str(response.get('vnp_ResponseCode', ''))[:2]})
+        return {'status': payment.status, 'outcome': 'RECONCILE_REQUIRED', 'paymentId': str(payment.pk)}
+
+    event = {
+        'event_id': f'query-{response_hash[:32]}',
+        'payment_code': payment.payment_code,
+        'booking_code': payment.booking.booking_code,
+        'merchant_id': str(response.get('vnp_TmnCode', '')),
+        'currency': 'VND',
+        'amount_vnd': payment.amount_due_vnd,
+        'event_type': 'PAYMENT_SUCCEEDED',
+        'provider_txn_ref': str(response.get('vnp_TransactionNo', '')),
+    }
+    result = record_payment_event(event, provider='VNPAY_SANDBOX')
+    AuditLog.objects.create(actor=actor, action='PAYMENT_QUERY_CONFIRMED', target_type='Payment',
+        target_id=str(payment.pk), metadata_jsonb={'providerTxnRef': event['provider_txn_ref'][:128]})
+    return {'status': result['paymentStatus'], 'outcome': result['outcome'], 'paymentId': str(payment.pk), **result}
+
+
 def refund_percent(booking):
     tiers = booking.policy_snapshot_jsonb.get('cancellationTiers')
     if not isinstance(tiers, list) or not tiers or any(not isinstance(t, dict) or type(t.get('minDaysBefore')) is not int or type(t.get('refundPercent')) is not int or not 0 <= t['refundPercent'] <= 100 for t in tiers):
