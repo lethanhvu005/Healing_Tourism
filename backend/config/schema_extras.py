@@ -7,6 +7,10 @@ TEXT = {'type': 'string'}
 NUMBER = {'type': 'integer'}
 Health = obj(status=TEXT, service=TEXT)
 Ready = obj(status=TEXT, database=TEXT, service=TEXT)
+Metrics = obj(service=TEXT, generated_at=TEXT,
+    process={'type': 'object', 'additionalProperties': True},
+    database={'type': 'object', 'additionalProperties': True},
+    alerts={'type': 'array', 'items': {'type': 'object', 'additionalProperties': True}})
 Metadata = obj(title=TEXT, description=TEXT, canonical=TEXT, image=TEXT,
     schema={'type': ['object', 'null'], 'additionalProperties': True}, robots=TEXT, status=NUMBER)
 
@@ -19,6 +23,7 @@ APPEND_PATHS = {
     '/api/v1/health/': {'get': {'operationId': 'health', 'security': [], 'responses': {'200': response(Health)}}},
     '/api/v1/ready/': {'get': {'operationId': 'readiness', 'security': [], 'responses': {'200': response(Ready), '503': response(Ready)}}},
     '/api/v1/health/ready/': {'get': {'operationId': 'readiness_legacy', 'security': [], 'responses': {'200': response(Ready), '503': response(Ready)}}},
+    '/api/v1/metrics/': {'get': {'operationId': 'operational_metrics', 'security': [], 'parameters': [{'name': 'X-Metrics-Token', 'in': 'header', 'schema': TEXT}], 'responses': {'200': response(Metrics), '404': {'description': 'Metrics are disabled or token is invalid'}}}},
     '/api/v1/catalog/metadata/': {'get': {'operationId': 'public_metadata', 'security': [],
         'parameters': [{'name': 'path', 'in': 'query', 'schema': TEXT, 'description': 'Public frontend path, default /.'}], 'responses': {'200': response(Metadata)}}},
     '/api/v1/catalog/images/{image_id}/': {'get': {'operationId': 'catalog_image_bytes', 'security': [],

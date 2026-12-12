@@ -9,6 +9,8 @@ from rest_framework.test import APIClient
 
 from apps.booking.models import Booking, BookingStatus
 from config.telemetry import observe_request, request_metrics
+pytest_plugins = ("tests.test_checkout_recovery_and_worker",)
+
 from tests.test_checkout_recovery_and_worker import hold
 
 

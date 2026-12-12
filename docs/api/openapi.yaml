@@ -5101,6 +5101,46 @@ paths:
                 - status
                 - database
                 - service
+  /api/v1/metrics/:
+    get:
+      operationId: operational_metrics
+      security: []
+      parameters:
+      - name: X-Metrics-Token
+        in: header
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                  generated_at:
+                    type: string
+                  process:
+                    type: object
+                    additionalProperties: true
+                  database:
+                    type: object
+                    additionalProperties: true
+                  alerts:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                required:
+                - service
+                - generated_at
+                - process
+                - database
+                - alerts
+        '404':
+          description: Metrics are disabled or token is invalid
   /api/v1/catalog/metadata/:
     get:
       operationId: public_metadata
