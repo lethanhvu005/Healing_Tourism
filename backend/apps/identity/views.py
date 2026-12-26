@@ -1,3 +1,4 @@
+from uuid import uuid4
 from apps.identity import schemas as api_schemas
 from config.schema_helpers import StatusResponse
 from django.contrib.auth import login, logout
@@ -146,7 +147,17 @@ class MeView(APIView):
             profile.full_name = data.get("full_name") or data.get("fullName") or profile.full_name
         if "phone" in data:
             profile.phone = data["phone"]
-        if "avatar_url" in data:
+        if "publishAvatar" in data:
+            from apps.identity.models import ProfileAvatar
+            prefix = f"/api/v1/auth/avatars/{user.pk}/"
+            if data["publishAvatar"]:
+                if not ProfileAvatar.objects.filter(user=user).exists():
+                    raise DomainError(detail="Hãy tải ảnh đại diện trước.", code="NO_AVATAR", status_code=400)
+                if not profile.avatar_url.startswith(prefix):
+                    profile.avatar_url = f"{prefix}{uuid4()}/"
+            elif profile.avatar_url.startswith(prefix):
+                profile.avatar_url = ""
+        elif "avatar_url" in data:
             profile.avatar_url = data["avatar_url"]
         if "birth_date" in data or "birthDate" in data:
             profile.birth_date = data.get("birth_date") or data.get("birthDate")

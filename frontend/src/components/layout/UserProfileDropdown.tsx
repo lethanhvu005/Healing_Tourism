@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { logoutUser, type AuthUser } from "../../services/api/authBookingApi";
 import { clearPrivateSessionCache } from "../../services/api/queryKeys";
-import { safeImageUrl } from "../../utils/safeImageUrl";
+import UserAvatar from "../ui/UserAvatar";
 
 interface UserProfileDropdownProps {
   user: AuthUser | null | undefined;
@@ -24,14 +24,6 @@ interface UserProfileDropdownProps {
   onNavigate?: () => void;
 }
 
-function getInitials(user: AuthUser): string {
-  const source = (user.fullName || user.email || "HT").trim();
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
-}
 
 export default function UserProfileDropdown({ user, variant = "solid", onNavigate }: UserProfileDropdownProps) {
   const [open, setOpen] = useState(false);
@@ -87,7 +79,7 @@ export default function UserProfileDropdown({ user, variant = "solid", onNavigat
   }
 
   const displayName = user.fullName?.trim() || user.email;
-  const avatarSrc = safeImageUrl(user.avatarUrl);
+
   const canManage = ["ADMIN", "SUPER_ADMIN", "STAFF"].includes(user.role);
   const canPartner = ["PARTNER", "ADMIN", "SUPER_ADMIN"].includes(user.role);
 
@@ -147,13 +139,7 @@ export default function UserProfileDropdown({ user, variant = "solid", onNavigat
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
       >
-        {avatarSrc ? (
-          <img className="ht-user-avatar" src={avatarSrc} alt="" width={30} height={30} />
-        ) : (
-          <span className="ht-user-avatar" aria-hidden="true">
-            {getInitials(user)}
-          </span>
-        )}
+        <UserAvatar person={user} viewer={user} />
         <span className="ht-user-name">{displayName}</span>
         <ChevronDown size={15} className="ht-user-chevron" aria-hidden="true" />
       </button>

@@ -43,7 +43,8 @@ class UserMeSerializer(serializers.ModelSerializer):
 
     def get_avatarUrl(self, obj) -> str:
         from apps.identity.models import ProfileAvatar
-        return '/api/v1/auth/me/avatar/' if ProfileAvatar.objects.filter(user=obj).exists() else ''
+        changed = ProfileAvatar.objects.filter(user=obj).values_list("updated_at", flat=True).first()
+        return f"/api/v1/auth/me/avatar/?v={int(changed.timestamp() * 1000000)}" if changed else ""
 
     class Meta:
         model = User
@@ -109,6 +110,7 @@ class LoginRequestSerializer(serializers.Serializer):
 
 
 class ProfilePatchSerializer(serializers.Serializer):
+    publishAvatar = serializers.BooleanField(required=False)
     full_name = serializers.CharField(max_length=150, required=False)
     fullName = serializers.CharField(max_length=150, required=False)
     phone = serializers.CharField(max_length=30, required=False, allow_blank=True)

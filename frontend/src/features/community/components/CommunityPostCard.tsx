@@ -1,3 +1,4 @@
+import UserAvatar from "../../../components/ui/UserAvatar";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -218,19 +219,13 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
     }
   };
 
-  const avatarSrc = safeImageUrl(post.author?.avatarUrl);
+
 
   return (
     <article className="post-card">
       <header className="post-header">
         <div className="post-author">
-          {avatarSrc ? (
-            <img src={avatarSrc} alt="" width={40} height={40} className="ht-user-avatar" style={{ width: 40, height: 40 }} />
-          ) : (
-            <span className="ht-user-avatar" style={{ width: 40, height: 40 }} aria-hidden="true">
-              {(post.author?.fullName || "HT").slice(0, 2).toUpperCase()}
-            </span>
-          )}
+          <UserAvatar person={post.author} viewer={user} size={40} />
           <div className="post-author-meta">
             <strong>{post.author?.fullName || "Thành viên Healing Tourism"}</strong>
             <small>
@@ -457,7 +452,7 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
           {commentsQuery.data?.map((comment) => (
             <div key={comment.id} className="comment-item">
               <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                <strong style={{ fontSize: "0.86rem" }}>{comment.author?.fullName || "Thành viên"}</strong>
+                <strong className="comment-person"><UserAvatar person={comment.author} viewer={user} size={28} />{comment.author?.fullName || "Thành viên"}</strong>
                 <div style={{ display: "flex", gap: "0.5rem" }}>
                   <button
                     type="button"
@@ -496,7 +491,7 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
                 <div className="comment-replies">
                   {comment.replies.map((reply) => (
                     <div key={reply.id} style={{ marginBottom: "0.4rem" }}>
-                      <strong style={{ fontSize: "0.82rem" }}>{reply.author?.fullName || "Thành viên"}</strong>
+                      <strong className="comment-person"><UserAvatar person={reply.author} viewer={user} size={24} />{reply.author?.fullName || "Thành viên"}</strong>
                       {reply.body && <p style={{ margin: "0.2rem 0 0", fontSize: "0.86rem", whiteSpace: "pre-wrap" }}>{reply.body}</p>}
                       {reply.images && reply.images.length > 0 && (
                         <div className="comment-gallery">
@@ -579,5 +574,3 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
     </article>
   );
 }
-
-

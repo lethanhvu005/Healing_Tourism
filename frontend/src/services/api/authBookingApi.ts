@@ -9,7 +9,7 @@ export interface AuthUser {
   mfaEnabled?: boolean;
   email_verified_at?: string | null;
   avatarUrl?: string;
-  profile?: { fullName: string; phone: string; birthDate?: string | null; marketingConsent: boolean; emergency_contact_name?: string; emergency_contact_phone?: string };
+  profile?: { avatarUrl?: string; fullName: string; phone: string; birthDate?: string | null; marketingConsent: boolean; emergency_contact_name?: string; emergency_contact_phone?: string };
 }
 
 export interface BookingQuote {

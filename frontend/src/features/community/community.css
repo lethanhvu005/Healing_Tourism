@@ -29,7 +29,7 @@
   width: min(89.6%, 1640px);
   max-width: none;
   margin: 0 auto;
-  padding: 5vw 0 6vw;
+  padding: clamp(36px, 4vw, 72px) 0 clamp(40px, 4.5vw, 80px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -42,28 +42,77 @@
   max-width: 100%;
 }
 
-
 .exp-hero-words h1 {
   margin: 0;
   font-family: var(--ht-font-display);
-  font-size: clamp(48px, 7.35vw, 130px);
+  font-size: clamp(48px, 6.2vw, 106px);
   font-weight: 800;
   line-height: 1.14;
   letter-spacing: -0.055em;
   color: var(--exp-ink);
 }
 
-.exp-hero-words h1 span {
-  color: var(--exp-emerald);
+.exp-hero-words h1 em {
+  display: block;
+  position: relative;
+  width: fit-content;
+  font: italic 1.1em/1.03 Georgia, "Times New Roman", serif;
+  letter-spacing: -.045em;
+  color: #107355;
 }
 
+.exp-hero-words h1 em svg {
+  position: absolute;
+  left: 1%;
+  bottom: -.105em;
+  width: 98%;
+  height: .17em;
+  z-index: -1;
+}
+
+.exp-flight {
+  display: inline-block;
+  width: 1.48em;
+  vertical-align: middle;
+  color: var(--exp-green);
+}
+
+.exp-invite {
+  margin: 1.5rem 0 0;
+  color: #49645a;
+  max-width: 35ch;
+  font-size: clamp(1rem, 1.15vw, 1.24rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.exp-read {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font: 600 .9rem var(--ht-font-display);
+  color: var(--exp-green);
+  background: transparent;
+  border: none;
+  padding: .75rem .35rem;
+  cursor: pointer;
+}
+.exp-read:hover { text-decoration: underline; }
+#journal-feed, .community-feed > [id^="post-"] { scroll-margin-top: 90px; }
+.exp-hero:has(.exp-hero-words:only-child) {
+  justify-content: center;
+  text-align: center;
+  padding-block: 2rem;
+}
+.exp-hero-words:only-child :is(em,.exp-invite) { margin-inline: auto; }
+.exp-hero-words:only-child .exp-hero-actions { justify-content: center; }
 
 .exp-hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  margin-top: 1.85rem;
+  margin-top: 1.25rem;
 }
 
 .exp-btn-dark {
@@ -74,7 +123,7 @@
   min-height: 48px;
   padding: 0 1.45rem;
   border: 0;
-  border-radius: 0;
+  border-radius: 999px;
   background: #093f40;
   color: #ffffff;
   font-family: var(--ht-font-display);
@@ -89,8 +138,6 @@
   transform: translateY(-1px);
 }
 
-
-
 /* Fanned Polaroid Prints */
 .exp-hero-prints {
   position: relative;
@@ -104,6 +151,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  border-radius: 14px;
   width: 46%;
   height: 98%;
   padding: 2.6% 2.6% 3.5%;
@@ -116,6 +164,7 @@
 }
 
 .exp-print img {
+  border-radius: 8px;
   width: 100%;
   flex: 1;
   min-height: 0;
@@ -137,6 +186,12 @@
   text-overflow: ellipsis;
 }
 
+.exp-hero-prints .exp-print:only-child {
+  left: 27%;
+  transform: rotate(4deg);
+}
+.exp-hero-prints .exp-print:first-child:nth-last-child(2) { left: 8%; }
+.exp-hero-prints .exp-print:nth-child(2):last-child { left: 46%; }
 .exp-print-0 {
   transform: rotate(-11deg);
   top: 2%;
@@ -170,7 +225,7 @@
   width: min(89.6%, 1640px);
   max-width: none;
   margin: 0 auto;
-  padding: clamp(2rem, 3.8vw, 3.25rem) 0 clamp(3.5rem, 6vw, 5.5rem);
+  padding: 1rem 0 clamp(3.5rem, 6vw, 5.5rem);
 }
 
 .exp-titlebar {
@@ -185,7 +240,7 @@
 .exp-titlebar h2 {
   margin: 0;
   font-family: var(--ht-font-display);
-  font-size: clamp(1.85rem, 2.8vw, 2.9rem);
+  font-size: clamp(1.65rem, 2.3vw, 2.5rem);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.05em;
@@ -235,8 +290,8 @@
 }
 
 .exp-page-shell .community-topics .filter-pill-btn {
-  border-radius: 0;
-  background: transparent;
+  border-radius: 999px;
+  background: #f6f9f7;
   border: 1px solid var(--exp-line);
   color: var(--exp-muted);
   font-size: 0.83rem;
@@ -274,16 +329,16 @@
   gap: 0.85rem;
   padding: 0.85rem 1rem;
   margin: 0 0 1.5rem;
-  background: #f7f8f3;
+  background: #f4f8f6;
   border: 1px solid var(--exp-line);
-  border-radius: 2px;
+  border-radius: 12px;
 }
 
 .community-prompt-btn {
   flex: 1;
   text-align: left;
   padding: 0.68rem 1rem;
-  border-radius: 0;
+  border-radius: 9px;
   border: 1px solid var(--exp-line);
   background: #ffffff;
   color: var(--exp-muted);
@@ -302,7 +357,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.62rem 1rem;
-  border-radius: 0;
+  border-radius: 9px;
   border: 1px solid var(--exp-green);
   background: #ffffff;
   color: var(--exp-green);
@@ -355,7 +410,7 @@
 }
 
 .exp-feed-layout .post-gallery img {
-  border-radius: 2px;
+  border-radius: 12px;
   height: auto;
   aspect-ratio: 4 / 3;
   max-height: 460px;
@@ -423,8 +478,15 @@
   height: 70px;
   object-fit: cover;
   flex-shrink: 0;
-  border-radius: 2px;
+  border-radius: 12px;
   background: #fff;
+}
+
+.exp-aside-row > span,
+.exp-feed-layout .community-wrap,
+.exp-feed-layout .post-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .exp-aside-row strong {
@@ -465,12 +527,13 @@
 }
 
 .exp-aside-links a {
+  border-radius: 9px;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   padding: 0.6rem 0.85rem;
   border: 1px solid var(--exp-line);
-  background: #f7f8f3;
+  background: #f4f8f6;
   color: var(--exp-ink);
   font-size: 0.88rem;
   font-weight: 650;
@@ -559,7 +622,7 @@
 
 .post-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 0.6rem;
   margin-bottom: 1rem;
 }
@@ -581,7 +644,7 @@
   display: block;
   min-width: 0;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: 12px;
 }
 
 .experiences-page .post-gallery-single img,
@@ -731,7 +794,7 @@
   padding: 0.55rem 0.85rem;
   border-radius: 0;
   border-left: 3px solid #89ad83;
-  background: #f7f8f3;
+  background: #f4f8f6;
   margin-bottom: 0.55rem;
 }
 
@@ -871,7 +934,7 @@
   .exp-hero {
     flex-direction: column;
     align-items: flex-start;
-    padding: 2.25rem 0 2.75rem;
+    padding: 1.75rem 0 2.25rem;
   }
   .exp-hero-prints {
     width: min(96%, 500px);
@@ -889,7 +952,7 @@
 
 @media (max-width: 640px) {
   .exp-hero-words h1 {
-    font-size: clamp(2.6rem, 13.5vw, 4rem);
+    font-size: clamp(2.5rem, 13vw, 4rem);
   }
   .exp-titlebar {
     flex-direction: column;
@@ -922,8 +985,19 @@
   }
 }
 
+@media (max-width: 480px) {
+  .exp-hero-actions { gap: .5rem; }
+  .exp-btn-dark { padding-inline: 1rem; font-size: .86rem; }
+  .exp-read { font-size: .82rem; }
+  .exp-hero-prints { height: 54vw; }
+  .exp-invite { margin-top: 1.15rem; }
+  .exp-titlebar { gap: .65rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .exp-print {
     transition: none !important;
   }
 }
+
+.comment-person { display: inline-flex; align-items: center; gap: .5rem; font-size: .86rem; overflow-wrap: anywhere; }

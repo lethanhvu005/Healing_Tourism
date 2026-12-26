@@ -1,7 +1,8 @@
+import UserAvatar from "../../../components/ui/UserAvatar";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Camera, PenSquare } from "lucide-react";
+import { ArrowDown, ArrowRight, Camera, PenSquare } from "lucide-react";
 import { fetchDestinations } from "../../../services/api/catalogApi";
 import { fetchCommunityPosts, type CommunityPost } from "../../../services/api/communityApi";
 import { useAuthSession } from "../../../services/api/queryKeys";
@@ -94,7 +95,6 @@ export default function ExperiencesPage() {
       province: full?.province || "",
       image: full?.heroImageUrl || full?.hero_image_url || firstPostImage(post) || "/assets/tea-hills-bg.jpg",
     });
-    if (asideDestinations.length >= 4) break;
   }
 
   const showingFallbackDestinations = asideDestinations.length === 0 && allDestinations.length > 0;
@@ -118,15 +118,29 @@ export default function ExperiencesPage() {
         <div className="exp-hero">
           <div className="exp-hero-words">
             <h1>
-              Chuyện
-              <br />
-              đường đi<span>.</span>
+              Chuyện{" "}
+              <svg className="exp-flight" viewBox="0 0 158 78" aria-hidden="true" fill="none">
+                <path d="M3 58C45 82 87 25 56 28C26 31 67 93 121 29" stroke="currentColor" strokeWidth="2.2" strokeDasharray="5 6" strokeLinecap="round" />
+                <path d="M105 17L153 4L134 49L125 28L105 17Z" fill="#dcfc57" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
+                <path d="M125 28L153 4" stroke="currentColor" strokeWidth="2.6" />
+              </svg>
+              <em>đường đi.
+                <svg viewBox="0 0 340 20" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M1 17 Q137 -9 338 9 Q284 9 323 15 Q137 5 1 19Z" fill="#c8ec70" />
+                </svg>
+              </em>
             </h1>
+            <p className="exp-invite">Có khoảnh khắc nào trong chuyến đi mà bạn vẫn nhớ mãi?</p>
             <div className="exp-hero-actions">
               <button type="button" className="exp-btn-dark" onClick={openComposer}>
                 <PenSquare size={17} aria-hidden="true" />
                 <span>Thêm bài viết</span>
               </button>
+              {postsQuery.data && posts.length > 0 && (
+                <button type="button" className="exp-read" onClick={() => document.getElementById("journal-feed")?.scrollIntoView()}>
+                  Đọc {postsQuery.data.meta.totalItems} bài viết <ArrowDown size={16} aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -142,7 +156,7 @@ export default function ExperiencesPage() {
                     aria-label={`Đọc ${post.title || label}`}
                     onClick={() => scrollToPost(post.id)}
                   >
-                    <img src={image} alt="" width={300} height={360} />
+                    <CatalogImage src={image} alt="" eager sizes="(max-width: 960px) 46vw, 22vw" />
                     <b>{label}</b>
                   </button>
                 );
@@ -153,7 +167,7 @@ export default function ExperiencesPage() {
       </section>
 
       {/* EDITORIAL TITLEBAR & 2-COLUMN FEED */}
-      <main className="exp-body page">
+      <main id="journal-feed" className="exp-body page">
         <div className="exp-titlebar">
           <h2>Nhật ký cộng đồng</h2>
 
@@ -193,9 +207,7 @@ export default function ExperiencesPage() {
         <div className="exp-feed-layout">
           <div className="community-wrap">
             <div className="community-composer-prompt">
-              <span className="ht-user-avatar" aria-hidden="true">
-                {(auth.data?.fullName || "HT").slice(0, 2).toUpperCase()}
-              </span>
+              <UserAvatar person={auth.data} viewer={auth.data} size={36} />
               <button type="button" className="community-prompt-btn" onClick={openComposer}>
                 Chia sẻ chuyến đi của bạn...
               </button>

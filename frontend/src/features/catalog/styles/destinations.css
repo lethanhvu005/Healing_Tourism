@@ -74,6 +74,28 @@
   animation: destRise 0.5s ease both;
 }
 
+.dest-hero-scenery:not(.has-ridge) .dest-hero-title {
+  inset: max(-3.2vw, -6vh) 4% auto;
+  font-size: clamp(32px, min(9vw, 17vh), 172px);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  padding-block: .12em;
+  overflow: hidden;
+}
+.dest-hero-scenery:not(.has-ridge) .dest-hero-title[data-long="true"] {
+  font-size: clamp(24px, min(5.4vw, 9vh), 96px);
+  letter-spacing: -.04em;
+}
+.dest-hero-geo span:first-of-type {
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .dest-hero-scenery {
   position: absolute;
   inset: var(--sky) 0 0;
@@ -177,6 +199,11 @@
 }
 
 .dest-hero-lead p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   margin: 0 0 1rem;
   font-size: clamp(0.98rem, 1.32vw, 1.24rem);
   font-weight: 500;
@@ -229,6 +256,26 @@
 /* Filmstrip selector */
 .dest-hero-strip {
   flex-shrink: 0;
+}
+
+.dest-film-controls {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.dest-film-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: white;
+  cursor: pointer;
+}
+.dest-film-controls button:is(:hover, :focus-visible) {
+  color: var(--dest-lime);
 }
 
 .dest-film-label {
@@ -558,6 +605,17 @@
   flex-shrink: 0;
 }
 
+.dest-card-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dest-bento-grid:not(.is-list) .dest-card-label h3,
+.dest-bento-grid:not(.is-list) .dest-card-meta span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 .dest-card-label h3 {
   margin: 0;
   font-family: var(--ht-font-display);
@@ -728,6 +786,9 @@
   .dest-hero-lead p {
     font-size: 0.94rem;
   }
+  .dest-film-label { gap: .25rem; }
+  .dest-film-label span { letter-spacing: normal; }
+  .dest-hero-lead p { -webkit-line-clamp: 2; }
   .dest-film-frames {
     width: 100%;
   }
@@ -767,6 +828,12 @@
   }
   .dest-page-shell .dest-bento-grid.is-list .destination-card img {
     margin-bottom: 0.85rem;
+  }
+}
+
+@media (min-width: 741px) {
+  .dest-page-shell .dest-bento-grid:not(.is-list) .destination-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 

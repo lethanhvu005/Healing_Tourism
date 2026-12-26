@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Compass, LayoutGrid, List, MapPin, Search, ShieldCheck, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, LayoutGrid, List, MapPin, Search, ShieldCheck, X } from "lucide-react";
 import { fetchDestinations, type Destination } from "../../../services/api/catalogApi";
 import QueryState from "../../../components/ui/QueryState";
 import CatalogImage from "../components/CatalogImage";
@@ -28,6 +28,7 @@ function destSrc(dest: Destination): string | undefined {
   return dest.heroImageUrl || dest.hero_image_url || "/assets/tea-hills-bg.jpg";
 }
 
+const filmSize = 4;
 const scenicTitles = new Map([
   ["son-tra-da-nang", "Sơn Trà"],
   ["da-lat-ho-tuyen-lam", "Tuyền Lâm"],
@@ -37,7 +38,7 @@ const scenicTitles = new Map([
 
 export default function Destinations() {
   const [params, setParams] = useSearchParams();
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
 
   // Account for the actual sticky bar, including font changes and mobile layout.
@@ -77,9 +78,20 @@ export default function Destinations() {
   const featured = Array.from(scenicTitles.keys())
     .map((slug) => allDestinations.find((item) => item.slug === slug))
     .filter((item): item is Destination => item !== undefined);
-  const spotlightPool = [...featured, ...allDestinations.filter((item) => !scenicTitles.has(item.slug))].slice(0, 4);
-  const safeIndex = spotlightPool.length > 0 ? activeIndex % spotlightPool.length : 0;
+  // Keep the original opening sequence, then include every published destination.
+  const spotlightPool = [...featured, ...allDestinations.filter((item) => !scenicTitles.has(item.slug))];
+  const safeIndex = Math.max(0, spotlightPool.findIndex((item) => item.id === selectedId));
   const spotlight = spotlightPool[safeIndex];
+  const title = spotlight ? scenicTitles.get(spotlight.slug) ?? spotlight.name : "";
+  const start = Math.min(Math.floor(safeIndex / filmSize) * filmSize, Math.max(0, spotlightPool.length - filmSize));
+  const frames = spotlightPool.slice(start, start + filmSize);
+
+  function step(direction: number) {
+    const count = spotlightPool.length;
+    const next = spotlightPool[(safeIndex + direction + count) % count];
+    if (next) setSelectedId(next.id);
+  }
+
   const summit = allDestinations.find((item) => item.slug === "dinh-ban-co-da-nang");
   const ridge = spotlight?.slug === "son-tra-da-nang" && destSrc(spotlight) === "/assets/dest-sontra-peninsula.jpg";
 
@@ -108,8 +120,8 @@ export default function Destinations() {
 
           <div className={ridge ? "dest-hero-scenery has-ridge" : "dest-hero-scenery"}>
             <CatalogImage key={spotlight.id} src={destSrc(spotlight)} alt="" eager className="dest-hero-img" sizes="100vw" />
-            <h1 key={spotlight.slug} className="dest-hero-title">
-              {scenicTitles.get(spotlight.slug) ?? spotlight.name}
+            <h1 key={spotlight.slug} className="dest-hero-title" data-long={title.length > 14} aria-live="polite" title={title}>
+              {title}
             </h1>
             {ridge && (
               <CatalogImage src={destSrc(spotlight)} alt="" eager className="dest-hero-img dest-ridge" sizes="100vw" />
@@ -125,7 +137,7 @@ export default function Destinations() {
 
           <div className="dest-hero-foreground">
             <div className="dest-hero-lead">
-              <p>{spotlight.summary}</p>
+              {spotlight.summary && <p>{spotlight.summary}</p>}
               <div>
                 <Link to={`/destinations/${spotlight.slug}`} className="dest-cta-primary">
                   <Compass size={19} aria-hidden="true" />
@@ -138,13 +150,25 @@ export default function Destinations() {
               <div className="dest-hero-strip" aria-label="Chuyển điểm đến nổi bật">
                 <div className="dest-film-label">
                   <strong>Điểm đến nổi bật</strong>
-                  <span>
-                    {String(safeIndex + 1).padStart(2, "0")} / {String(spotlightPool.length).padStart(2, "0")}
-                  </span>
+                  <div className="dest-film-controls">
+                    {spotlightPool.length > filmSize && (
+                      <button type="button" aria-label="Điểm đến trước" onClick={() => step(-1)}>
+                        <ChevronLeft size={18} />
+                      </button>
+                    )}
+                    <span>
+                      {String(safeIndex + 1).padStart(2, "0")} / {String(spotlightPool.length).padStart(2, "0")}
+                    </span>
+                    {spotlightPool.length > filmSize && (
+                      <button type="button" aria-label="Điểm đến tiếp theo" onClick={() => step(1)}>
+                        <ChevronRight size={18} />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="dest-film-frames">
-                  {spotlightPool.map((item, idx) => {
-                    const active = idx === safeIndex;
+                  {frames.map((item) => {
+                    const active = item.id === spotlight.id;
                     return (
                       <button
                         key={item.id}
@@ -152,7 +176,7 @@ export default function Destinations() {
                         className="dest-film-btn"
                         aria-label={`Xem ${item.name}`}
                         aria-pressed={active}
-                        onClick={() => setActiveIndex(idx)}
+                        onClick={() => setSelectedId(item.id)}
                       >
                         <CatalogImage src={destSrc(item)} alt="" eager sizes="120px" />
                       </button>

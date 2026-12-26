@@ -1,3 +1,4 @@
+import UserAvatar from "../../../components/ui/UserAvatar";
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -27,7 +28,11 @@ function ProfileForm({ user }: { user: AuthUser }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [avatarVersion, setAvatarVersion] = useState(0);
+  const shared = Boolean(user.profile?.avatarUrl?.startsWith('/api/v1/auth/avatars/'));
+  async function refreshAvatar() {
+    await cache.invalidateQueries({ queryKey: AUTH_ME_QUERY_KEY });
+    await cache.invalidateQueries({ queryKey: ['private', user.id, 'community-posts'] });
+  }
   async function run(action: () => Promise<void>) {
     setBusy(true); setError(''); setMessage('');
     try { await action(); } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
@@ -53,14 +58,27 @@ function ProfileForm({ user }: { user: AuthUser }) {
       {!user.email_verified_at && <button className="secondary-button" disabled={busy} onClick={() => void run(async () => {
         const result = await apiMutate<{ detail: string }>('/auth/email/request/', 'POST', { email: user.email }); setMessage(result.detail);
       })}>Gửi email xác minh</button>}
-      {(user.avatarUrl || avatarVersion > 0) && <img src={`/api/v1/auth/me/avatar/?v=${avatarVersion}`} width={96} height={96} style={{ borderRadius: '50%', objectFit: 'cover' }} alt="Ảnh đại diện của bạn" />}
+      <UserAvatar person={user} viewer={user} size={96} alt="Ảnh đại diện của bạn" />
+      {user.avatarUrl && (
+        <label>
+          <input type="checkbox" checked={shared} disabled={busy} onChange={event => {
+            const publishAvatar = event.target.checked;
+            void run(async () => {
+              await apiMutate('/auth/me/', 'PATCH', { publishAvatar });
+              await refreshAvatar();
+              setMessage(publishAvatar ? 'Đã chia sẻ ảnh đại diện.' : 'Đã ẩn ảnh đại diện với người khác.');
+            });
+          }} />
+          Hiển thị ảnh đại diện công khai trên bài viết, bình luận và phản hồi của tôi
+        </label>
+      )}
       <label>Ảnh đại diện (JPEG/PNG, tối đa 2 MB)<input type="file" accept="image/png,image/jpeg" disabled={busy} onChange={event => {
         const file = event.target.files?.[0]; if (!file) return;
         void run(async () => {
           const data = new FormData(); data.set('avatar', file);
           const response = await fetch('/api/v1/auth/me/avatar/', { method: 'POST', credentials: 'include', headers: { 'X-CSRFToken': await ensureCsrfToken() }, body: data });
           if (!response.ok) throw new Error('Ảnh không hợp lệ hoặc vượt giới hạn 2 MB.');
-          setAvatarVersion(Date.now()); await cache.invalidateQueries({ queryKey: AUTH_ME_QUERY_KEY }); setMessage('Đã lưu ảnh đại diện.');
+          await refreshAvatar(); setMessage('Đã lưu ảnh đại diện.');
         });
       }} /></label>
     </section>

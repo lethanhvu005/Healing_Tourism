@@ -14,7 +14,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from apps.identity.account_actions import request_action, consume_action, change_password
-from apps.identity.models import ProfileAvatar, User
+from apps.identity.models import Profile, ProfileAvatar, User
+from uuid import uuid4
 from apps.identity.permissions import IsAuthenticatedUser
 from config.exceptions import DomainError
 
@@ -113,4 +114,24 @@ class AvatarView(APIView):
         except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
             raise DomainError(detail='Ảnh không hợp lệ.', code='INVALID_AVATAR', status_code=400)
         ProfileAvatar.objects.update_or_create(user=request.user, defaults={'data': buffer.getvalue()})
+        prefix = f"/api/v1/auth/avatars/{user.pk}/"
+        Profile.objects.filter(user=user, avatar_url__startswith=prefix).update(avatar_url=f"{prefix}{uuid4()}/")
         return Response({'avatarUrl': '/api/v1/auth/me/avatar/'})
+
+
+class SharedAvatarView(APIView):
+    """Serve only the version explicitly shared by an active account."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses={(200, 'image/jpeg'): bytes, 404: None})
+    def get(self, request, user_id, version):
+        avatar = ProfileAvatar.objects.filter(
+            user_id=user_id, user__is_active=True, user__is_deleted=False,
+            user__profile__avatar_url=f"/api/v1/auth/avatars/{user_id}/{version}/",
+        ).first()
+        if not avatar:
+            return Response(status=404)
+        response = HttpResponse(bytes(avatar.data), content_type="image/jpeg")
+        response["Cache-Control"] = "private, no-store"
+        return response
