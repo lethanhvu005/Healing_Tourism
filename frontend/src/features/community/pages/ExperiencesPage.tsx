@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Camera, Leaf, PenSquare } from "lucide-react";
+import { ArrowRight, Camera, PenSquare } from "lucide-react";
+import { fetchDestinations } from "../../../services/api/catalogApi";
 import { fetchCommunityPosts, type CommunityPost } from "../../../services/api/communityApi";
 import { useAuthSession } from "../../../services/api/queryKeys";
 import QueryState from "../../../components/ui/QueryState";
+import { safeImageUrl } from "../../../utils/safeImageUrl";
+import CatalogImage from "../../catalog/components/CatalogImage";
 import CommunityPostCard from "../components/CommunityPostCard";
 import CreateEditPostModal from "../components/CreateEditPostModal";
-import CatalogImage from "../../catalog/components/CatalogImage";
 import "../../catalog/styles/catalog.css";
 import "../community.css";
 
@@ -18,6 +20,13 @@ const TABS = [
 ] as const;
 
 const TOPICS = ["", "Tắm rừng", "Thiền & Yoga", "Trekking", "Ẩm thực lành", "Kinh nghiệm du lịch"];
+
+function firstPostImage(post: CommunityPost): string {
+  const fromImages = post.images?.map((i) => safeImageUrl(i.url)).find(Boolean);
+  if (fromImages) return fromImages;
+  const fromUrls = post.imageUrls?.map((u) => safeImageUrl(u)).find(Boolean);
+  return fromUrls || "";
+}
 
 export default function ExperiencesPage() {
   const [params, setParams] = useSearchParams();
@@ -35,6 +44,12 @@ export default function ExperiencesPage() {
   const postsQuery = useQuery({
     queryKey: ["private", auth.data?.id ?? "guest", "community-posts", { tab, topic, q, page, postId }],
     queryFn: ({ signal }) => fetchCommunityPosts({ tab, topic, q, page, postId, pageSize: 10 }, signal),
+  });
+
+  const destinationsQuery = useQuery({
+    queryKey: ["destinations"],
+    queryFn: ({ signal }) => fetchDestinations(signal),
+    staleTime: 60_000,
   });
 
   const updateParam = (key: string, value: string) => {
@@ -55,49 +70,115 @@ export default function ExperiencesPage() {
     setModalOpen(true);
   };
 
+  const posts = postsQuery.data?.items ?? [];
+  const allDestinations = destinationsQuery.data ?? [];
+  const destBySlug = new Map(allDestinations.map((d) => [d.slug, d]));
+
+  // Up to 3 real image-backed posts for the fanned Polaroid stack
+  const polaroidPosts = posts
+    .map((post) => ({ post, image: firstPostImage(post) }))
+    .filter((entry) => Boolean(entry.image))
+    .slice(0, 3);
+
+  // Extract real linked destinations from current posts for the sticky aside
+  const mentionedSlugs = new Set<string>();
+  const asideDestinations: Array<{ slug: string; name: string; province: string; image: string }> = [];
+  for (const post of posts) {
+    const slug = post.destination?.slug;
+    if (!slug || mentionedSlugs.has(slug)) continue;
+    mentionedSlugs.add(slug);
+    const full = destBySlug.get(slug);
+    asideDestinations.push({
+      slug,
+      name: full?.name || post.destination?.name || slug,
+      province: full?.province || "",
+      image: full?.heroImageUrl || full?.hero_image_url || firstPostImage(post) || "/assets/tea-hills-bg.jpg",
+    });
+    if (asideDestinations.length >= 4) break;
+  }
+
+  const showingFallbackDestinations = asideDestinations.length === 0 && allDestinations.length > 0;
+  const sidebarItems = showingFallbackDestinations
+    ? allDestinations.slice(0, 3).map((d) => ({
+        slug: d.slug,
+        name: d.name,
+        province: d.province,
+        image: d.heroImageUrl || d.hero_image_url || "/assets/tea-hills-bg.jpg",
+      }))
+    : asideDestinations;
+
+  const scrollToPost = (targetId: string) => {
+    document.getElementById(`post-${targetId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <main className="content page catalog-page experiences-page">
-      <header className="catalog-banner journey-banner community-banner">
-        <CatalogImage src="/assets/hero-bg.jpg" panorama alt="" sizes="(min-width: 1560px) 1440px, 94vw" />
-        <div>
-          <p><Leaf size={17} aria-hidden="true" /> Cộng đồng Healing Tourism</p>
-          <h1>Trải nghiệm &amp; Chia sẻ hành trình</h1>
-          <span>Lưu lại những khoảnh khắc đáng nhớ và tìm cảm hứng cho chuyến đi tiếp theo.</span>
-          <button type="button" className="journey-cta" onClick={openComposer}>
-            <PenSquare size={17} aria-hidden="true" /> {auth.data ? "Thêm bài viết" : "Đăng bài"}
-          </button>
-        </div>
-      </header>
-      <div className="community-layout">
-      <div className="community-wrap">
-        <div className="community-composer-prompt">
-          <span className="ht-user-avatar" aria-hidden="true">
-            {(auth.data?.fullName || "HT").slice(0, 2).toUpperCase()}
-          </span>
-          <button type="button" className="community-prompt-btn" onClick={openComposer}>
-            Chia sẻ chuyến đi của bạn...
-          </button>
-          <button type="button" className="community-photo-cta" onClick={openComposer}>
-            <Camera size={16} aria-hidden="true" />
-            <span>Thêm ảnh</span>
-          </button>
-        </div>
+    <div className="exp-page-shell experiences-page">
+      {/* EDITORIAL POLAROID HERO (mode2) */}
+      <section className="exp-hero-band" aria-label="Cộng đồng trải nghiệm Healing Tourism">
+        <div className="exp-hero">
+          <div className="exp-hero-words">
+            <p className="exp-hero-eyebrow">Cộng đồng Healing Tourism</p>
+            <h1>
+              Chuyện
+              <br />
+              đường đi<span>.</span>
+            </h1>
+            <p className="exp-hero-lead">
+              Lưu lại những khoảnh khắc đáng nhớ và chia sẻ kinh nghiệm thực tế từ cộng đồng yêu thiên nhiên Việt Nam.
+            </p>
+            <div className="exp-hero-actions">
+              <button type="button" className="exp-btn-dark" onClick={openComposer}>
+                <PenSquare size={17} aria-hidden="true" />
+                <span>{auth.data ? "Thêm bài viết" : "Đăng bài"}</span>
+              </button>
+              <button type="button" className="exp-btn-outline" onClick={openComposer}>
+                <Camera size={17} aria-hidden="true" />
+                <span>Thêm ảnh</span>
+              </button>
+            </div>
+          </div>
 
-        {postId && <button type="button" className="secondary-button community-back-feed" onClick={() => setParams({})}>← Xem tất cả bài viết</button>}
+          {polaroidPosts.length > 0 && (
+            <div className="exp-hero-prints" aria-label="Khoảnh khắc nổi bật từ cộng đồng">
+              {polaroidPosts.map(({ post, image }, idx) => {
+                const label = post.destination?.name || post.topic || post.title || "Trải nghiệm";
+                return (
+                  <button
+                    key={post.id}
+                    type="button"
+                    className={`exp-print exp-print-${idx}`}
+                    aria-label={`Đọc ${post.title || label}`}
+                    onClick={() => scrollToPost(post.id)}
+                  >
+                    <img src={image} alt="" width={300} height={360} />
+                    <b>{label}</b>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
 
-        <div className="community-tabs" role="tablist" aria-label="Phân loại bài viết">
-          {TABS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.key}
-              className={`community-tab-btn ${tab === item.key ? "is-active" : ""}`}
-              onClick={() => updateParam("tab", item.key)}
-            >
-              {item.label}
-            </button>
-          ))}
+      {/* EDITORIAL TITLEBAR & 2-COLUMN FEED */}
+      <main className="exp-body page">
+        <div className="exp-titlebar">
+          <h2>Nhật ký cộng đồng</h2>
+
+          <div className="community-tabs" role="tablist" aria-label="Phân loại bài viết">
+            {TABS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.key}
+                className={`community-tab-btn ${tab === item.key ? "is-active" : ""}`}
+                onClick={() => updateParam("tab", item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="community-topics" aria-label="Lọc theo chủ đề">
@@ -117,71 +198,133 @@ export default function ExperiencesPage() {
           })}
         </div>
 
-        {postsQuery.isLoading && (
-          <div aria-busy="true" aria-label="Đang tải bài viết cộng đồng" className="community-feed">
-            {[1, 2].map(i => <div key={i} className="catalog-skeleton community-post-skeleton" />)}
-          </div>
-        )}
-
-        <QueryState
-          error={postsQuery.error as Error | null}
-          empty={!postsQuery.isLoading && !postsQuery.error && postsQuery.data?.items.length === 0}
-          onRetry={() => void postsQuery.refetch()}
-          onReset={topic || q || postId ? () => setParams({}) : undefined}
-        />
-
-        {postsQuery.data && postsQuery.data.items.length > 0 && (
-          <>
-            <div className="community-feed">
-              {postsQuery.data.items.map((post) => (
-                <CommunityPostCard
-                  key={`${auth.data?.id ?? "guest"}-${post.id}`}
-                  post={post}
-                  onEdit={(p) => {
-                    setEditingPost(p);
-                    setModalOpen(true);
-                  }}
-                />
-              ))}
+        <div className="exp-feed-layout">
+          <div className="community-wrap">
+            <div className="community-composer-prompt">
+              <span className="ht-user-avatar" aria-hidden="true">
+                {(auth.data?.fullName || "HT").slice(0, 2).toUpperCase()}
+              </span>
+              <button type="button" className="community-prompt-btn" onClick={openComposer}>
+                Chia sẻ chuyến đi của bạn...
+              </button>
+              <button type="button" className="community-photo-cta" onClick={openComposer}>
+                <Camera size={16} aria-hidden="true" />
+                <span>Đăng ảnh</span>
+              </button>
             </div>
 
-            {postsQuery.data.meta.totalPages > 1 && (
-              <nav className="pagination" aria-label="Phân trang bài viết">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => updateParam("page", String(page - 1))}
-                >
-                  ← Trang trước
-                </button>
-                <span>
-                  Trang {postsQuery.data.meta.page} / {postsQuery.data.meta.totalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={page >= postsQuery.data.meta.totalPages}
-                  onClick={() => updateParam("page", String(page + 1))}
-                >
-                  Trang sau →
-                </button>
-              </nav>
+            {postId && (
+              <button type="button" className="secondary-button community-back-feed" onClick={() => setParams({})}>
+                ← Xem tất cả bài viết
+              </button>
             )}
-          </>
-        )}
-      </div>
-      <aside className="community-discover">
-        <CatalogImage src="/assets/dest-sontra-peninsula.jpg" alt="Bán đảo Sơn Trà" sizes="(min-width: 1024px) 320px, 90vw" />
-        <div>
-          <h2>Chọn điểm đến tiếp theo</h2>
-          <p>Khám phá không gian thiên nhiên và những chuyến đi phù hợp với bạn.</p>
-          <Link to="/destinations">Tìm điểm đến <ArrowUpRight size={17} aria-hidden="true" /></Link>
-        </div>
-      </aside>
-      </div>
 
-      <CreateEditPostModal key={auth.data?.id ?? "guest"} open={modalOpen} editingPost={editingPost} onClose={() => setModalOpen(false)} />
-    </main>
+            {postsQuery.isLoading && (
+              <div aria-busy="true" aria-label="Đang tải bài viết cộng đồng" className="community-feed">
+                {[1, 2].map((i) => (
+                  <div key={i} className="catalog-skeleton community-post-skeleton" />
+                ))}
+              </div>
+            )}
+
+            <QueryState
+              error={postsQuery.error as Error | null}
+              empty={!postsQuery.isLoading && !postsQuery.error && posts.length === 0}
+              onRetry={() => void postsQuery.refetch()}
+              onReset={topic || q || postId ? () => setParams({}) : undefined}
+            />
+
+            {posts.length > 0 && (
+              <>
+                <div className="community-feed">
+                  {posts.map((post) => (
+                    <div key={`${auth.data?.id ?? "guest"}-${post.id}`} id={`post-${post.id}`}>
+                      <CommunityPostCard
+                        post={post}
+                        onEdit={(p) => {
+                          setEditingPost(p);
+                          setModalOpen(true);
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {postsQuery.data && postsQuery.data.meta.totalPages > 1 && (
+                  <nav className="pagination" aria-label="Phân trang bài viết">
+                    <button
+                      type="button"
+                      disabled={page <= 1}
+                      onClick={() => updateParam("page", String(page - 1))}
+                    >
+                      ← Trang trước
+                    </button>
+                    <span>
+                      Trang {postsQuery.data.meta.page} / {postsQuery.data.meta.totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={page >= postsQuery.data.meta.totalPages}
+                      onClick={() => updateParam("page", String(page + 1))}
+                    >
+                      Trang sau →
+                    </button>
+                  </nav>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* STICKY RIGHT ASIDE */}
+          <aside className="exp-aside" aria-label="Điểm đến liên quan và lối tắt">
+            {sidebarItems.length > 0 && (
+              <div className="exp-aside-block">
+                <h3>{showingFallbackDestinations ? "Điểm đến gợi ý" : "Điểm đến trong bài"}</h3>
+                {sidebarItems.map((dest) => (
+                  <Link key={dest.slug} to={`/destinations/${dest.slug}`} className="exp-aside-row">
+                    <CatalogImage src={dest.image} alt={dest.name} sizes="110px" />
+                    <span>
+                      <strong>{dest.name}</strong>
+                      {dest.province && <small>{dest.province}</small>}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <div className="exp-aside-block">
+              <h3>Góc cá nhân</h3>
+              {postsQuery.data && (
+                <p className="exp-aside-stat">
+                  Đang hiển thị <strong>{posts.length}</strong> /{" "}
+                  <strong>{postsQuery.data.meta.totalItems}</strong> bài chia sẻ đã xuất bản.
+                </p>
+              )}
+              <div className="exp-aside-links">
+                <Link to={auth.data ? "/my-posts" : "/login?next=/my-posts"}>
+                  <span>Bài viết của tôi</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <Link to={auth.data ? "/saved-posts" : "/login?next=/saved-posts"}>
+                  <span>Bài viết đã lưu</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <Link to="/destinations">
+                  <span>Tất cả điểm đến</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <CreateEditPostModal
+        key={auth.data?.id ?? "guest"}
+        open={modalOpen}
+        editingPost={editingPost}
+        onClose={() => setModalOpen(false)}
+      />
+    </div>
   );
 }
-
-
