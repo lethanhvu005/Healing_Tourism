@@ -461,3 +461,8 @@
 .guides-directory-page .guide-card { border-radius:14px; padding:24px; }
 .guides-directory-page .guide-card .tour-card-detail-link { background:#14583f; border-radius:8px; }
 .guides-directory-page .guide-skeleton { min-height: 280px; }
+
+.guides-directory-page .guides-directory-banner {
+  align-items: flex-start;
+  justify-content: center;
+}

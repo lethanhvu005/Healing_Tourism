@@ -35,19 +35,21 @@ export default function GuidesListPage() {
   };
 
   const items = query.data?.items || [];
+  const featuredGuide = items.find(g => safeImageUrl(g.coverImageUrl));
+  const heroImage = safeImageUrl(featuredGuide?.coverImageUrl) || "/assets/alpine-inner.jpg";
   const totalGuides = query.data?.meta.totalItems;
   const guideSelfCta = auth.data ? "/guides/me" : "/login?next=/guides/me";
 
   return (
     <main className="content page catalog-page guides-directory-page">
-      <header className="catalog-banner journey-banner guides-directory-banner">
-        <CatalogImage src="/assets/alpine-inner.jpg" panorama alt="" sizes="(min-width: 1560px) 1440px, 94vw" />
+      <header className="catalog-banner journey-banner guides-editorial-hero guides-directory-banner">
+        <CatalogImage src={heroImage} panorama alt="" className="guides-hero-bg" sizes="(min-width: 1560px) 1440px, 94vw" />
         <div>
           <p><Compass size={17} aria-hidden="true" /> Danh bạ hướng dẫn viên</p>
           <h1>Hướng dẫn viên Healing Tourism</h1>
           <span>Tìm người đồng hành theo chuyên môn, khu vực, ngôn ngữ và hồ sơ công khai.</span>
           <div className="journey-actions">
-            <Link to={guideSelfCta} className="journey-cta"><PenSquare size={17} aria-hidden="true" /> Quản lý hồ sơ HDV</Link>
+            <Link to={guideSelfCta} className="journey-cta"><PenSquare size={17} aria-hidden="true" /> Đăng ảnh &amp; Hướng dẫn của bạn</Link>
             <Link to="/tours" className="journey-secondary">Khám phá tour</Link>
           </div>
         </div>

@@ -12,6 +12,9 @@ function variants(src: string, panorama: boolean) {
   if (/^\/api\/v1\/catalog\/images\/[a-f\d-]+\/$/i.test(pathname)) {
     return [400, 640, 960].map(w => `${origin === location.origin ? pathname : origin + pathname}?w=${w} ${w}w`).join(", ");
   }
+  if (origin === location.origin && pathname === "/assets/son-tra/cay-da-tan-la-960w.webp") {
+    return [480, 960, 1276].map(width => `/assets/son-tra/cay-da-tan-la-${width}w.webp ${width}w`).join(", ");
+  }
   const asset = pathname.match(/^\/assets\/([\w-]+)\.jpg$/)?.[1];
   if (!asset) return undefined;
   const name = panorama ? `panorama-${asset}` : asset;
@@ -27,9 +30,10 @@ type ImageProps = {
   sizes: string;
   panorama?: boolean;
   eager?: boolean;
+  className?: string;
 };
 
-export default function CatalogImage({ src, alt, sizes, panorama = false, eager = false }: ImageProps) {
+export default function CatalogImage({ src, alt, sizes, panorama = false, eager = false, className }: ImageProps) {
   const url = safeImageUrl(src);
   const ref = useRef<HTMLImageElement>(null);
   const [nearby, setNearby] = useState(false);
@@ -52,6 +56,7 @@ export default function CatalogImage({ src, alt, sizes, panorama = false, eager 
   return (
     <img
       ref={ref}
+      className={className}
       alt={alt}
       style={ready ? undefined : { visibility: "hidden" }}
       width={panorama ? 1600 : 640}
