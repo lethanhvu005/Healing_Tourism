@@ -30,3 +30,25 @@ def test_bootstrap_stops_on_check_or_migration_failure(monkeypatch, codes, expec
             execute.assert_not_called()
         else:
             execute.assert_called_once_with('gunicorn', ['gunicorn', 'config.wsgi:application', '--config', 'gunicorn.conf.py'])
+
+
+def test_bootstrap_can_seed_demo_data_only_with_explicit_staging_opt_in(monkeypatch):
+    monkeypatch.setenv('DEPLOYMENT_STAGE', 'staging')
+    monkeypatch.setenv('DJANGO_SETTINGS_MODULE', 'config.settings.prod')
+    monkeypatch.setenv('SEED_DEMO_DATA', 'true')
+    monkeypatch.setenv('ALLOW_DEMO_DATA', 'true')
+    with patch.object(start_staging.os, 'chdir'), patch.object(start_staging.os, 'execvp'), \
+            patch.object(start_staging.subprocess, 'run', side_effect=[SimpleNamespace(returncode=0) for _ in range(3)]) as run:
+        assert start_staging.main() == 0
+        assert run.call_args_list[2].args[0][2:] == ['seed_demo']
+
+
+def test_bootstrap_rejects_demo_seed_without_allow_flag(monkeypatch):
+    monkeypatch.setenv('DEPLOYMENT_STAGE', 'staging')
+    monkeypatch.setenv('DJANGO_SETTINGS_MODULE', 'config.settings.prod')
+    monkeypatch.setenv('SEED_DEMO_DATA', 'true')
+    monkeypatch.delenv('ALLOW_DEMO_DATA', raising=False)
+    with patch.object(start_staging.os, 'chdir'), patch.object(start_staging.os, 'execvp'), \
+            patch.object(start_staging.subprocess, 'run', side_effect=[SimpleNamespace(returncode=0) for _ in range(2)]) as run:
+        assert start_staging.main() == 1
+        assert run.call_count == 2

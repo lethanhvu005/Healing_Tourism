@@ -1,4 +1,5 @@
 from apps.catalog.safety import verify_destination, verify_safety, publish_tour
+from apps.catalog.demo_user_data import seed_user_facing_demo
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -465,4 +466,16 @@ class Command(BaseCommand):
                     first_post.comments_count = published_cmt_count
                     first_post.save(update_fields=["comments_count"])
 
-        self.stdout.write(self.style.SUCCESS("Seeded DEMO catalog, guides, and community data safely (is_demo_data=True)."))
+            user_facing_summary = seed_user_facing_demo(
+                seeded_departures=seeded_departures,
+                seeded_guides=seeded_guides,
+                seeded_posts=seeded_posts,
+                partner_user=partner_user,
+            )
+
+        self.stdout.write(
+            self.style.SUCCESS(
+                "Seeded DEMO catalog, guides, community, and user-facing data safely "
+                f"(is_demo_data=True): {user_facing_summary}"
+            )
+        )

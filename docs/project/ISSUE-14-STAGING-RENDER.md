@@ -86,6 +86,8 @@ python start_staging.py
 
 Deploy commit có script này. Script yêu cầu `DEPLOYMENT_STAGE=staging`, `DJANGO_SETTINGS_MODULE=config.settings.prod`, chạy deploy checks và migration trước khi chuyển sang Gunicorn; nếu một bước lỗi sẽ không khởi động web. Dùng cho lần bootstrap một web instance, chưa chạy các worker; không dùng cho production hoặc rollout nhiều instance. Khi migration thành công, xóa Docker Command để trở về CMD mặc định. Những release sau cần bước migration riêng và backup theo runbook. Cách này chỉ giúp xem thử, không khắc phục giới hạn SMTP/worker/backup của Free.
 
+Để nạp dữ liệu mẫu chân thật cho toàn bộ luồng người dùng trong staging, đặt thêm `ALLOW_DEMO_DATA=true` và `SEED_DEMO_DATA=true` trước khi deploy. Script sẽ chạy `seed_demo` sau migration trong cùng transaction; dữ liệu luôn được đánh dấu `is_demo_data=true`, lệnh idempotent và chỉ được phép ở staging. Không đặt `SEED_DEMO_DATA=true` ở production.
+
 Nếu log có `/bin/sh: ... python manage.py ... && ...: not found`, shell đã nhận cả chuỗi thành một tên lệnh; dùng script trên thay cho chuỗi `/bin/sh -c` trong Docker Command.
 
 Deploy ứng viên SHA ở đầu tài liệu (hoặc SHA mới hơn đã có CI xanh), ghi SHA và Deploy ID thực tế. Tại Render Shell của web chạy:
