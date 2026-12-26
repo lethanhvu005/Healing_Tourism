@@ -374,7 +374,7 @@ test.describe('Upgrade Features E2E (Header, Sidebar Filter, Search, Guides, Com
 
     // Create a new community post and verify DB persistence in /my-posts
     const uniqueTitle = `Trải nghiệm E2E Đà Lạt ${Date.now()}`;
-    await page.getByRole('button', { name: 'Đăng bài' }).click();
+    await page.getByRole('button', { name: 'Thêm bài viết', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByLabel('Tiêu đề bài viết').fill(uniqueTitle);
