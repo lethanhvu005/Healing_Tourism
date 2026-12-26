@@ -15,6 +15,8 @@ export interface CommunityPostImage {
   altText?: string;
 }
 
+export type ReactionKind = "LIKE" | "LOVE" | "CARE" | "HAHA" | "WOW" | "SAD" | "ANGRY";
+
 export interface CommunityPost {
   id: string;
   title: string;
@@ -32,6 +34,7 @@ export interface CommunityPost {
   commentsCount: number;
   bookmarksCount?: number;
   isLiked?: boolean;
+  reactionKind?: ReactionKind | null;
   isBookmarked?: boolean;
   isOwner?: boolean;
   createdAt: string;
@@ -67,6 +70,7 @@ export interface CommunityPostsParams {
   mine?: boolean;
   bookmarked?: boolean;
   q?: string;
+  postId?: string;
   page?: number;
   pageSize?: number;
 }
@@ -161,6 +165,7 @@ export async function fetchCommunityPosts(
   if (params.mine) sp.set("mine", "true");
   if (params.bookmarked) sp.set("bookmarked", "true");
   if (params.q) sp.set("q", params.q);
+  if (params.postId) sp.set("post", params.postId);
   if (params.page && params.page > 1) sp.set("page", String(params.page));
   if (params.pageSize) sp.set("pageSize", String(params.pageSize));
   const qs = sp.toString();
@@ -292,11 +297,11 @@ export async function deletePostComment(commentId: string): Promise<void> {
   await deleteNoBody(`/community/comments/${encodeURIComponent(commentId)}/`);
 }
 
-export async function togglePostReaction(postId: string, currentlyLiked: boolean): Promise<void> {
+export async function togglePostReaction(postId: string, currentlyLiked: boolean, kind: ReactionKind = "LIKE"): Promise<void> {
   if (currentlyLiked) {
     await deleteNoBody(`/community/posts/${encodeURIComponent(postId)}/reactions/`);
   } else {
-    await apiMutate(`/community/posts/${encodeURIComponent(postId)}/reactions/`, "POST", {});
+    await apiMutate(`/community/posts/${encodeURIComponent(postId)}/reactions/`, "POST", { kind });
   }
 }
 
@@ -345,3 +350,4 @@ export async function fetchModerationReports(signal?: AbortSignal): Promise<Comm
 export async function resolveCommunityReport(reportId: string, resolution: string): Promise<void> {
   await apiMutate(`/community/moderation/reports/${encodeURIComponent(reportId)}/resolve/`, "POST", { resolution });
 }
+

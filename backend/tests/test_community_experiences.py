@@ -153,6 +153,16 @@ def test_community_moderation_interactions_and_audit_log(community_users):
     res_like = other_client.post(f"/api/v1/community/posts/{post.id}/reactions/", {}, format="json")
     assert res_like.status_code == 200
     assert res_like.data["likesCount"] == 1
+    changed = other_client.post(
+        f"/api/v1/community/posts/{post.id}/reactions/", {"kind": "LOVE"}, format="json"
+    )
+    assert changed.status_code == 200
+    assert changed.data["likesCount"] == 1
+    assert changed.data["reactionKind"] == "LOVE"
+    shared = other_client.get("/api/v1/community/posts/", {"post": str(post.id)})
+    assert shared.data["count"] == 1
+    assert shared.data["data"][0]["reactionKind"] == "LOVE"
+    assert APIClient().get("/api/v1/community/posts/", {"post": "invalid"}).data["count"] == 0
     res_unlike = other_client.delete(f"/api/v1/community/posts/{post.id}/reactions/")
     assert res_unlike.status_code == 200
     assert res_unlike.data["likesCount"] == 0
@@ -317,3 +327,4 @@ def test_comment_images_moderation_bypass_and_demo_guard(community_users):
             ).status_code
             == 404
         )
+

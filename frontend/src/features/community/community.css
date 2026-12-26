@@ -418,3 +418,20 @@
   .experiences-page .community-photo-cta span { display: none; }
   .experiences-page .community-prompt-btn { min-width: 0; font-size: .82rem; }
 }
+
+/* Travel journal: large photographs, compact action bar and accessible reactions. */
+.post-gallery-single { grid-template-columns: minmax(0, 1fr); }
+.post-gallery-image { display: block; min-width: 0; overflow: hidden; border-radius: 12px; }
+.experiences-page .post-gallery-single img, .post-gallery-single img { height: auto; width: 100%; max-height: 520px; object-fit: contain; background: var(--ht-canvas-alabaster); aspect-ratio: auto; }
+.post-reaction-control { display: inline-flex; align-items: center; position: relative; gap: 0.15rem; }
+.post-reaction-picker { display: inline-grid; place-items: center; border: 1px solid var(--ht-border-crisp); border-radius: 100%; background: white; color: var(--ht-ink-body); width: 32px; height: 32px; cursor: pointer; }
+.post-reaction-menu { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 10; display: flex; flex-wrap: wrap; gap: 3px; width: max-content; max-width: min(270px, 76vw); padding: 0.5rem; border-radius: 20px; background: white; border: 1px solid var(--ht-border-crisp); box-shadow: 0 10px 30px rgb(15 45 32 / 17%); }
+.post-reaction-menu button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; font-size: 1.4rem; cursor: pointer; }
+.post-reaction-menu button:hover, .post-reaction-menu button[aria-pressed="true"] { background: var(--ht-botanical-soft); }
+.post-reaction-menu button:focus-visible, .post-reaction-picker:focus-visible { outline: 2px solid var(--ht-botanical); outline-offset: 2px; }
+.community-back-feed { margin: 0 0 1rem; }
+@media (max-width: 560px) {
+  .post-card { padding: 0.9rem; }
+  .post-gallery-single img { max-height: 420px; }
+  .post-action-btn { padding: 0.4rem 0.55rem; }
+}

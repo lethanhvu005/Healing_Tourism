@@ -1,5 +1,6 @@
 import json
 import re
+import uuid
 from typing import Any
 
 from django.conf import settings
@@ -33,7 +34,7 @@ CommunityPostInputSchema = shape(
 )
 CommunityCommentInputSchema = shape("CommunityCommentInput", body=Text(), parentId=serializers.UUIDField(required=False, allow_null=True))
 CommunityReactionInputSchema = shape("CommunityReactionInput", kind=Text(required=False))
-CommunityReactionResponse = shape("CommunityReactionResponse", data=serializers.DictField(), liked=Boolean(), likesCount=Integer())
+CommunityReactionResponse = shape("CommunityReactionResponse", data=serializers.DictField(), liked=Boolean(), likesCount=Integer(), reactionKind=Text(required=False))
 CommunityBookmarkResponse = shape("CommunityBookmarkResponse", data=serializers.DictField(), bookmarked=Boolean(), bookmarksCount=Integer())
 CommunityReportInputSchema = shape("CommunityReportInput", reason=Text(), commentId=serializers.UUIDField(required=False, allow_null=True))
 CommunityFollowResponse = shape("CommunityFollowResponse", data=serializers.DictField(), following=Boolean())
@@ -69,6 +70,8 @@ from apps.identity.permissions import (
 from config.exceptions import DomainError
 from config.pagination import BoundedPageNumberPagination
 from config.text_utils import normalize_vietnamese
+
+REACTION_KINDS = {"LIKE", "LOVE", "CARE", "HAHA", "WOW", "SAD", "ANGRY"}
 
 MAX_COMMUNITY_IMAGES = 6
 MAX_COMMENT_IMAGES = 4
@@ -244,7 +247,7 @@ def serialize_community_post(
     post: CommunityPost,
     *,
     viewer: User | None = None,
-    liked_ids: set | None = None,
+    liked_ids: dict | set | None = None,
     bookmarked_ids: set | None = None,
     following_ids: set | None = None,
 ) -> dict[str, Any]:
@@ -288,6 +291,7 @@ def serialize_community_post(
         "bookmarksCount": post.bookmarks_count,
         "likedByMe": is_liked,
         "isLiked": is_liked,
+        "reactionKind": (liked_ids.get(post.id) if isinstance(liked_ids, dict) else "LIKE") if is_liked else None,
         "bookmarkedByMe": is_bookmarked,
         "isBookmarked": is_bookmarked,
         "followingAuthor": is_following,
@@ -298,13 +302,13 @@ def serialize_community_post(
     }
 
 
-def _viewer_sets(viewer, posts: list[CommunityPost]) -> tuple[set, set, set]:
+def _viewer_sets(viewer, posts: list[CommunityPost]) -> tuple[dict, set, set]:
     if not viewer or not viewer.is_authenticated or not posts:
-        return set(), set(), set()
+        return {}, set(), set()
     post_ids = [p.id for p in posts]
     author_ids = list({p.author_id for p in posts})
-    liked = set(
-        CommunityReaction.objects.filter(user=viewer, post_id__in=post_ids).values_list("post_id", flat=True)
+    liked = dict(
+        CommunityReaction.objects.filter(user=viewer, post_id__in=post_ids).values_list("post_id", "kind")
     )
     bookmarked = set(
         CommunityBookmark.objects.filter(user=viewer, post_id__in=post_ids).values_list("post_id", flat=True)
@@ -355,6 +359,7 @@ class CommunityPostListCreateView(APIView):
             OpenApiParameter("mine", bool),
             OpenApiParameter("bookmarked", bool),
             OpenApiParameter("q", str),
+            OpenApiParameter("post", str),
         ],
         responses={200: CommunityPagedResponse},
     )
@@ -391,6 +396,13 @@ class CommunityPostListCreateView(APIView):
                 else:
                     following_ids = UserFollow.objects.filter(follower=request.user).values_list("following_id", flat=True)
                     qs = qs.filter(author_id__in=following_ids)
+
+        post_id = request.query_params.get("post")
+        if post_id:
+            try:
+                qs = qs.filter(id=uuid.UUID(post_id))
+            except (ValueError, AttributeError):
+                qs = qs.none()
 
         if topic:
             topic_norm = normalize_vietnamese(topic)
@@ -907,8 +919,10 @@ class CommunityReactionView(APIView):
         if not post:
             raise DomainError(detail="Không tìm thấy bài viết.", code="RESOURCE_NOT_FOUND", status_code=404)
         _assert_post_readable(post, request, public_only=True)
-        kind = str(request.data.get("kind", "LIKE")).strip().upper()[:16] or "LIKE"
-        _, created = CommunityReaction.objects.get_or_create(
+        kind = str(request.data.get("kind", "LIKE")).strip().upper() or "LIKE"
+        if kind not in REACTION_KINDS:
+            raise DomainError(detail="Cảm xúc không hợp lệ.", code="INVALID_REACTION", status_code=400)
+        reaction, created = CommunityReaction.objects.get_or_create(
             post=post,
             user=request.user,
             defaults={"kind": kind},
@@ -916,7 +930,11 @@ class CommunityReactionView(APIView):
         if created:
             CommunityPost.objects.filter(pk=post.pk).update(likes_count=F("likes_count") + 1)
             post.refresh_from_db(fields=["likes_count"])
-        return Response({"data": {"liked": True, "likesCount": post.likes_count}, "liked": True, "likesCount": post.likes_count})
+        elif reaction.kind != kind:
+            reaction.kind = kind
+            reaction.save(update_fields=["kind"])
+        result = {"liked": True, "likesCount": post.likes_count, "reactionKind": kind}
+        return Response({"data": result, **result})
 
     @extend_schema(responses={200: CommunityReactionResponse})
     @transaction.atomic
@@ -1168,3 +1186,4 @@ class ModerationReportResolveView(APIView):
                 "status": report.status,
             }
         )
+

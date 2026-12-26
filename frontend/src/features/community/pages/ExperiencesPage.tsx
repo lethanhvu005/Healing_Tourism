@@ -29,11 +29,12 @@ export default function ExperiencesPage() {
   const tab = (params.get("tab") as "latest" | "featured" | "following") || "latest";
   const topic = params.get("topic") || "";
   const q = params.get("q") || "";
+  const postId = params.get("post") || "";
   const page = Math.max(1, Number(params.get("page") || "1") || 1);
 
   const postsQuery = useQuery({
-    queryKey: ["private", auth.data?.id ?? "guest", "community-posts", { tab, topic, q, page }],
-    queryFn: ({ signal }) => fetchCommunityPosts({ tab, topic, q, page, pageSize: 10 }, signal),
+    queryKey: ["private", auth.data?.id ?? "guest", "community-posts", { tab, topic, q, page, postId }],
+    queryFn: ({ signal }) => fetchCommunityPosts({ tab, topic, q, page, postId, pageSize: 10 }, signal),
   });
 
   const updateParam = (key: string, value: string) => {
@@ -41,6 +42,7 @@ export default function ExperiencesPage() {
     if (value) next.set(key, value);
     else next.delete(key);
     if (key !== "page") next.delete("page");
+    if (key !== "post") next.delete("post");
     setParams(next);
   };
 
@@ -62,7 +64,7 @@ export default function ExperiencesPage() {
           <h1>Trải nghiệm &amp; Chia sẻ hành trình</h1>
           <span>Lưu lại những khoảnh khắc đáng nhớ và tìm cảm hứng cho chuyến đi tiếp theo.</span>
           <button type="button" className="journey-cta" onClick={openComposer}>
-            <PenSquare size={17} aria-hidden="true" /> Đăng bài
+            <PenSquare size={17} aria-hidden="true" /> {auth.data ? "Thêm bài viết" : "Đăng bài"}
           </button>
         </div>
       </header>
@@ -80,6 +82,8 @@ export default function ExperiencesPage() {
             <span>Thêm ảnh</span>
           </button>
         </div>
+
+        {postId && <button type="button" className="secondary-button community-back-feed" onClick={() => setParams({})}>← Xem tất cả bài viết</button>}
 
         <div className="community-tabs" role="tablist" aria-label="Phân loại bài viết">
           {TABS.map((item) => (
@@ -123,7 +127,7 @@ export default function ExperiencesPage() {
           error={postsQuery.error as Error | null}
           empty={!postsQuery.isLoading && !postsQuery.error && postsQuery.data?.items.length === 0}
           onRetry={() => void postsQuery.refetch()}
-          onReset={topic || q ? () => setParams({}) : undefined}
+          onReset={topic || q || postId ? () => setParams({}) : undefined}
         />
 
         {postsQuery.data && postsQuery.data.items.length > 0 && (
@@ -179,4 +183,5 @@ export default function ExperiencesPage() {
     </main>
   );
 }
+
 

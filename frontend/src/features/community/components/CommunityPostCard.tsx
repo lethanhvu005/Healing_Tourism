@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bookmark,
   Camera,
+  ChevronDown,
   Compass,
   Edit3,
   Flag,
@@ -24,6 +25,7 @@ import {
   togglePostBookmark,
   togglePostReaction,
   type CommunityPost,
+  type ReactionKind,
 } from "../../../services/api/communityApi";
 import Dialog from "../../../components/ui/Dialog";
 import { useAuthSession } from "../../../services/api/queryKeys";
@@ -42,6 +44,16 @@ const STATUS_LABELS: Record<string, string> = {
   HIDDEN: "Đã ẩn",
 };
 
+const REACTIONS: { kind: ReactionKind; emoji: string; label: string }[] = [
+  { kind: "LIKE", emoji: "👍", label: "Thích" },
+  { kind: "LOVE", emoji: "❤️", label: "Yêu thích" },
+  { kind: "CARE", emoji: "🤗", label: "Thương thương" },
+  { kind: "HAHA", emoji: "😆", label: "Haha" },
+  { kind: "WOW", emoji: "😮", label: "Wow" },
+  { kind: "SAD", emoji: "😢", label: "Buồn" },
+  { kind: "ANGRY", emoji: "😠", label: "Tức giận" },
+];
+
 export default function CommunityPostCard({ post, onEdit }: CommunityPostCardProps) {
   const auth = useAuthSession();
   const user = auth.data;
@@ -49,6 +61,7 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
   const qc = useQueryClient();
 
   const [showComments, setShowComments] = useState(false);
+  const [showReactions, setShowReactions] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [commentFiles, setCommentFiles] = useState<File[]>([]);
   const [commentPreviews, setCommentPreviews] = useState<string[]>([]);
@@ -79,8 +92,10 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
     return true;
   };
 
+  const selectedReaction = post.isLiked ? (post.reactionKind || "LIKE") : null;
+  const activeReaction = REACTIONS.find(reaction => reaction.kind === selectedReaction);
   const likeMut = useMutation({
-    mutationFn: () => togglePostReaction(post.id, Boolean(post.isLiked)),
+    mutationFn: (kind: ReactionKind | null) => togglePostReaction(post.id, kind === null, kind ?? "LIKE"),
     onSuccess: () => void qc.invalidateQueries({ predicate: query => query.queryKey.includes("community-posts") }),
   });
 
@@ -190,7 +205,11 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
   };
 
   const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/experiences?q=${encodeURIComponent(post.title)}`;
+    const shareUrl = `${window.location.origin}/experiences?post=${encodeURIComponent(post.id)}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: post.title, url: shareUrl }); return; }
+      catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; }
+    }
     try {
       await navigator.clipboard.writeText(shareUrl);
       setFeedback("Đã sao chép liên kết bài viết.");
@@ -259,9 +278,9 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
       )}
 
       {gallery.length > 0 && (
-        <div className="post-gallery">
+        <div className={`post-gallery ${gallery.length === 1 ? "post-gallery-single" : ""}`}>
           {gallery.map((img, i) => (
-            <img key={`${img.url}-${i}`} src={img.url} alt={img.alt} decoding="async" loading="lazy" />
+            <a className="post-gallery-image" key={`${img.url}-${i}`} href={img.url} target="_blank" rel="noreferrer"><img src={img.url} alt={img.alt} decoding="async" loading="lazy" /></a>
           ))}
         </div>
       )}
@@ -289,18 +308,34 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
       )}
 
       <div className="post-actions">
-        <button
-          type="button"
-          className={`post-action-btn ${post.isLiked ? "is-active" : ""}`}
-          aria-pressed={Boolean(post.isLiked)}
-          disabled={likeMut.isPending}
-          onClick={() => {
-            if (requireLogin()) likeMut.mutate();
-          }}
-        >
-          <Heart size={15} fill={post.isLiked ? "currentColor" : "none"} aria-hidden="true" />
-          <span>{post.likesCount} thích</span>
-        </button>
+        <div className="post-reaction-control">
+          <button
+            type="button"
+            className={`post-action-btn ${post.isLiked ? "is-active" : ""}`}
+            aria-pressed={Boolean(post.isLiked)}
+            disabled={likeMut.isPending}
+            onClick={() => { if (requireLogin()) likeMut.mutate(post.isLiked ? null : "LIKE"); }}
+          >
+            {activeReaction ? <span aria-hidden="true">{activeReaction.emoji}</span> : <Heart size={16} aria-hidden="true" />}
+            <span>{post.likesCount} {activeReaction?.label.toLowerCase() || "thích"}</span>
+          </button>
+          <button type="button" className="post-reaction-picker" aria-label="Chọn cảm xúc"
+            aria-expanded={showReactions} disabled={likeMut.isPending}
+            onClick={() => { if (requireLogin()) setShowReactions(open => !open); }}>
+            <ChevronDown size={15} aria-hidden="true" />
+          </button>
+          {showReactions && (
+            <div className="post-reaction-menu" aria-label="Các cảm xúc">
+              {REACTIONS.map(reaction => (
+                <button type="button" key={reaction.kind} title={reaction.label} aria-label={reaction.label}
+                  aria-pressed={selectedReaction === reaction.kind}
+                  onClick={() => { setShowReactions(false); likeMut.mutate(selectedReaction === reaction.kind ? null : reaction.kind); }}>
+                  <span aria-hidden="true">{reaction.emoji}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         <button
           type="button"
@@ -544,4 +579,5 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
     </article>
   );
 }
+
 
