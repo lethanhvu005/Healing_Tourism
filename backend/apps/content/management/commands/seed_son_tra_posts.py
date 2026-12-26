@@ -37,7 +37,7 @@ class Command(BaseCommand):
             image_id = uuid.UUID(f"f35e2700-24f0-5c30-8c3b-5159e20124{index:02d}")
             dest = Destination.objects.filter(slug=destinations[item["dest"]]).first()
             post, created = CommunityPost.objects.get_or_create(id=post_id, defaults={
-                "author": author, "title": item["title"], "body": item["body"] + "\n\nBài mẫu — nhật ký ảnh do chủ dự án Healing Tourism cung cấp.",
+                "author": author, "title": item["title"], "body": item["body"],
                 "topic": item["topic"], "hashtags": item["tags"], "destination": dest,
                 "status": CommunityPostStatus.PUBLISHED if options["publish"] else CommunityPostStatus.DRAFT,
             })
