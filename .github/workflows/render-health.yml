@@ -1,0 +1,32 @@
+name: Healing Tourism Render health check
+
+on:
+  schedule:
+    # Leave five minutes of headroom before Render's 15-minute idle timeout.
+    - cron: '3,13,23,33,43,53 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/render-health.yml']
+
+permissions: {}
+
+concurrency:
+  group: healing-tourism-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'lethanhvu005/Healing_Tourism'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify the public Django health endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 90 \
+            --retry 1 --retry-delay 5 --retry-max-time 65 \
+            --header 'Cache-Control: no-cache' \
+            'https://healing-tourism.onrender.com/api/v1/health/' |
+            jq -e '.status == "ok" and .service == "healing-tourism-api"'
