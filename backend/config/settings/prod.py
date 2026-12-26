@@ -54,3 +54,7 @@ SECURE_HSTS_PRELOAD = True
 SECURE_SSL_REDIRECT = True
 # Container probes use the private application socket, never accept forwarded auth.
 SECURE_REDIRECT_EXEMPT = [r'^api/v1/(health/|ready/|health/ready/)$']
+
+
+# Only explicitly viewer-independent public list/config views opt in.
+PUBLIC_READ_CACHE_SECONDS = 15

@@ -1,3 +1,4 @@
+from config.public_reads import PublicReadAuthenticationMixin, cache_public_data
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -146,7 +147,7 @@ def _guide_public_tours_queryset(guide: GuideProfile):
     )
 
 
-class PublicGuideListView(APIView):
+class PublicGuideListView(PublicReadAuthenticationMixin, APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(
@@ -162,6 +163,7 @@ class PublicGuideListView(APIView):
         ],
         responses={200: GuideListResponse},
     )
+    @cache_public_data
     def get(self, request: Request) -> Response:
         qs = public_guides_queryset()
 
@@ -644,3 +646,4 @@ class DepartureGuideUnassignView(APIView):
                 "status": assignment.status,
             }
         )
+

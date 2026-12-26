@@ -1,3 +1,4 @@
+from config.public_reads import PublicListCacheMixin, PublicReadAuthenticationMixin, cache_public_data
 from apps.catalog import schemas as api_schemas
 from apps.catalog.safety import publish_tour, destination_verified
 from apps.catalog.discovery import public_tours, search_tours, DiscoveryFilters, _active_departure_guides_prefetch
@@ -24,11 +25,12 @@ from config.exceptions import DomainError
 from config.middleware import get_correlation_id
 
 
-class HomeOverviewView(APIView):
+class HomeOverviewView(PublicReadAuthenticationMixin, APIView):
     """Public homepage totals and recent persisted reviews of visible tours."""
     permission_classes = [AllowAny]
 
     @extend_schema(responses=api_schemas.Home)
+    @cache_public_data
     def get(self, request: Request) -> Response:
         from django.db.models import Avg, Count
         from apps.content.models import Review
@@ -37,11 +39,13 @@ class HomeOverviewView(APIView):
         if not getattr(settings, "ALLOW_DEMO_DATA", False):
             tours = tours.filter(is_demo_data=False)
         reviews = Review.objects.filter(tour__in=tours, status='PUBLISHED', user__is_deleted=False)
+        counts = tours.aggregate(tours=Count("id", distinct=True),
+            destinations=Count("destination_id", distinct=True), activities=Count("activities", distinct=True))
         totals = reviews.aggregate(count=Count("id"), rating=Avg("rating"))
         return Response({"data": {
-            "tourCount": tours.count(),
-            "destinationCount": tours.values("destination_id").distinct().count(),
-            "activityCount": Activity.objects.filter(tours__in=tours).distinct().count(),
+            "tourCount": counts["tours"],
+            "destinationCount": counts["destinations"],
+            "activityCount": counts["activities"],
             "reviewCount": totals["count"],
             "ratingAvg": round(float(totals["rating"]), 2) if totals["rating"] else None,
             "reviews": [{
@@ -54,13 +58,14 @@ class HomeOverviewView(APIView):
 
 
 @extend_schema_view(get=extend_schema(parameters=[DiscoveryFilters]))
-class TourListSearchView(generics.ListAPIView):
+class TourListSearchView(PublicReadAuthenticationMixin, generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = TourListSerializer
 
     def get_queryset(self):
         return search_tours(self.request.query_params)
 
+    @cache_public_data
     def list(self, request: Request, *args, **kwargs) -> Response:
         response = super().list(request, *args, **kwargs)
         if isinstance(response.data, dict) and "meta" in response.data:
@@ -141,7 +146,7 @@ class TourRelatedView(APIView):
 
 
 @extend_schema_view(get=extend_schema(parameters=[OpenApiParameter('q', str), OpenApiParameter('region', str)]))
-class DestinationListView(generics.ListAPIView):
+class DestinationListView(PublicListCacheMixin, generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = DestinationSerializer
 
@@ -205,7 +210,7 @@ class DestinationMapPoisView(APIView):
         return Response({"data": [poi], "results": [poi]})
 
 
-class ActivityListView(generics.ListAPIView):
+class ActivityListView(PublicListCacheMixin, generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = ActivitySerializer
 
@@ -315,3 +320,4 @@ class AdminTourApproveView(APIView):
         )
         data = TourDetailSerializer(tour).data
         return Response({"data": data, **data})
+

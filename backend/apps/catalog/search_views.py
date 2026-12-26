@@ -1,3 +1,4 @@
+from config.public_reads import PublicReadAuthenticationMixin, cache_public_data
 from collections import Counter
 from typing import Any
 
@@ -59,12 +60,13 @@ GlobalSearchResponse = shape(
 )
 
 
-class TourFilterOptionsView(APIView):
+class TourFilterOptionsView(PublicReadAuthenticationMixin, APIView):
     """Real PostgreSQL-backed filter facets for tour discovery."""
 
     permission_classes = [AllowAny]
 
     @extend_schema(responses={200: TourFilterOptionsResponse})
+    @cache_public_data
     def get(self, request: Request) -> Response:
         tours_qs = public_tours().select_related("destination")
         tours_rows = list(
@@ -395,3 +397,4 @@ class GlobalSearchView(APIView):
             "communityPosts": matched_posts,
         }
         return Response({"data": payload, **payload})
+

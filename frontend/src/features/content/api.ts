@@ -18,5 +18,6 @@ export async function contentRead<T>(path: string, signal?: AbortSignal): Promis
   return data;
 }
 export function useSiteContent() {
-  return useQuery({ queryKey: ['content', 'site'], queryFn: ({ signal }) => contentRead<PageData<Entry>>('entries/?kind=CONFIG&pageSize=50', signal), staleTime: 30000 });
+  return useQuery({ queryKey: ['content', 'site'], queryFn: ({ signal }) => contentRead<PageData<Entry>>('entries/?kind=CONFIG&pageSize=50', signal), staleTime: 120_000 });
 }
+

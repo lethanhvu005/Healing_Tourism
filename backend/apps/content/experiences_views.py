@@ -69,6 +69,7 @@ from apps.identity.permissions import (
 )
 from config.exceptions import DomainError
 from config.pagination import BoundedPageNumberPagination
+from config.public_reads import PublicReadAuthenticationMixin
 from config.text_utils import normalize_vietnamese
 
 REACTION_KINDS = {"LIKE", "LOVE", "CARE", "HAHA", "WOW", "SAD", "ANGRY"}
@@ -708,15 +709,25 @@ class CommunityPostDetailView(APIView):
         return Response({"data": {"id": str(post.id), "status": post.status}, "status": post.status})
 
 
-class CommunityImageView(APIView):
+class CommunityImageView(PublicReadAuthenticationMixin, APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(responses={(200, mime): bytes for mime in ("image/jpeg", "image/png", "image/webp")})
     def get(self, request: Request, image_id) -> HttpResponse:
-        img = CommunityPostImage.objects.defer('data').select_related('post__author').filter(id=image_id).first()
-        if not img:
-            raise DomainError(detail='Không tìm thấy hình ảnh.', code='RESOURCE_NOT_FOUND', status_code=404)
-        _assert_post_readable(img.post, request)
+        # Fetch approved public bytes in a single SQL statement. For any
+        # other image, retain the owner/moderator authorization path.
+        public = CommunityPostImage.objects.filter(
+            id=image_id, post__status=CommunityPostStatus.PUBLISHED,
+            post__author__is_active=True, post__author__is_deleted=False,
+        )
+        if not getattr(settings, "ALLOW_DEMO_DATA", False):
+            public = public.filter(post__is_demo_data=False)
+        img = public.only("data", "content_type").first()
+        if img is None:
+            img = CommunityPostImage.objects.defer('data').select_related('post__author').filter(id=image_id).first()
+            if not img:
+                raise DomainError(detail='Không tìm thấy hình ảnh.', code='RESOURCE_NOT_FOUND', status_code=404)
+            _assert_post_readable(img.post, request)
         response = HttpResponse(bytes(img.data), content_type=img.content_type)
         response["Cache-Control"] = "private, no-cache"
         response["X-Content-Type-Options"] = "nosniff"
@@ -1186,4 +1197,5 @@ class ModerationReportResolveView(APIView):
                 "status": report.status,
             }
         )
+
 

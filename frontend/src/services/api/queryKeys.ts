@@ -26,7 +26,8 @@ export function useAuthSession({ refetchOnMount = true } = {}) {
     queryKey: AUTH_ME_QUERY_KEY,
     queryFn: fetchMe,
     retry: false,
-    staleTime: 0,
+    staleTime: 30_000,
     refetchOnMount,
   });
 }
+

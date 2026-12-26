@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { prefetchNavigation } from "../../app/prefetchNavigation";
 import { useSiteContent } from "../../features/content/api";
 import { safeImageUrl } from "../../utils/safeImageUrl";
 import { useAuthSession } from "../../services/api/queryKeys";
@@ -27,6 +29,7 @@ const NAV_LINKS = [
 ] as const;
 
 export default function Header({ variant = "solid" }: { variant?: "hero" | "solid" }) {
+  const qc = useQueryClient();
   const siteContent = useSiteContent();
   const brand = siteContent.data?.data.find((row) => row.slug === "brand");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,6 +51,9 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
           aria-current={active ? "page" : undefined}
           className={`ht-nav-link ${active ? "active" : ""}`}
           onClick={closeMenu}
+          onPointerEnter={() => { if (!active) prefetchNavigation(qc, item.to, meQuery.isSuccess ? user?.id ?? "guest" : undefined); }}
+          onFocus={() => { if (!active) prefetchNavigation(qc, item.to, meQuery.isSuccess ? user?.id ?? "guest" : undefined); }}
+          onPointerDown={() => { if (!active) prefetchNavigation(qc, item.to, meQuery.isSuccess ? user?.id ?? "guest" : undefined); }}
         >
           {item.label}
           {active && <span className="ht-active-indicator" />}
@@ -143,3 +149,4 @@ export default function Header({ variant = "solid" }: { variant?: "hero" | "soli
     </header>
   );
 }
+

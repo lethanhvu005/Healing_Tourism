@@ -1595,6 +1595,10 @@ paths:
         schema:
           type: boolean
       - in: query
+        name: post
+        schema:
+          type: string
+      - in: query
         name: q
         schema:
           type: string
@@ -6079,6 +6083,8 @@ components:
           type: boolean
         likesCount:
           type: integer
+        reactionKind:
+          type: string
       required:
       - data
       - liked

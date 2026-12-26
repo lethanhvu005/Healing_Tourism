@@ -133,3 +133,23 @@ def test_province_search_fetches_images_and_departures_only_for_the_page(catalog
     statements = [entry["sql"] for entry in queries]
     assert sum('FROM "tour_images"' in sql for sql in statements) == 1
     assert all('AS "popularity"' not in sql and 'AS "next_date"' not in sql for sql in statements)
+
+
+
+def test_public_read_cache_is_bounded_and_separates_filters(catalog):
+    from django.core.cache import cache
+    cache.clear()
+    try:
+        with override_settings(PUBLIC_READ_CACHE_SECONDS=15):
+            first = catalog.get("/api/v1/catalog/destinations/?pageSize=1")
+            assert first.status_code == 200 and first["X-Public-Cache"] == "MISS"
+            with CaptureQueriesContext(connection) as queries:
+                second = catalog.get("/api/v1/catalog/destinations/?pageSize=1")
+            assert second.status_code == 200 and second["X-Public-Cache"] == "HIT"
+            assert second.json()["data"] == first.json()["data"] and len(queries) == 0
+            assert second.json()["count"] == first.json()["count"]
+            other = catalog.get("/api/v1/catalog/destinations/?pageSize=2")
+            assert other["X-Public-Cache"] == "MISS"
+            assert len(other.data["data"]) == 2
+    finally:
+        cache.clear()

@@ -1,3 +1,4 @@
+from config.public_reads import PublicReadAuthenticationMixin, cache_public_data
 from apps.content import schemas as api_schemas
 from config.schema_helpers import StatusResponse, IdStatusResponse
 from config.schema_parameters import PAGES, CONTENT_PARAMETERS
@@ -35,9 +36,10 @@ def entry_data(row):
         'seoTitle': row.seo_title, 'seoDescription': row.seo_description, 'updatedAt': row.updated_at.isoformat()}
 
 
-class ContentView(APIView):
+class ContentView(PublicReadAuthenticationMixin, APIView):
     permission_classes = [AllowAny]
     @extend_schema(responses=api_schemas.Entries, parameters=CONTENT_PARAMETERS)
+    @cache_public_data
     def get(self, request, slug=None):
         qs = ContentEntry.objects.filter(status='PUBLISHED').select_related('category')
         if slug:
@@ -57,16 +59,17 @@ class ContentView(APIView):
         return pager.get_paginated_response([entry_data(row) for row in pager.paginate_queryset(qs, request)])
 
 
-class ContentCategoriesView(APIView):
+class ContentCategoriesView(PublicReadAuthenticationMixin, APIView):
     permission_classes = [AllowAny]
     @extend_schema(responses=api_schemas.Categories, parameters=PAGES)
+    @cache_public_data
     def get(self, request):
         qs = ContentCategory.objects.filter(contententry__status='PUBLISHED', contententry__kind='POST').distinct().order_by('name', 'id')
         pager = BoundedPageNumberPagination()
         return pager.get_paginated_response([{'slug': c.slug, 'name': c.name} for c in pager.paginate_queryset(qs, request)])
 
 
-class ContentAssetView(APIView):
+class ContentAssetView(PublicReadAuthenticationMixin, APIView):
     permission_classes = [AllowAny]
     @extend_schema(responses={(200, mime): bytes for mime in ('image/jpeg', 'image/png', 'image/webp')})
     def get(self, request, pk):
@@ -260,3 +263,4 @@ class NewsletterTokenView(APIView):
         form = NewsletterTokenInput(data=request.data); form.is_valid(raise_exception=True)
         row = consume_newsletter(form.validated_data['token'], form.validated_data['action'])
         return Response({'status': row.status})
+
