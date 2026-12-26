@@ -528,7 +528,7 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
             <>
               <div aria-busy={toursQuery.isPlaceholderData} className={`tours-grid ${listView ? "tour-list" : ""}`}>
                 {toursQuery.data.items.map((tour, index) => (
-                  <TourCard key={tour.id} tour={tour} eager={index === 0} listView={listView} />
+                  <TourCard key={tour.id} tour={tour} eager={index < 3} listView={listView} />
                 ))}
               </div>
               {toursQuery.data.meta.totalPages > 1 && (
@@ -559,3 +559,4 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
     </main>
   );
 }
+

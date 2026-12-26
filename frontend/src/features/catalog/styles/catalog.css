@@ -195,3 +195,48 @@
   .place > .place-info { left: 18px; bottom: 18px; right: 66px; }
   .place .place-arrow { bottom: 18px; right: 14px; }
 }
+
+
+/* Editorial nature palette across discovery, community and guide directory. */
+.catalog-page .catalog-banner {
+  border-radius: 22px;
+  min-height: clamp(220px, 19vw, 306px);
+  background: #163b30;
+}
+.catalog-page .catalog-banner::after {
+  background: linear-gradient(90deg, #0d2f26f5 0%, #103e30b5 52%, #123e3024 100%);
+}
+.catalog-page .catalog-banner h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-size: clamp(2.2rem, 4.1vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  max-width: 22ch;
+}
+.catalog-page .catalog-banner span { color: #eef5ec; }
+.catalog-page .catalog-banner p { color: #ddedc3; letter-spacing: .12em; }
+.journey-banner { margin-bottom: 26px; }
+.journey-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+.journey-cta, .journey-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: .92rem; font-weight: 700; line-height: 1.3;
+  padding: 12px 18px; border-radius: 8px; text-decoration: none;
+}
+.journey-cta { background: #e4efc4; color: #17392c; }
+.journey-cta:hover { background: #fff; color: #17392c; }
+.journey-secondary { border: 1px solid #ffffffa0; color: #fff; }
+.journey-secondary:hover { background: #ffffff25; color: #fff; }
+.community-banner .journey-cta { margin-top: 20px; }
+.catalog-page .place, .catalog-page .tour-card { border-radius: 14px; }
+.catalog-page .place .place-province { border-radius: 8px; }
+.catalog-page .place h2 { font-weight: 700; }
+@media (max-width: 659px) {
+  .catalog-page .catalog-banner { min-height: 240px; border-radius: 16px; }
+  .catalog-page .catalog-banner h1 { font-size: clamp(1.85rem, 7vw, 2.55rem); }
+  .catalog-page .catalog-banner::after { background: linear-gradient(90deg,#103428e8,#1034288f); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog-page .catalog-skeleton { animation: none; }
+  .catalog-page .place img, .catalog-page .tour-card img { transition: none; }
+}

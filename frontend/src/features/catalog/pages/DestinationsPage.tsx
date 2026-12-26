@@ -69,7 +69,7 @@ export default function Destinations() {
         {query.isLoading && Array.from({ length: 6 }, (_, i) => <div key={i} className="catalog-skeleton" />)}
         {destinations?.map((place, index) => (
           <Link className="destination-card place" key={place.id} to={`/destinations/${place.slug}`}>
-            <CatalogImage src={place.heroImageUrl || place.hero_image_url} alt={place.name} eager={index === 0}
+            <CatalogImage src={place.heroImageUrl || place.hero_image_url} alt={place.name} eager={index < 3}
               sizes="(min-width: 1560px) 466px, (min-width: 1024px) 30vw, (min-width: 660px) 45vw, 94vw" />
             <span className="place-province"><MapPin size={15} aria-hidden="true" />{place.province}</span>
             <div className="place-info">
@@ -86,3 +86,4 @@ export default function Destinations() {
     </main>
   );
 }
+

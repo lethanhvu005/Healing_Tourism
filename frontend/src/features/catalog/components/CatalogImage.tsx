@@ -7,10 +7,10 @@ const files = import.meta.glob<string>("../generated/*.webp", {
 });
 
 function variants(src: string, panorama: boolean) {
-  const { pathname, search } = new URL(src, location.origin);
+  const { pathname, search, origin } = new URL(src, location.origin);
   if (search) return undefined;
   if (/^\/api\/v1\/catalog\/images\/[a-f\d-]+\/$/i.test(pathname)) {
-    return [400, 640, 960].map(w => `${pathname}?w=${w} ${w}w`).join(", ");
+    return [400, 640, 960].map(w => `${origin === location.origin ? pathname : origin + pathname}?w=${w} ${w}w`).join(", ");
   }
   const asset = pathname.match(/^\/assets\/([\w-]+)\.jpg$/)?.[1];
   if (!asset) return undefined;
@@ -66,3 +66,4 @@ export default function CatalogImage({ src, alt, sizes, panorama = false, eager 
     />
   );
 }
+

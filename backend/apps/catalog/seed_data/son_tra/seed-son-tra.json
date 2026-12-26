@@ -1,0 +1,179 @@
+{
+  "integration_status": "draft_catalog_content_not_a_django_fixture",
+  "demo_only": true,
+  "language": "vi-VN",
+  "notes": [
+    "Nguồn ảnh do chủ dự án cung cấp; không suy diễn tên, danh tính hoặc vai trò hướng dẫn viên của người trong ảnh.",
+    "Các mức giá, sức chứa và lịch trình là cấu hình demo gợi ý, không phải báo giá hoặc lịch khởi hành được xác thực.",
+    "Kiểm tra tuyến mở cửa, quyền tổ chức và thời tiết trước khi công bố tour. Xin phép người có mặt trong ảnh trước khi công khai ảnh.",
+    "Mũi Nghê là nội dung tư liệu, không tạo tour, không cung cấp hướng dẫn tiếp cận hoặc xuống nước.",
+    "Giữ nguyên dữ liệu sẵn có; dùng slug để upsert theo schema thật, không xóa, không tạo hồ sơ và đánh giá giả."
+  ],
+  "destinations": [
+    {
+      "slug": "son-tra",
+      "name": "Bán đảo Sơn Trà",
+      "city": "Đà Nẵng",
+      "region_label": "Miền Trung",
+      "description": "Một khoảng xanh của Đà Nẵng, nơi những cung đường rợp cây gặp biển. Chuyến đi ghi lại những lần dừng chân cùng bạn bè, nhìn về phía biển và lưu giữ khoảnh khắc bên rừng.",
+      "cover_media_id": "cay-da-tan-la",
+      "gallery_media_ids": [],
+      "status": "draft"
+    },
+    {
+      "slug": "dinh-ban-co",
+      "parent_slug": "son-tra",
+      "name": "Đỉnh Bàn Cờ",
+      "city": "Đà Nẵng",
+      "region_label": "Miền Trung",
+      "description": "Điểm ngắm cảnh trên cao của bán đảo Sơn Trà. Từ đây có thể nhìn ra biển và thành phố vào ngày tầm nhìn tốt; sương mờ hoặc ánh chiều cũng tạo nên một nét riêng.",
+      "cover_media_id": null,
+      "gallery_media_ids": [],
+      "status": "draft"
+    },
+    {
+      "slug": "cay-da-di-san-son-tra",
+      "parent_slug": "son-tra",
+      "name": "Cây đa di sản Sơn Trà",
+      "city": "Đà Nẵng",
+      "region_label": "Miền Trung",
+      "description": "Cây đa với tán lá rộng và bộ rễ lớn giữa màu xanh Sơn Trà. Một điểm dừng chân để quan sát thiên nhiên, chụp ảnh và lắng nghe không gian rừng trên tuyến được phép tham quan.",
+      "cover_media_id": "cay-da-tan-la",
+      "gallery_media_ids": [],
+      "status": "draft"
+    }
+  ],
+  "tours": [
+    {
+      "slug": "son-tra-mot-buoi-giua-rung",
+      "title": "Một buổi giữa rừng Sơn Trà",
+      "destination_slug": "son-tra",
+      "duration_hours": 4,
+      "difficulty": "Nhẹ nhàng",
+      "max_group_size_demo": 8,
+      "price_vnd_demo": 390000,
+      "price_status": "illustrative_only",
+      "summary": "Tham quan trên tuyến được cấp phép, dừng chân quan sát màu xanh Sơn Trà và thư giãn trong không gian thiên nhiên.",
+      "activities": [
+        "Tham quan tuyến được phép",
+        "Nghỉ chân và quan sát thiên nhiên",
+        "Chụp ảnh tại khu vực an toàn"
+      ],
+      "cover_media_id": "cay-da-tan-la",
+      "gallery_media_ids": [],
+      "status": "draft",
+      "bookable": false,
+      "departure_dates": [],
+      "guide_id": null
+    },
+    {
+      "slug": "dinh-ban-co-bien-troi",
+      "title": "Đỉnh Bàn Cờ – Một thoáng biển trời",
+      "destination_slug": "dinh-ban-co",
+      "duration_hours": 4,
+      "difficulty": "Trung bình",
+      "max_group_size_demo": 6,
+      "price_vnd_demo": 490000,
+      "price_status": "illustrative_only",
+      "summary": "Một hành trình ngắm cảnh Sơn Trà từ trên cao, dành thời gian nghỉ chân và tận hưởng khung cảnh biển trời khi thời tiết phù hợp.",
+      "activities": [
+        "Tham quan đỉnh Bàn Cờ trên tuyến mở cửa",
+        "Ngắm cảnh từ khu vực được phép",
+        "Nghỉ ngơi và chụp ảnh an toàn"
+      ],
+      "cover_media_id": null,
+      "gallery_media_ids": [],
+      "status": "draft",
+      "bookable": false,
+      "departure_dates": [],
+      "guide_id": null
+    }
+  ],
+  "community_posts": [
+    {
+      "slug": "mot-ngay-son-tra-cung-nhung-nguoi-ban",
+      "title": "Một ngày Sơn Trà cùng những người bạn",
+      "topic": "Kinh nghiệm du lịch",
+      "body": "Một con đường đầy bóng cây, những lần dừng lại bên tảng đá và những tiếng cười giữa rừng. Bộ ảnh này ghi lại chuyến đi Sơn Trà cùng bạn bè, với những khoảnh khắc giản dị từ đường núi đến góc nhìn về phía biển.",
+      "cover_media_id": null,
+      "gallery_media_ids": [],
+      "status": "draft",
+      "author_id": null
+    },
+    {
+      "slug": "duoi-tan-da-son-tra",
+      "title": "Dưới tán đa Sơn Trà",
+      "topic": "Tắm rừng",
+      "body": "Những bộ rễ đan vào nhau, tán cây rộng và nắng xuyên qua kẽ lá tạo nên một điểm dừng đáng nhớ. Ảnh ghi lại thời gian nhóm bạn ở bên gốc đa lớn tại Sơn Trà.",
+      "cover_media_id": "cay-da-tan-la",
+      "gallery_media_ids": [],
+      "status": "draft",
+      "author_id": null
+    },
+    {
+      "slug": "khoang-troi-tren-son-tra",
+      "title": "Khoảng trời trên Sơn Trà",
+      "topic": "Kinh nghiệm du lịch",
+      "body": "Khi đứng ở một điểm ngắm cảnh trên cao, biển và bầu trời hiện ra phía xa. Có một khoảnh khắc chiều muộn thật yên, giữa những sắc xanh và tím của bầu trời.",
+      "cover_media_id": null,
+      "gallery_media_ids": [],
+      "status": "draft",
+      "author_id": null
+    }
+  ],
+  "guides": [],
+  "media": [
+    {
+      "id": "cay-da-tan-la",
+      "original_filename": "IMG_8027(1).jpeg",
+      "alt_vi": "Tán cây đa, rễ khí sinh và màu xanh của khu rừng.",
+      "location_slug": "cay-da-di-san-son-tra",
+      "location_basis": "user_supplied_trip_context; exact location of individual images not independently verified",
+      "use": "cover",
+      "publication_status": "pending_review",
+      "original_width": 1276,
+      "original_height": 956,
+      "original_bytes": 601458,
+      "variants": [
+        {
+          "path": "media/cay-da-tan-la-480w.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 67602
+        },
+        {
+          "path": "media/cay-da-tan-la-960w.webp",
+          "width": 960,
+          "height": 719,
+          "bytes": 234034
+        },
+        {
+          "path": "media/cay-da-tan-la-1276w.webp",
+          "width": 1276,
+          "height": 956,
+          "bytes": 361962
+        }
+      ],
+      "jpeg": {
+        "path": "jpeg/cay-da-tan-la.jpg",
+        "width": 1276,
+        "height": 956,
+        "bytes": 422247
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "Cổng thông tin du lịch Đà Nẵng: Bán đảo Sơn Trà, tuyến được phép tham quan",
+      "url": "https://danangfantasticity.com/khu-bao-ton/ban-dao-son-tra.html"
+    },
+    {
+      "title": "Cổng thông tin du lịch Đà Nẵng: khuyến cáo tour trekking không được phép",
+      "url": "https://danangfantasticity.com/khuyen-cao-khong-tham-gia-tour-trekking-du-lich-sinh-thai-trai-phep-tai-ban-dao-son-tra"
+    },
+    {
+      "title": "Thông tin báo chí ngày 10/8/2026 về Mũi Nghê",
+      "url": "https://danang.gov.vn/vi/web/dng/w/thong-tin-bao-chi-sang-10-8-2026"
+    }
+  ]
+}

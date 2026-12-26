@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, PenSquare } from "lucide-react";
+import { ArrowUpRight, Camera, Leaf, PenSquare } from "lucide-react";
 import { fetchCommunityPosts, type CommunityPost } from "../../../services/api/communityApi";
 import { useAuthSession } from "../../../services/api/queryKeys";
 import QueryState from "../../../components/ui/QueryState";
 import CommunityPostCard from "../components/CommunityPostCard";
 import CreateEditPostModal from "../components/CreateEditPostModal";
+import CatalogImage from "../../catalog/components/CatalogImage";
+import "../../catalog/styles/catalog.css";
 import "../community.css";
 
 const TABS = [
@@ -52,19 +54,20 @@ export default function ExperiencesPage() {
   };
 
   return (
-    <main className="content page">
-      <div className="community-wrap">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Cộng đồng Healing Tourism</p>
-            <h1>Trải nghiệm &amp; Chia sẻ hành trình</h1>
-          </div>
-          <button type="button" className="primary-button" style={{ marginTop: 0 }} onClick={openComposer}>
-            <PenSquare size={16} aria-hidden="true" />
-            Đăng bài
+    <main className="content page catalog-page experiences-page">
+      <header className="catalog-banner journey-banner community-banner">
+        <CatalogImage src="/assets/hero-bg.jpg" panorama alt="" sizes="(min-width: 1560px) 1440px, 94vw" />
+        <div>
+          <p><Leaf size={17} aria-hidden="true" /> Cộng đồng Healing Tourism</p>
+          <h1>Trải nghiệm &amp; Chia sẻ hành trình</h1>
+          <span>Lưu lại những khoảnh khắc đáng nhớ và tìm cảm hứng cho chuyến đi tiếp theo.</span>
+          <button type="button" className="journey-cta" onClick={openComposer}>
+            <PenSquare size={17} aria-hidden="true" /> Đăng bài
           </button>
         </div>
-
+      </header>
+      <div className="community-layout">
+      <div className="community-wrap">
         <div className="community-composer-prompt">
           <span className="ht-user-avatar" aria-hidden="true">
             {(auth.data?.fullName || "HT").slice(0, 2).toUpperCase()}
@@ -111,8 +114,8 @@ export default function ExperiencesPage() {
         </div>
 
         {postsQuery.isLoading && (
-          <div className="state" aria-live="polite">
-            Đang tải bài viết cộng đồng…
+          <div aria-busy="true" aria-label="Đang tải bài viết cộng đồng" className="community-feed">
+            {[1, 2].map(i => <div key={i} className="catalog-skeleton community-post-skeleton" />)}
           </div>
         )}
 
@@ -162,8 +165,18 @@ export default function ExperiencesPage() {
           </>
         )}
       </div>
+      <aside className="community-discover">
+        <CatalogImage src="/assets/dest-sontra-peninsula.jpg" alt="Bán đảo Sơn Trà" sizes="(min-width: 1024px) 320px, 90vw" />
+        <div>
+          <h2>Chọn điểm đến tiếp theo</h2>
+          <p>Khám phá không gian thiên nhiên và những chuyến đi phù hợp với bạn.</p>
+          <Link to="/destinations">Tìm điểm đến <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        </div>
+      </aside>
+      </div>
 
       <CreateEditPostModal key={auth.data?.id ?? "guest"} open={modalOpen} editingPost={editingPost} onClose={() => setModalOpen(false)} />
     </main>
   );
 }
+

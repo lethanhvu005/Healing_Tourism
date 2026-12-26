@@ -261,7 +261,7 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
       {gallery.length > 0 && (
         <div className="post-gallery">
           {gallery.map((img, i) => (
-            <img key={`${img.url}-${i}`} src={img.url} alt={img.alt} loading="lazy" />
+            <img key={`${img.url}-${i}`} src={img.url} alt={img.alt} decoding="async" loading="lazy" />
           ))}
         </div>
       )}
@@ -452,7 +452,7 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
                     .filter((img) => Boolean(img.url))
                     .map((img, i) => (
                       <a key={`${img.url}-${i}`} href={img.url} target="_blank" rel="noreferrer">
-                        <img src={img.url} alt={img.alt} loading="lazy" />
+                        <img src={img.url} alt={img.alt} decoding="async" loading="lazy" />
                       </a>
                     ))}
                 </div>
@@ -470,7 +470,7 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
                             .filter((img) => Boolean(img.url))
                             .map((img, i) => (
                               <a key={`${img.url}-${i}`} href={img.url} target="_blank" rel="noreferrer">
-                                <img src={img.url} alt={img.alt} loading="lazy" />
+                                <img src={img.url} alt={img.alt} decoding="async" loading="lazy" />
                               </a>
                             ))}
                         </div>
@@ -544,3 +544,4 @@ export default function CommunityPostCard({ post, onEdit }: CommunityPostCardPro
     </article>
   );
 }
+

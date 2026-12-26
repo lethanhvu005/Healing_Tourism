@@ -390,3 +390,31 @@
   cursor: pointer;
   font-size: 0.75rem;
 }
+
+
+.experiences-page .community-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 330px);
+  align-items: start; gap: 24px;
+  width: min(100%, 1120px); margin-inline: auto;
+}
+.experiences-page .community-wrap { width: 100%; min-width: 0; }
+.experiences-page .community-composer-prompt { margin-top: 0; padding: 18px; border-radius: 14px; }
+.experiences-page .community-tabs { border-bottom: 1px solid #dce5dd; padding-bottom: 10px; }
+.experiences-page .community-tab-btn { border-radius: 8px; }
+.experiences-page .community-tab-btn.is-active { background: #14583f; color: white; }
+.experiences-page .post-card { border-radius: 14px; }
+.experiences-page .community-post-skeleton { min-height: 246px; }
+.experiences-page .post-gallery img { height: auto; aspect-ratio: 4 / 3; background: #e1eae0; }
+.community-discover { overflow: hidden; border: 1px solid #dce5dd; border-radius: 14px; background: white; }
+.community-discover > img { display:block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; background: #dfe9df; }
+.community-discover > div { padding: 20px; }
+.community-discover h2 { margin: 0 0 8px; font-size: 1.35rem; line-height: 1.35; font-weight: 700; }
+.community-discover p { color: #4f6557; line-height: 1.6; font-size: .92rem; }
+.community-discover a { display: inline-flex; gap: 6px; align-items: center; color: #14583f; font-weight: 700; margin-top: 12px; }
+@media(max-width: 850px) { .experiences-page .community-layout { grid-template-columns: minmax(0,1fr); } }
+@media(max-width: 480px) {
+  .experiences-page .community-composer-prompt { padding: 12px; gap: 8px; }
+  .experiences-page .community-photo-cta span { display: none; }
+  .experiences-page .community-prompt-btn { min-width: 0; font-size: .82rem; }
+}

@@ -447,3 +447,17 @@
     text-align: left;
   }
 }
+
+
+.guides-directory-page .guide-directory-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  margin: 8px 0 15px;
+}
+.guides-directory-page .guide-directory-heading h2 {
+  margin:0; font-size:clamp(1.35rem,2.4vw,1.85rem); font-weight:700; color:#17392c;
+}
+.guides-directory-page .guide-directory-heading span { color:#536b5b; font-size:.9rem; }
+.guides-directory-page .filter-panel { margin: 0 0 24px; border-radius: 14px; gap: 16px; }
+.guides-directory-page .guide-card { border-radius:14px; padding:24px; }
+.guides-directory-page .guide-card .tour-card-detail-link { background:#14583f; border-radius:8px; }
+.guides-directory-page .guide-skeleton { min-height: 280px; }

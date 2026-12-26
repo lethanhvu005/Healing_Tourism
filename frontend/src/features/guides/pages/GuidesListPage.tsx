@@ -5,6 +5,8 @@ import { fetchGuides } from "../../../services/api/guidesApi";
 import { useAuthSession } from "../../../services/api/queryKeys";
 import QueryState from "../../../components/ui/QueryState";
 import { safeImageUrl } from "../../../utils/safeImageUrl";
+import CatalogImage from "../../catalog/components/CatalogImage";
+import "../../catalog/styles/catalog.css";
 import "../guides.css";
 
 export default function GuidesListPage() {
@@ -33,101 +35,27 @@ export default function GuidesListPage() {
   };
 
   const items = query.data?.items || [];
-  const featuredGuide = items.find((g) => safeImageUrl(g.coverImageUrl)) || items.find((g) => safeImageUrl(g.avatarUrl)) || items[0];
-  const heroBg = safeImageUrl(featuredGuide?.coverImageUrl || featuredGuide?.avatarUrl) || "/assets/guides-hero-group-demo.jpg";
-  const totalGuides = query.data?.meta.totalItems ?? items.length;
-  const totalTrips = items.reduce((sum, g) => sum + (g.completedTripsCount ?? 0), 0);
+  const totalGuides = query.data?.meta.totalItems;
   const guideSelfCta = auth.data ? "/guides/me" : "/login?next=/guides/me";
 
   return (
-    <div className="guides-page-shell">
-      {/* SINGLE FULL-BLEED EDITORIAL HERO SHOWCASE */}
-      <section className="guides-editorial-hero" aria-label="Giới thiệu đội ngũ hướng dẫn viên Healing Tourism">
-        <img
-          src={heroBg}
-          alt={featuredGuide ? `Hành trình cùng ${featuredGuide.fullName}` : "Đội ngũ hướng dẫn viên Healing Tourism"}
-          className="guides-hero-bg"
-        />
-        <div className="guides-hero-scrim" aria-hidden="true" />
-
-        <div className="guides-hero-stage">
-          <div className="guides-hero-top">
-            <span className="ht-eyebrow-pill ht-eyebrow-dark">
-              <span className="ht-eyebrow-dot" />
-              Đội ngũ dẫn đoàn Healing Tourism
-            </span>
-            <p className="guides-hero-quote">
-              Những cung đường thiên nhiên luôn chờ một người dẫn lối thấu hiểu.
-            </p>
-          </div>
-
-          <div className="guides-hero-display" aria-hidden="true">
-            <p className="guides-display-top">DẪN LỐI</p>
-            <p className="guides-display-bottom">VƯỢT GIỚI HẠN</p>
+    <main className="content page catalog-page guides-directory-page">
+      <header className="catalog-banner journey-banner guides-directory-banner">
+        <CatalogImage src="/assets/alpine-inner.jpg" panorama alt="" sizes="(min-width: 1560px) 1440px, 94vw" />
+        <div>
+          <p><Compass size={17} aria-hidden="true" /> Danh bạ hướng dẫn viên</p>
+          <h1>Hướng dẫn viên Healing Tourism</h1>
+          <span>Tìm người đồng hành theo chuyên môn, khu vực, ngôn ngữ và hồ sơ công khai.</span>
+          <div className="journey-actions">
+            <Link to={guideSelfCta} className="journey-cta"><PenSquare size={17} aria-hidden="true" /> Quản lý hồ sơ HDV</Link>
+            <Link to="/tours" className="journey-secondary">Khám phá tour</Link>
           </div>
         </div>
-
-        <div className="guides-hero-strip">
-          <div className="guides-strip-left">
-            <p>
-              Vững bước giữa đại ngàn cùng người dẫn đoàn am hiểu địa hình &amp; sơ cứu an toàn.
-            </p>
-            <Link to="/tours" className="guides-strip-link">
-              Khám phá tour có HDV →
-            </Link>
-          </div>
-
-          <div className="guides-strip-center">
-            <h2>Cẩm nang &amp; Đội ngũ dẫn đoàn</h2>
-            <p>
-              Kết nối trực tiếp với hướng dẫn viên bản địa, xem chứng chỉ công khai và kinh nghiệm thực tế trước mỗi hành trình.
-            </p>
-            <div className="guides-avatar-stack-row">
-              {items.length > 0 && (
-                <div className="guides-avatar-stack" aria-hidden="true">
-                  {items.slice(0, 4).map((g) => {
-                    const src = safeImageUrl(g.avatarUrl);
-                    return src ? (
-                      <img key={g.id} src={src} alt="" className="guides-avatar-stack-item" width={38} height={38} />
-                    ) : (
-                      <span key={g.id} className="guides-avatar-stack-item">
-                        {g.fullName.slice(0, 2).toUpperCase()}
-                      </span>
-                    );
-                  })}
-                </div>
-              )}
-              <div className="guides-strip-metrics">
-                <strong>
-                  {totalGuides} hướng dẫn viên
-                  {totalTrips > 0 ? ` · ${totalTrips}+ chuyến đã dẫn` : ""}
-                </strong>
-                <span>Dữ liệu xác thực trực tiếp từ hệ thống</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="guides-strip-right">
-            <div className="guides-seal-badge" aria-hidden="true">
-              <Compass size={20} />
-              <span>KHÁM PHÁ HÀNH TRÌNH</span>
-            </div>
-            <Link to={guideSelfCta} className="guides-cta-btn">
-              <PenSquare size={16} aria-hidden="true" />
-              <span>Đăng ảnh &amp; Hướng dẫn của bạn</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* FILTERABLE DIRECTORY */}
-      <main className="content page">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Danh bạ hướng dẫn viên</p>
-            <h1>Hướng dẫn viên Healing Tourism</h1>
-          </div>
-        </div>
+      </header>
+      <div className="guide-directory-heading">
+        <h2>Tìm người đồng hành</h2>
+        <span role="status">{query.isLoading ? "Đang tải…" : totalGuides != null ? `${totalGuides} hướng dẫn viên phù hợp` : ""}</span>
+      </div>
 
         <form
           className="filter-panel"
@@ -145,6 +73,7 @@ export default function GuidesListPage() {
             <label htmlFor="guide-region">Khu vực hoạt động</label>
             <select id="guide-region" value={region} onChange={(e) => updateParam("region", e.target.value)}>
               <option value="">Tất cả khu vực</option>
+              <option value="Đà Nẵng">Đà Nẵng</option>
               <option value="Lâm Đồng">Lâm Đồng / Đà Lạt</option>
               <option value="Lào Cai">Lào Cai / Sa Pa</option>
               <option value="Quảng Bình">Quảng Bình</option>
@@ -201,8 +130,8 @@ export default function GuidesListPage() {
         </form>
 
         {query.isLoading && (
-          <div className="state" aria-live="polite">
-            Đang tải danh sách hướng dẫn viên…
+          <div className="guides-grid" aria-busy="true" aria-label="Đang tải danh sách hướng dẫn viên">
+            {Array.from({ length: 6 }, (_, i) => <div key={i} className="catalog-skeleton guide-skeleton" />)}
           </div>
         )}
 
@@ -223,7 +152,7 @@ export default function GuidesListPage() {
                   <article key={guide.id} className="guide-card">
                     <div className="guide-card-head">
                       {avatarSrc ? (
-                        <img src={avatarSrc} alt={guide.fullName} className="guide-avatar" width={64} height={64} loading="lazy" />
+                        <img src={avatarSrc} alt={guide.fullName} className="guide-avatar" width={64} height={64} decoding="async" loading="lazy" />
                       ) : (
                         <span className="guide-avatar" aria-hidden="true">
                           {guide.fullName.slice(0, 2).toUpperCase()}
@@ -326,7 +255,7 @@ export default function GuidesListPage() {
             )}
           </>
         )}
-      </main>
-    </div>
+    </main>
   );
 }
+
