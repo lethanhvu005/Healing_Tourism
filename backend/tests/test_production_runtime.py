@@ -13,7 +13,7 @@ from django.db import DatabaseError
 from django.test import Client, override_settings
 from django.urls import re_path
 from apps.content.models import ContentEntry
-from config.frontend import frontend, index_document
+from config.frontend import asset_headers, frontend, index_document
 from config.production import configuration
 
 
@@ -201,6 +201,11 @@ def test_built_html_uses_db_metadata_escapes_scripts_and_handles_private_missing
         home = client.get('/').content.decode()
         assert 'as="fetch" crossorigin="use-credentials" href="/api/v1/catalog/tours/?pageSize=6"' in home
         assert 'href="/api/v1/catalog/activities/?pageSize=50&amp;page=1"' in home
+        tours = client.get('/tours').content.decode()
+        assert 'href="/api/v1/tours/filter-options/"' in tours
+        assert 'href="/api/v1/catalog/tours/?sort=popular&amp;pageSize=12"' in tours
+        assert 'href="/api/v1/catalog/tours/' not in client.get('/tours?sort=newest').content.decode()
+        assert 'href="/api/v1/catalog/destinations/?pageSize=50&amp;page=1"' in client.get('/destinations?region=NORTH').content.decode()
         assert client.get('/profile')['X-Robots-Tag'] == 'noindex,nofollow'
         assert client.get('/blog/missing').status_code == 404
         assert client.get('/api/v1/missing/').status_code == 404
@@ -210,3 +215,13 @@ def test_built_html_uses_db_metadata_escapes_scripts_and_handles_private_missing
             failed = client.get('/')
         assert failed.status_code == 503 and failed['X-Robots-Tag'] == 'noindex,nofollow'
     index_document.cache_clear()
+
+
+def test_only_fingerprinted_catalog_photos_are_cached_as_immutable():
+    headers = {}
+    asset_headers(headers, "", "/assets/dest-sontra-peninsula-640-DeAXgYcb.webp")
+    assert "immutable" in headers["Cache-Control"]
+    for url in ("/assets/hero-bg.jpg", "/assets/some-photo.webp", "/api/v1/catalog/images/abc/"):
+        headers = {}
+        asset_headers(headers, "", url)
+        assert "Cache-Control" not in headers

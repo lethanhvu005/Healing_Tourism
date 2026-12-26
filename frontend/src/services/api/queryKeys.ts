@@ -21,11 +21,12 @@ export async function clearPrivateSessionCache(qc: QueryClient, nextUser?: AuthU
   await qc.invalidateQueries({ queryKey: AUTH_ME_QUERY_KEY });
 }
 
-export function useAuthSession() {
+export function useAuthSession({ refetchOnMount = true } = {}) {
   return useQuery({
     queryKey: AUTH_ME_QUERY_KEY,
     queryFn: fetchMe,
     retry: false,
     staleTime: 0,
+    refetchOnMount,
   });
 }

@@ -37,6 +37,7 @@ node_modules/
 frontend/dist/
 frontend/dist-ssr/
 frontend/.vite/
+frontend/src/features/catalog/generated/
 *.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*

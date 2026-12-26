@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { SlidersHorizontal, X } from "lucide-react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { ArrowUpDown, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
 import {
   fetchTourFilterOptions,
   fetchToursPage,
@@ -9,6 +9,8 @@ import {
 } from "../../../services/api/catalogApi";
 import QueryState from "../../../components/ui/QueryState";
 import TourCard from "../components/TourCard";
+import CatalogHeader from "../components/CatalogHeader";
+import { FilterChoices, FilterGroup, TourFilters } from "../components/TourFilters";
 import "../styles/tours-filter.css";
 
 const DEFAULT_PRICE_RANGES = [
@@ -109,28 +111,22 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
   const toursQuery = useQuery({
     queryKey: ["tours", filters],
     queryFn: ({ signal }) => fetchToursPage(filters, signal),
+    placeholderData: keepPreviousData,
   });
 
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDrawerOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [drawerOpen]);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   const setSingleParam = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     if (key === "fitnessLevel") next.delete("fitness");
     if (value) next.set(key, value);
     else next.delete(key);
-    if (key !== "page") next.delete("page");
+    if (key !== "page" && key !== "view") next.delete("page");
     setParams(next);
   };
 
   const toggleMultiParam = (key: string, item: string) => {
-    const current = splitCsv(params.get(key) || "");
+    const current = key === "province" ? selectedProvinces : splitCsv(params.get(key) || "");
     const exists = current.includes(item);
     const updated = exists ? current.filter((v) => v !== item) : [...current, item];
     setSingleParam(key, updated.join(","));
@@ -162,7 +158,8 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
   const durationOptions = opts?.durationOptions?.length ? opts.durationOptions : DEFAULT_DURATION_OPTIONS;
   const fitnessLevels = opts?.fitnessLevels?.length ? opts.fitnessLevels : DEFAULT_FITNESS_LEVELS;
 
-  const selectedProvinces = splitCsv(province);
+  // Some database labels include a comma, e.g. "Đà Lạt, Lâm Đồng".
+  const selectedProvinces = province.split(/,(?! )/).filter(Boolean);
   const selectedDestinations = splitCsv(destination);
   const selectedDepartureCities = splitCsv(departureCity);
   const selectedActivities = splitCsv(activity);
@@ -222,6 +219,8 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
       label: `Giá: ${matched ? matched.label : `${minPriceVnd || "0"} – ${maxPriceVnd || "∞"} VND`}`,
       onRemove: () => {
         const next = new URLSearchParams(params);
+        next.delete("minPrice");
+        next.delete("maxPrice");
         next.delete("minPriceVnd");
         next.delete("maxPriceVnd");
         next.delete("page");
@@ -265,124 +264,25 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
   }
 
   return (
-    <main className="content page">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">Khám phá tour chữa lành</p>
-          <h1>{searchPage ? "Tìm kiếm hành trình" : "Chọn hành trình của bạn"}</h1>
-        </div>
-      </div>
-
-      <div
-        className={`tours-drawer-backdrop ${drawerOpen ? "is-open" : ""}`}
-        onClick={() => setDrawerOpen(false)}
-        aria-hidden="true"
-      />
-
+    <main className="content page catalog-page">
+      <CatalogHeader title={searchPage ? "Tìm kiếm hành trình" : "Chọn hành trình của bạn"} />
       <div className="tours-layout">
-        {/* LEFT STICKY SIDEBAR / MOBILE DRAWER */}
-        <aside
-          id="tours-filter-sidebar"
-          className={`tours-sidebar ${drawerOpen ? "is-drawer-open" : ""}`}
-          aria-label="Bộ lọc tour"
-        >
-          <div className="tours-sidebar-header">
-            <h2>Bộ lọc hành trình</h2>
-            <button
-              type="button"
-              className="tours-sidebar-close"
-              onClick={() => setDrawerOpen(false)}
-              aria-label="Đóng bộ lọc"
-            >
-              Đóng ✕
-            </button>
-          </div>
-
-          {/* 1. Địa điểm */}
-          <section className="filter-section" aria-label="Lọc theo địa điểm">
-            <h3 className="filter-section-title">Địa điểm</h3>
-
-            {opts && opts.provinces.length > 0 && (
-              <div style={{ marginBottom: "0.75rem" }}>
-                <p style={{ margin: "0 0 0.35rem", fontSize: "0.78rem", fontWeight: 700, color: "var(--ht-ink-muted)" }}>
-                  Tỉnh thành
-                </p>
-                <div className="filter-check-list">
-                  {opts.provinces.map((prov) => (
-                    <label key={prov} className="filter-check-item">
-                      <input
-                        type="checkbox"
-                        checked={selectedProvinces.includes(prov)}
-                        onChange={() => toggleMultiParam("province", prov)}
-                      />
-                      <span>{prov}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {opts && opts.destinations.length > 0 && (
-              <div style={{ marginBottom: "0.75rem" }}>
-                <p style={{ margin: "0 0 0.35rem", fontSize: "0.78rem", fontWeight: 700, color: "var(--ht-ink-muted)" }}>
-                  Điểm đến
-                </p>
-                <div className="filter-check-list">
-                  {opts.destinations.map((dest) => (
-                    <label key={dest.id} className="filter-check-item">
-                      <input
-                        type="checkbox"
-                        checked={selectedDestinations.includes(dest.slug)}
-                        onChange={() => toggleMultiParam("destination", dest.slug)}
-                      />
-                      <span>{dest.name}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {opts && opts.departureCities.length > 0 && (
-              <div className="filter-field">
-                <label htmlFor="filter-departure-city">Nơi khởi hành</label>
-                <select
-                  id="filter-departure-city"
-                  value={selectedDepartureCities[0] || ""}
-                  onChange={(e) => setSingleParam("departureCity", e.target.value)}
-                >
-                  <option value="">Tất cả điểm khởi hành</option>
-                  {opts.departureCities.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </section>
-
-          {/* 2. Loại trải nghiệm */}
-          {opts && opts.activities.length > 0 && (
-            <section className="filter-section" aria-label="Loại trải nghiệm">
-              <h3 className="filter-section-title">Loại trải nghiệm</h3>
-              <div className="filter-check-list">
-                {opts.activities.map((act) => (
-                  <label key={act.id} className="filter-check-item">
-                    <input
-                      type="checkbox"
-                      checked={selectedActivities.includes(act.slug)}
-                      onChange={() => toggleMultiParam("activity", act.slug)}
-                    />
-                    <span>{act.name}</span>
-                  </label>
-                ))}
-              </div>
-            </section>
+        <TourFilters open={drawerOpen} onClose={closeDrawer} count={toursQuery.isPlaceholderData ? undefined : toursQuery.data?.meta.totalItems}>
+          {optionsQuery.isLoading && <div className="catalog-skeleton filter-pending" aria-label="Đang tải bộ lọc" />}
+          <QueryState error={optionsQuery.error} onRetry={() => void optionsQuery.refetch()} />
+          {!!opts?.destinations.length && (
+            <FilterGroup title="Điểm đến" expanded>
+              <FilterChoices options={opts.destinations.map(d => ({ value: d.slug, label: d.name }))}
+                selected={selectedDestinations} onToggle={value => toggleMultiParam("destination", value)} />
+            </FilterGroup>
           )}
-
-          {/* 3. Khoảng giá */}
-          <section className="filter-section" aria-label="Khoảng giá">
-            <h3 className="filter-section-title">Khoảng giá</h3>
+          {!!opts?.provinces.length && (
+            <FilterGroup title="Tỉnh thành" expanded={!!province}>
+              <FilterChoices options={opts.provinces.map(value => ({ value, label: value }))}
+                selected={selectedProvinces} onToggle={value => toggleMultiParam("province", value)} />
+            </FilterGroup>
+          )}
+          <FilterGroup title="Khoảng giá" expanded>
             <div className="filter-pills">
               {priceRanges.map((range) => {
                 const active =
@@ -402,11 +302,9 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
                 );
               })}
             </div>
-          </section>
+          </FilterGroup>
 
-          {/* 4. Thời gian */}
-          <section className="filter-section" aria-label="Thời gian">
-            <h3 className="filter-section-title">Thời gian</h3>
+          <FilterGroup title="Thời gian" expanded={!!durationBucket}>
             <div className="filter-pills">
               {durationOptions.map((dur) => {
                 const active = durationBucket === dur.key;
@@ -423,29 +321,32 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
                 );
               })}
             </div>
-          </section>
+          </FilterGroup>
 
-          {/* 5. Độ khó */}
-          <section className="filter-section" aria-label="Độ khó">
-            <h3 className="filter-section-title">Độ khó</h3>
-            <div className="filter-check-list">
-              {fitnessLevels.map((fit) => (
-                <label key={fit.value} className="filter-check-item">
-                  <input
-                    type="checkbox"
-                    checked={selectedFitness.includes(fit.value)}
-                    onChange={() => toggleMultiParam("fitnessLevel", fit.value)}
-                  />
-                  <span>{fit.label}</span>
-                </label>
-              ))}
-            </div>
-          </section>
+          <FilterGroup title="Độ khó" expanded>
+            <FilterChoices options={fitnessLevels} selected={selectedFitness}
+              onToggle={value => toggleMultiParam("fitnessLevel", value)} />
+          </FilterGroup>
 
-          {/* 6. Ngày khởi hành, Số người, Độ tuổi */}
-          <section className="filter-section" aria-label="Lịch khởi hành và nhóm khách">
-            <h3 className="filter-section-title">Lịch &amp; Nhóm khách</h3>
+          {!!opts?.activities.length && (
+            <FilterGroup title="Loại trải nghiệm" expanded={!!activity}>
+              <FilterChoices options={opts.activities.map(a => ({ value: a.slug, label: a.name }))}
+                selected={selectedActivities} onToggle={value => toggleMultiParam("activity", value)} />
+            </FilterGroup>
+          )}
+
+          <FilterGroup title="Lịch &amp; Nhóm khách" expanded={!!(date || minSeats || age || departureCity)}>
             <div className="filter-field" style={{ marginBottom: "0.65rem" }}>
+              {!!opts?.departureCities.length && (
+                <>
+                  <label htmlFor="filter-departure-city">Nơi khởi hành</label>
+                  <select id="filter-departure-city" value={selectedDepartureCities[0] || ""}
+                    onChange={event => setSingleParam("departureCity", event.target.value)}>
+                    <option value="">Tất cả điểm khởi hành</option>
+                    {opts.departureCities.map(city => <option key={city}>{city}</option>)}
+                  </select>
+                </>
+              )}
               <label htmlFor="filter-date">Ngày khởi hành</label>
               <input
                 id="filter-date"
@@ -489,11 +390,9 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
                 onChange={(e) => setSingleParam("age", e.target.value)}
               />
             </div>
-          </section>
+          </FilterGroup>
 
-          {/* 7. Đánh giá */}
-          <section className="filter-section" aria-label="Đánh giá tối thiểu">
-            <h3 className="filter-section-title">Đánh giá</h3>
+          <FilterGroup title="Đánh giá" expanded={!!rating}>
             <div className="filter-pills">
               {RATING_PRESETS.map((preset) => {
                 const active = rating === preset.value;
@@ -510,11 +409,9 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
                 );
               })}
             </div>
-          </section>
+          </FilterGroup>
 
-          {/* 8. Hướng dẫn viên & Tùy chọn thêm */}
-          <section className="filter-section" aria-label="Hướng dẫn viên và tình trạng chỗ">
-            <h3 className="filter-section-title">Tùy chọn thêm</h3>
+          <FilterGroup title="Tùy chọn thêm" expanded={!!(availableOnly || featured || guide)}>
             {opts && opts.guides.length > 0 && (
               <div className="filter-field" style={{ marginBottom: "0.65rem" }}>
                 <label htmlFor="filter-guide">Hướng dẫn viên</label>
@@ -551,7 +448,7 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
                 <span>Tour nổi bật</span>
               </label>
             </div>
-          </section>
+          </FilterGroup>
 
           {chips.length > 0 && (
             <div style={{ paddingTop: "0.75rem" }}>
@@ -560,37 +457,25 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
               </button>
             </div>
           )}
-        </aside>
+        </TourFilters>
 
         {/* RIGHT TOUR LIST */}
         <section className="tours-main" aria-label="Danh sách tour">
           <div className="tours-toolbar">
+            <span className="tours-count" role="status">
+              {toursQuery.isPlaceholderData ? "Đang cập nhật…" : toursQuery.data &&
+                <><strong>{toursQuery.data.meta.totalItems}</strong> hành trình phù hợp</>}
+            </span>
             <div className="tours-toolbar-group">
-              <button
-                type="button"
-                className="tours-mobile-filter-btn"
-                aria-expanded={drawerOpen}
-                aria-controls="tours-filter-sidebar"
-                onClick={() => setDrawerOpen(true)}
-              >
-                <SlidersHorizontal size={15} aria-hidden="true" />
+              <button type="button" className="tours-mobile-filter-btn"
+                aria-expanded={drawerOpen} aria-controls="tours-filter-sidebar" onClick={() => setDrawerOpen(true)}>
+                <SlidersHorizontal size={16} aria-hidden="true" />
                 Bộ lọc {chips.length > 0 ? `(${chips.length})` : ""}
               </button>
-              {toursQuery.data && (
-                <span role="status" style={{ fontSize: "0.9rem", fontWeight: 600, color: "var(--ht-pine-900)" }}>
-                  {toursQuery.data.meta.totalItems} hành trình phù hợp
-                </span>
-              )}
-            </div>
-
-            <div className="tours-toolbar-group">
-              <div className="filter-field" style={{ flexDirection: "row", alignItems: "center", gap: "0.45rem" }}>
-                <label htmlFor="tour-sort-select" style={{ whiteSpace: "nowrap" }}>Sắp xếp</label>
-                <select
-                  id="tour-sort-select"
-                  value={sort}
-                  onChange={(e) => setSingleParam("sort", e.target.value)}
-                >
+              <div className="tours-sort">
+                <ArrowUpDown size={16} aria-hidden="true" />
+                <select id="tour-sort-select" aria-label="Sắp xếp" value={sort}
+                  onChange={event => setSingleParam("sort", event.target.value)}>
                   <option value="popular">Phổ biến nhất</option>
                   <option value="price_asc">Giá thấp đến cao</option>
                   <option value="price_desc">Giá cao đến thấp</option>
@@ -599,24 +484,12 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
                   <option value="newest">Mới nhất</option>
                 </select>
               </div>
-              <button
-                type="button"
-                className="secondary-button"
-                style={{ padding: "0.5rem 0.85rem" }}
-                aria-pressed={!listView}
-                onClick={() => setSingleParam("view", "")}
-              >
-                Lưới
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                style={{ padding: "0.5rem 0.85rem" }}
-                aria-pressed={listView}
-                onClick={() => setSingleParam("view", "list")}
-              >
-                Danh sách
-              </button>
+              <div className="tours-views" role="group" aria-label="Kiểu hiển thị">
+                <button type="button" aria-label="Lưới" title="Lưới" aria-pressed={!listView}
+                  onClick={() => setSingleParam("view", "")}><LayoutGrid size={18} /></button>
+                <button type="button" aria-label="Danh sách" title="Danh sách" aria-pressed={listView}
+                  onClick={() => setSingleParam("view", "list")}><List size={19} /></button>
+              </div>
             </div>
           </div>
 
@@ -638,8 +511,9 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
           )}
 
           {toursQuery.isLoading && (
-            <div className="state" aria-live="polite">
-              Đang tải danh sách hành trình…
+            <div className={`tours-grid ${listView ? "tour-list" : ""}`} aria-busy="true">
+              <span className="sr-only" role="status">Đang tải danh sách hành trình…</span>
+              {Array.from({ length: 6 }, (_, i) => <div key={i} className="catalog-skeleton" />)}
             </div>
           )}
 
@@ -652,16 +526,16 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
 
           {toursQuery.data && toursQuery.data.items.length > 0 && (
             <>
-              <div className={`tours-grid-2col ${listView ? "tour-list" : ""}`}>
-                {toursQuery.data.items.map((tour) => (
-                  <TourCard key={tour.id} tour={tour} />
+              <div aria-busy={toursQuery.isPlaceholderData} className={`tours-grid ${listView ? "tour-list" : ""}`}>
+                {toursQuery.data.items.map((tour, index) => (
+                  <TourCard key={tour.id} tour={tour} eager={index === 0} listView={listView} />
                 ))}
               </div>
               {toursQuery.data.meta.totalPages > 1 && (
                 <nav className="pagination" aria-label="Phân trang danh sách tour">
                   <button
                     type="button"
-                    disabled={page <= 1}
+                    disabled={toursQuery.isPlaceholderData || page <= 1}
                     onClick={() => setSingleParam("page", String(page - 1))}
                   >
                     ← Trang trước
@@ -671,7 +545,7 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
                   </span>
                   <button
                     type="button"
-                    disabled={page >= toursQuery.data.meta.totalPages}
+                    disabled={toursQuery.isPlaceholderData || page >= toursQuery.data.meta.totalPages}
                     onClick={() => setSingleParam("page", String(page + 1))}
                   >
                     Trang sau →

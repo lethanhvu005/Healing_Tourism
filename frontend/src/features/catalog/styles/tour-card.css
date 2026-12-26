@@ -1,0 +1,104 @@
+.tour-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  box-shadow: 0 4px 14px #17352506;
+  border-color: #dde6df;
+}
+.tour-card-media {
+  position: relative;
+  overflow: hidden;
+  background: #e0ece4;
+}
+.tour-card-media > a { display: block; aspect-ratio: 1.72; }
+.tour-card-media > a:focus-visible { outline-offset: -4px; }
+.tour-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s ease;
+}
+.tour-card:hover img { transform: scale(1.04); }
+.tour-duration, .tour-card-fav-btn {
+  position: absolute;
+  top: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px;
+  background: #fffffff2;
+  color: #16392c;
+  box-shadow: 0 1px 6px #00190921;
+}
+.tour-duration {
+  left: 14px;
+  top: 16px;
+  font-size: .78rem;
+  gap: 6px;
+  padding: 6px 10px;
+  font-weight: 600;
+}
+.tour-card-fav-btn { width: 36px; height: 36px; right: 14px; }
+.tour-card-fav-btn:hover, .tour-card-fav-btn[aria-pressed="true"] { background: white; color: #bc2940; }
+.tour-card .tour-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(14px, 1.25vw, 20px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tour-facts, .tour-facts span, .tour-lead, .tour-rating, .tour-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .8rem;
+}
+.tour-facts, .tour-card-footer { justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.tour-facts span { color: #53665d; font-weight: 500; }
+.tour-facts span:first-child, .tour-lead { color: var(--ht-botanical); font-weight: 600; }
+.tour-facts svg, .tour-lead svg { flex-shrink: 0; }
+.tour-card .tour-card-title-link h3 {
+  font: 800 clamp(1.07rem, 1.25vw, 1.25rem)/1.4 var(--ht-font-display);
+  letter-spacing: -.02em;
+  margin: 10px 0 6px;
+}
+.tour-card-title-link:hover h3, a.tour-lead:hover { color: var(--ht-botanical); text-decoration: underline; }
+.tour-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: .89rem;
+}
+.tour-lead { margin-top: 8px; }
+.tour-rating { margin: 10px 0 14px; color: #617269; }
+.tour-card-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #e3ebe5;
+}
+.tour-card-footer strong { font-size: 1.16rem; letter-spacing: -.03em; color: var(--ht-botanical); }
+.tour-card .tour-card-detail-link {
+  background: #14583f;
+  font-size: .8rem;
+  font-weight: 600;
+  gap: 6px;
+  padding: 10px 14px;
+}
+.tour-card .tour-card-detail-link:hover { background: var(--ht-pine-900); }
+.tours-grid.tour-list .tour-card { display: grid; grid-template-columns: 32% minmax(0,1fr); }
+.tour-list .tour-card-media > a { height: 100%; aspect-ratio: auto; }
+.tour-list .tour-card-media img { position: absolute; inset: 0; min-height: 0; height: 100%; }
+@media (max-width: 659px) {
+  .tour-list .tour-card .tour-card-body { padding: 12px; }
+  .tour-list .tour-summary, .tour-list .tour-duration, .tour-list .tour-facts span + span { display: none; }
+  .tour-list .tour-card-fav-btn { top: 8px; right: 8px; }
+  .tour-list .tour-card-title-link h3 { font-size: 1rem; margin: 6px 0 0; }
+  .tour-list .tour-rating { margin: 6px 0 8px; }
+  .tour-list .tour-card-footer { padding-top: 6px; }
+  .tour-list .tour-card-detail-link { background: none; color: #14583f; padding: 4px 0; }
+  .tour-list .tour-card-detail-link:hover { background: none; text-decoration: underline; }
+}

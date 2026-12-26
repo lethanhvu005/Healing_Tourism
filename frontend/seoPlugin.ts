@@ -6,14 +6,24 @@ const escape = (value: string) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;'
 
 // HTML crawlers and link previews receive DB metadata without running React.
 export function seoPlugin(apiOrigin: string): Plugin {
-  async function enrich(html: string, path: string) {
+  async function enrich(html: string, url: string) {
+    const { pathname: path, search } = new URL(url, 'http://localhost');
     const response = await fetch(`${apiOrigin}/api/v1/catalog/metadata/?path=${encodeURIComponent(path)}`, { signal: AbortSignal.timeout(3000) });
     if (!response.ok) throw new Error('Metadata API unavailable');
     const data = await response.json() as Metadata;
     const head = `<title>${escape(data.title)}</title><meta name="description" content="${escape(data.description)}"><meta name="robots" content="${data.robots}"><link rel="canonical" href="${escape(data.canonical)}"><meta property="og:title" content="${escape(data.title)}"><meta property="og:description" content="${escape(data.description)}"><meta property="og:url" content="${escape(data.canonical)}"><meta property="og:type" content="website">${data.image ? `<meta property="og:image" content="${escape(data.image)}">` : ''}${data.schema ? `<script id="catalog-structured-data" type="application/ld+json">${JSON.stringify(data.schema).replace(/</g, '\\u003c')}</script>` : ''}`;
     const hero = data.heroImage && /^\/(?:api\/v1\/catalog\/images\/|assets\/)/.test(data.heroImage)
       ? `<link rel="preload" as="image" fetchpriority="high" data-home-hero href="${escape(data.heroImage)}">` : '';
-    const catalog = path === '/' ? '<link rel="preload" as="fetch" crossorigin="use-credentials" href="/api/v1/catalog/tours/?pageSize=6"><link rel="preload" as="fetch" crossorigin="use-credentials" href="/api/v1/catalog/activities/?pageSize=50&amp;page=1">' : '';
+    const preloads: string[] = [];
+    if (path === '/') preloads.push('/catalog/tours/?pageSize=6', '/catalog/activities/?pageSize=50&page=1');
+    if (path === '/destinations') preloads.push('/catalog/destinations/?pageSize=50&page=1');
+    if (path === '/tours') {
+      preloads.push('/tours/filter-options/');
+      if (!search) preloads.push('/catalog/tours/?sort=popular&pageSize=12');
+    }
+    const catalog = preloads.map(resource =>
+      `<link rel="preload" as="fetch" crossorigin="use-credentials" href="/api/v1${escape(resource)}">`
+    ).join('');
     return { html: html.replace(/<title>[\s\S]*?<\/title>/i, '').replace(/<meta name="(?:description|robots)"[^>]*>/g, '').replace('</head>', `${head}${catalog}${hero}</head>`), data };
   }
   return {
@@ -22,7 +32,7 @@ export function seoPlugin(apiOrigin: string): Plugin {
       order: 'pre',
       async handler(html, context) {
         if (!context.server) return html; // Build must not require a running API.
-        try { return (await enrich(html, context.path)).html; } catch { return html; }
+        try { return (await enrich(html, context.originalUrl || context.path)).html; } catch { return html; }
       },
     },
     configurePreviewServer(server) {
@@ -31,7 +41,7 @@ export function seoPlugin(apiOrigin: string): Plugin {
         if (request.method !== 'GET' || /\.[^/]+$/.test(path) || /^\/(api|admin|static)\//.test(path) || !request.headers.accept?.includes('text/html')) return next();
         try {
           const html = await readFile(new URL('./dist/index.html', import.meta.url), 'utf8');
-          const result = await enrich(html, path);
+          const result = await enrich(html, request.url || path);
           for (const [key, value] of Object.entries(server.config.preview.headers || {})) {
             if (value !== undefined) response.setHeader(key, value);
           }

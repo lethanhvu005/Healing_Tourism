@@ -15,6 +15,9 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' 
 
 def asset_headers(headers, path, url):
     headers['X-Content-Type-Options'] = 'nosniff'
+    if re.fullmatch(r'/assets/[\w-]+-\d+-[\w-]{8}\.webp', url):
+        # Only Vite's content-addressed derivatives are immutable.
+        headers['Cache-Control'] = 'public, max-age=31536000, immutable'
     if url.endswith('.html'):
         headers['X-Robots-Tag'] = 'noindex,nofollow'
         headers['Cache-Control'] = 'no-store'
@@ -52,6 +55,14 @@ def frontend(request, path=''):
                      'href="/api/v1/catalog/tours/?pageSize=6">'
                      '<link rel="preload" as="fetch" crossorigin="use-credentials" '
                      'href="/api/v1/catalog/activities/?pageSize=50&amp;page=1">')
+        elif path.strip('/') == 'destinations':
+            head += ('<link rel="preload" as="fetch" crossorigin="use-credentials" '
+                     'href="/api/v1/catalog/destinations/?pageSize=50&amp;page=1">')
+        elif path.strip('/') == 'tours':
+            head += '<link rel="preload" as="fetch" crossorigin="use-credentials" href="/api/v1/tours/filter-options/">'
+            if not request.GET:
+                head += ('<link rel="preload" as="fetch" crossorigin="use-credentials" '
+                         'href="/api/v1/catalog/tours/?sort=popular&amp;pageSize=12">')
         if data.get('heroImage'):
             head += f'<link rel="preload" as="image" fetchpriority="high" data-home-hero href="{escape(data["heroImage"])}">'
         if data['schema']:

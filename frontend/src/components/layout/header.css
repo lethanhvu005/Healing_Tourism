@@ -68,6 +68,10 @@
   flex-shrink: 0;
 }
 
+@media (min-width: 1320px) {
+  .site-header .ht-search-bar { width: 324px; }
+}
+
 /* Always-visible Header Search Bar */
 .ht-search-bar {
   position: relative;
@@ -90,6 +94,7 @@
 }
 
 .ht-search-input {
+  text-overflow: ellipsis;
   width: 100%;
   min-width: 0;
   padding: 0.5rem 2rem 0.5rem 2.2rem;

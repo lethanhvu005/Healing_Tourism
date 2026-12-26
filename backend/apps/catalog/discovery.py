@@ -201,9 +201,6 @@ def search_tours(params):
     if p.get("featured"):
         qs = qs.filter(is_featured=True)
 
-    departures = bookable_departures().filter(tour_id=OuterRef("pk"))
-    qs = qs.annotate(next_date=Subquery(departures.order_by("start_date", "pk").values("start_date")[:1]))
-
     if p.get("date") or p.get("availableOnly") or p.get("minSeats"):
         valid = bookable_departures().filter(
             max_capacity__gte=F("confirmed_seats") + F("active_hold_seats") + p.get("minSeats", 1)
@@ -217,7 +214,15 @@ def search_tours(params):
     prov_norms = [normalize_vietnamese(v) for v in provinces if normalize_vietnamese(v)]
     city_norms = [normalize_vietnamese(v) for v in departure_cities if normalize_vietnamese(v)]
     if q_norm or prov_norms or city_norms:
-        candidate_qs = qs.select_related("destination").prefetch_related("activities").distinct()
+        # The accent-insensitive pass only needs text. Fetch photos, safety,
+        # itineraries and guides once for the resulting page, not every match.
+        candidate_qs = (
+            qs.select_related(None).prefetch_related(None).select_related("destination")
+            .only("id", "title", "summary", "code", "departure_city", "destination__name", "destination__province")
+            .distinct()
+        )
+        if q_norm:
+            candidate_qs = candidate_qs.prefetch_related("activities")
         matched_ids = []
         for tour in candidate_qs:
             dest_name = tour.destination.name if tour.destination_id and tour.destination else ""
@@ -247,13 +252,17 @@ def search_tours(params):
             matched_ids.append(tour.id)
         qs = qs.filter(id__in=matched_ids)
 
-    qs = qs.annotate(
-        popularity=Count(
-            "departures__bookings",
-            filter=Q(departures__bookings__status__in=["CONFIRMED", "IN_PROGRESS", "COMPLETED"]),
-            distinct=True,
+    if p["sort"] == "departure_asc":
+        departures = bookable_departures().filter(tour_id=OuterRef("pk")).order_by("start_date", "pk")
+        qs = qs.annotate(next_date=Subquery(departures.values("start_date")[:1]))
+    elif p["sort"] == "popular":
+        qs = qs.annotate(
+            popularity=Count(
+                "departures__bookings",
+                filter=Q(departures__bookings__status__in=["CONFIRMED", "IN_PROGRESS", "COMPLETED"]),
+                distinct=True,
+            )
         )
-    )
     sorts = {
         "popular": ["-popularity", "-review_count", "-rating_avg", "id"],
         "price_asc": ["base_price_vnd", "id"],

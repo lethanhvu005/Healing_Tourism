@@ -85,3 +85,51 @@ def test_home_preload_matches_first_public_tour_and_ignores_external_images(cata
     image.save(update_fields=['image_url'])
     assert not catalog.get('/api/v1/catalog/metadata/?path=/').json()['heroImage']
     assert not catalog.get('/api/v1/catalog/metadata/?path=/profile').json()['heroImage']
+
+
+def test_card_thumbnails_are_bounded_versioned_and_recheck_publication(catalog):
+    tour = Tour.objects.first()
+    image = tour.images.first()
+    raw = BytesIO()
+    Image.new("RGB", (1920, 1080), "#1f6e43").save(raw, format="JPEG")
+    original = raw.getvalue()
+    content = TourImageContent.objects.create(image=image, data=original,
+        sha256=hashlib.sha256(original).hexdigest(), content_type="image/jpeg")
+    url = f"/api/v1/catalog/images/{image.pk}/"
+    assert catalog.get(url + "?w=123").status_code == 404
+    etags = set()
+    for width in (400, 640, 960):
+        variant = f"{url}?w={width}"
+        response = catalog.get(variant)
+        assert response.status_code == 200 and response["Content-Type"] == "image/webp"
+        with Image.open(BytesIO(response.content)) as thumbnail:
+            assert thumbnail.size == (width, width * 9 // 16)
+        etags.add(response["ETag"])
+        with CaptureQueriesContext(connection) as queries:
+            assert catalog.get(variant).content == response.content
+        assert len(queries) == 1
+        assert catalog.head(variant)["Content-Length"] == str(len(response.content))
+        assert catalog.get(variant, HTTP_IF_NONE_MATCH=response["ETag"]).status_code == 304
+    assert len(etags) == 3 and catalog.get(url).content == original
+    replacement = BytesIO()
+    Image.new("RGB", (320, 180), "#fff").save(replacement, format="JPEG")
+    content.data = replacement.getvalue()
+    content.sha256 = hashlib.sha256(content.data).hexdigest()
+    content.save()
+    changed = catalog.get(variant, HTTP_IF_NONE_MATCH=response["ETag"])
+    assert changed.status_code == 200 and changed["ETag"] not in etags
+    with Image.open(BytesIO(changed.content)) as thumbnail:
+        assert thumbnail.size == (320, 180)
+    tour.status = "DRAFT"
+    tour.save(update_fields=["status"])
+    assert catalog.get(variant, HTTP_IF_NONE_MATCH=changed["ETag"]).status_code == 404
+    assert catalog.get(variant).status_code == 404
+
+
+def test_province_search_fetches_images_and_departures_only_for_the_page(catalog):
+    with CaptureQueriesContext(connection) as queries:
+        response = catalog.get("/api/v1/catalog/tours/?province=da+nang&sort=price_asc")
+    assert response.status_code == 200 and response.data["data"]
+    statements = [entry["sql"] for entry in queries]
+    assert sum('FROM "tour_images"' in sql for sql in statements) == 1
+    assert all('AS "popularity"' not in sql and 'AS "next_date"' not in sql for sql in statements)
