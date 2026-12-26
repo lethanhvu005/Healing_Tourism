@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    DESTINATIONS EDITORIAL SHOWCASE & ASYMMETRIC BENTO DIRECTORY
    Reference aesthetic: Soft mist sky hero + crisp paper canvas (#f7f8f3)
    + deep teal-forest ink (#052f32) + electric lime accent (#dcfc57)
@@ -24,7 +24,8 @@
 .dest-hero {
   position: relative;
   width: 100%;
-  height: clamp(560px, 54vw, 820px);
+  height: clamp(590px, calc(56vw - 80px), 1000px);
+  --sky: calc(26px + 6.5vw);
   overflow: hidden;
   isolation: isolate;
   background: linear-gradient(155deg, #d2edf9 0%, #dceffe 48%, #f4f7f2 100%);
@@ -33,7 +34,7 @@
 
 .dest-hero-geo {
   position: absolute;
-  top: clamp(18px, 2.2vw, 34px);
+  top: calc(5px + 1.35vw);
   left: 0;
   right: 0;
   z-index: 4;
@@ -60,28 +61,20 @@
 }
 
 .dest-hero-title {
-  position: relative;
-  z-index: 1;
-  margin: clamp(46px, 4.4vw, 72px) auto 0;
-  padding: 0 clamp(1rem, 4vw, 3rem);
-  text-align: center;
-  font-family: var(--ht-font-display);
-  font-size: clamp(2.6rem, 9.2vw, 8.2rem);
-  font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.05em;
+  position: absolute;
+  inset: -4vw 0 auto;
+  margin: 0;
+  font: 800 9vw/1.06 var(--ht-font-display);
+  letter-spacing: -0.065em;
   text-transform: uppercase;
   color: #073e41;
-  max-width: 16ch;
-  white-space: normal;
-  word-break: break-word;
-  animation: destRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  text-align: center;
+  animation: destRise 0.5s ease both;
 }
 
 .dest-hero-scenery {
   position: absolute;
-  inset: clamp(120px, 13.5vw, 200px) 0 0 0;
-  z-index: 2;
+  inset: var(--sky) 0 0;
   isolation: isolate;
 }
 
@@ -91,10 +84,30 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 48%;
-  -webkit-mask-image: linear-gradient(transparent 0%, #000 18%);
-  mask-image: linear-gradient(transparent 0%, #000 18%);
+  mask-image: linear-gradient(transparent, #000 35%);
   animation: destFade 0.55s ease-out both;
+}
+
+.has-ridge .dest-hero-title {
+  top: calc(-6.1vw + 11px);
+  font-size: 15.8vw;
+  letter-spacing: -0.06em;
+  word-spacing: .075em;
+}
+
+/* Both layers share the same responsive source and geometry. */
+.has-ridge .dest-hero-img {
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(100vw, 850px);
+  max-width: none;
+  height: max(100%, 48.9vw);
+  object-fit: fill;
+  mask-image: linear-gradient(transparent, #000 12%);
+}
+.has-ridge .dest-ridge {
+  mask-image: none;
+  clip-path: polygon(0 24.3%,1.2% 25.5%,4.6% 24.4%,6.3% 26%,11% 23%,14% 22.5%,18% 21.9%,18.7% 21%,21.7% 23.2%,23.3% 22%,25% 23.1%,29% 20.5%,31% 18.7%,33% 18.2%,34.7% 19.8%,37% 18.5%,40% 18.4%,44.8% 13.7%,47.5% 13.4%,50.3% 12.6%,53.6% 15.9%,55% 16%,56.6% 14.4%,58% 14.7%,63.5% 12.4%,64.7% 13%,68.6% 16.9%,70.4% 19.2%,74% 21%,76% 22.5%,78% 22.3%,80% 23.3%,82% 26%,86% 27.5%,91% 33%,95% 33.3%,100% 39%,100% 100%,0 100%);
 }
 
 .dest-hero-scenery::after {
@@ -111,10 +124,10 @@
   pointer-events: none;
 }
 
-/* Optional floating hotspot badge on verified-safe destinations */
+/* Summit link for the Sơn Trà panorama */
 .dest-hero-hotspot {
   position: absolute;
-  top: clamp(24%, 28%, 38%);
+  top: calc(var(--sky) + 14vw);
   left: 56%;
   z-index: 4;
   display: inline-flex;
@@ -286,7 +299,8 @@
    2. Directory Section & Editorial Underline Filter Bar
    -------------------------------------------------------------------------- */
 .dest-directory {
-  width: min(90%, 1440px);
+  width: min(89.6%, 1640px);
+  max-width: none;
   margin: 0 auto;
   padding: clamp(2.4rem, 4vw, 3.5rem) 0 clamp(3.5rem, 6vw, 5.5rem);
 }
@@ -680,21 +694,21 @@
 
 @media (max-width: 740px) {
   .dest-hero {
-    height: 620px;
+    height: 600px;
+    --sky: 84px;
   }
   .dest-hero-geo {
     font-size: 0.72rem;
     top: 16px;
   }
   .dest-hero-title {
-    margin-top: 44px;
+    top: -16px;
     font-size: clamp(2.2rem, 12.5vw, 3.8rem);
   }
-  .dest-hero-scenery {
-    inset: 140px 0 0 0;
-  }
+  .has-ridge .dest-hero-title { top: -12px; font-size: 18.4vw; }
+  .has-ridge .dest-hero-img { width: max(100vw, 740px); }
   .dest-hero-hotspot {
-    top: 22%;
+    top: 35%;
     left: 48%;
     font-size: 0.78rem;
   }

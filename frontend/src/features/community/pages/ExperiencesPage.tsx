@@ -117,23 +117,15 @@ export default function ExperiencesPage() {
       <section className="exp-hero-band" aria-label="Cộng đồng trải nghiệm Healing Tourism">
         <div className="exp-hero">
           <div className="exp-hero-words">
-            <p className="exp-hero-eyebrow">Cộng đồng Healing Tourism</p>
             <h1>
               Chuyện
               <br />
               đường đi<span>.</span>
             </h1>
-            <p className="exp-hero-lead">
-              Lưu lại những khoảnh khắc đáng nhớ và chia sẻ kinh nghiệm thực tế từ cộng đồng yêu thiên nhiên Việt Nam.
-            </p>
             <div className="exp-hero-actions">
               <button type="button" className="exp-btn-dark" onClick={openComposer}>
                 <PenSquare size={17} aria-hidden="true" />
-                <span>{auth.data ? "Thêm bài viết" : "Đăng bài"}</span>
-              </button>
-              <button type="button" className="exp-btn-outline" onClick={openComposer}>
-                <Camera size={17} aria-hidden="true" />
-                <span>Thêm ảnh</span>
+                <span>Thêm bài viết</span>
               </button>
             </div>
           </div>

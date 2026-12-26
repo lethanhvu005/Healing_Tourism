@@ -28,6 +28,13 @@ function destSrc(dest: Destination): string | undefined {
   return dest.heroImageUrl || dest.hero_image_url || "/assets/tea-hills-bg.jpg";
 }
 
+const scenicTitles = new Map([
+  ["son-tra-da-nang", "Sơn Trà"],
+  ["da-lat-ho-tuyen-lam", "Tuyền Lâm"],
+  ["rung-truc-yen-tu", "Yên Tử"],
+  ["suoi-ngoc-cuc-phuong", "Suối Ngọc"],
+]);
+
 export default function Destinations() {
   const [params, setParams] = useSearchParams();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -52,9 +59,14 @@ export default function Destinations() {
     (d) => (!region || d.region === region) && (!search || normalize(`${d.name} ${d.province}`).includes(search)),
   );
 
-  const spotlightPool = allDestinations.slice(0, 4);
+  const featured = Array.from(scenicTitles.keys())
+    .map((slug) => allDestinations.find((item) => item.slug === slug))
+    .filter((item): item is Destination => item !== undefined);
+  const spotlightPool = [...featured, ...allDestinations.filter((item) => !scenicTitles.has(item.slug))].slice(0, 4);
   const safeIndex = spotlightPool.length > 0 ? activeIndex % spotlightPool.length : 0;
   const spotlight = spotlightPool[safeIndex];
+  const summit = allDestinations.find((item) => item.slug === "dinh-ban-co-da-nang");
+  const ridge = spotlight?.slug === "son-tra-da-nang" && destSrc(spotlight) === "/assets/dest-sontra-peninsula.jpg";
 
   function update(key: string, value: string) {
     const next = new URLSearchParams(params);
@@ -79,38 +91,26 @@ export default function Destinations() {
             <span>Việt Nam</span>
           </div>
 
-          <h1 key={`title-${spotlight.id}`} className="dest-hero-title">
-            {spotlight.name}
-          </h1>
-
-          <div className="dest-hero-scenery">
-            <CatalogImage
-              key={`img-${spotlight.id}`}
-              src={destSrc(spotlight)}
-              alt={spotlight.name}
-              panorama
-              eager
-              className="dest-hero-img"
-              sizes="100vw"
-            />
+          <div className={ridge ? "dest-hero-scenery has-ridge" : "dest-hero-scenery"}>
+            <CatalogImage key={spotlight.id} src={destSrc(spotlight)} alt="" eager className="dest-hero-img" sizes="100vw" />
+            <h1 key={spotlight.slug} className="dest-hero-title">
+              {scenicTitles.get(spotlight.slug) ?? spotlight.name}
+            </h1>
+            {ridge && (
+              <CatalogImage src={destSrc(spotlight)} alt="" eager className="dest-hero-img dest-ridge" sizes="100vw" />
+            )}
           </div>
 
-          {spotlight.isVerifiedSafe && (
-            <Link to={`/destinations/${spotlight.slug}`} className="dest-hero-hotspot">
+          {ridge && summit && (
+            <Link to={`/destinations/${summit.slug}`} className="dest-hero-hotspot">
               <span className="dest-hotspot-dot" aria-hidden="true" />
-              <span>Đã xác minh an toàn</span>
+              <span>{summit.name}</span>
             </Link>
           )}
 
           <div className="dest-hero-foreground">
             <div className="dest-hero-lead">
               <p>{spotlight.summary}</p>
-              {typeof spotlight.openTourCount === "number" && (
-                <div className="dest-hero-meta-line">
-                  <ShieldCheck size={16} aria-hidden="true" />
-                  <span>{spotlight.openTourCount} hành trình đang có lịch còn chỗ</span>
-                </div>
-              )}
               <div>
                 <Link to={`/destinations/${spotlight.slug}`} className="dest-cta-primary">
                   <Compass size={19} aria-hidden="true" />

@@ -1,12 +1,12 @@
 /* ==========================================================================
    COMMUNITY EXPERIENCES — EDITORIAL POLAROID HERO & 2-COLUMN JOURNAL FEED
-   Reference aesthetic: Soft sage hero (#edf1e8) + fanned polaroid prints +
+   Reference aesthetic: White hero (#fff) + fanned polaroid prints +
    crisp white editorial feed (#fff) + sticky destination aside.
    Preserves reaction picker, single-image journal layout, and direct post link.
    ========================================================================== */
 
 .exp-page-shell {
-  --exp-hero-bg: #edf1e8;
+  --exp-hero-bg: #fff;
   --exp-ink: #052f32;
   --exp-green: #064d42;
   --exp-emerald: #188064;
@@ -21,14 +21,15 @@
 /* 1. Editorial Polaroid Hero (mode2) */
 .exp-hero-band {
   background: var(--exp-hero-bg);
-  border-bottom: 1px solid var(--exp-line);
+  border-bottom: 0;
   overflow: hidden;
 }
 
 .exp-hero {
-  width: min(90%, 1440px);
+  width: min(89.6%, 1640px);
+  max-width: none;
   margin: 0 auto;
-  padding: clamp(2.5rem, 5vw, 4.75rem) 0 clamp(2.75rem, 5.2vw, 4.75rem);
+  padding: 5vw 0 6vw;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -38,24 +39,16 @@
 .exp-hero-words {
   position: relative;
   z-index: 2;
-  max-width: 520px;
+  max-width: 100%;
 }
 
-.exp-hero-eyebrow {
-  margin: 0 0 0.9rem;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--exp-emerald);
-}
 
 .exp-hero-words h1 {
   margin: 0;
   font-family: var(--ht-font-display);
-  font-size: clamp(3rem, 6.6vw, 6.4rem);
+  font-size: clamp(48px, 7.35vw, 130px);
   font-weight: 800;
-  line-height: 1.04;
+  line-height: 1.14;
   letter-spacing: -0.055em;
   color: var(--exp-ink);
 }
@@ -64,13 +57,6 @@
   color: var(--exp-emerald);
 }
 
-.exp-hero-lead {
-  margin: 1.15rem 0 0;
-  font-size: clamp(0.98rem, 1.15vw, 1.12rem);
-  line-height: 1.6;
-  color: var(--exp-muted);
-  max-width: 44ch;
-}
 
 .exp-hero-actions {
   display: flex;
@@ -103,34 +89,13 @@
   transform: translateY(-1px);
 }
 
-.exp-btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 48px;
-  padding: 0 1.25rem;
-  border: 1px solid #093f40;
-  border-radius: 0;
-  background: transparent;
-  color: #093f40;
-  font-family: var(--ht-font-display);
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
-}
 
-.exp-btn-outline:hover {
-  background: #093f40;
-  color: #ffffff;
-}
 
 /* Fanned Polaroid Prints */
 .exp-hero-prints {
   position: relative;
-  width: min(50%, 620px);
-  height: clamp(270px, 26vw, 410px);
+  width: 52%;
+  height: min(25vw, 440px);
   flex-shrink: 0;
 }
 
@@ -138,6 +103,7 @@
   position: absolute;
   display: flex;
   flex-direction: column;
+  align-items: center;
   width: 46%;
   height: 98%;
   padding: 2.6% 2.6% 3.5%;
@@ -159,6 +125,7 @@
 }
 
 .exp-print b {
+  max-width: 100%;
   display: block;
   margin-top: 0.55rem;
   font-family: var(--ht-font-display);
@@ -200,7 +167,8 @@
 
 /* 2. Feed Body Wrapper & Editorial Titlebar */
 .exp-body {
-  width: min(90%, 1440px);
+  width: min(89.6%, 1640px);
+  max-width: none;
   margin: 0 auto;
   padding: clamp(2rem, 3.8vw, 3.25rem) 0 clamp(3.5rem, 6vw, 5.5rem);
 }
@@ -391,7 +359,7 @@
   height: auto;
   aspect-ratio: 4 / 3;
   max-height: 460px;
-  background: #edf1e8;
+  background: #fff;
 }
 
 /* Sticky Right Aside */
@@ -443,7 +411,7 @@
   object-fit: cover;
   flex-shrink: 0;
   border-radius: 2px;
-  background: #edf1e8;
+  background: #fff;
 }
 
 .exp-aside-row strong {
@@ -609,7 +577,7 @@
   width: 100%;
   max-height: 520px;
   object-fit: contain;
-  background: #edf1e8;
+  background: #fff;
   aspect-ratio: auto;
 }
 
@@ -667,7 +635,7 @@
 }
 
 .post-action-btn:hover {
-  background: #edf1e8;
+  background: #fff;
   color: #064d42;
 }
 
