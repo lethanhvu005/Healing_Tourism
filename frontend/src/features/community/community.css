@@ -362,6 +362,19 @@
   background: #fff;
 }
 
+/* overflow-x:hidden on body creates a vertical scroll container and traps sticky. */
+@media (min-width: 961px) {
+  body:has(.exp-page-shell) {
+    overflow-x: clip;
+  }
+  .exp-feed-layout .exp-aside {
+    max-height: calc(100vh - 102px);
+    max-height: calc(100dvh - 102px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
 /* Sticky Right Aside */
 .exp-aside {
   position: sticky;

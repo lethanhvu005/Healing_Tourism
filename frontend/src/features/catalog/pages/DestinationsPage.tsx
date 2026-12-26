@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Compass, LayoutGrid, List, MapPin, Search, ShieldCheck, X } from "lucide-react";
@@ -38,6 +38,21 @@ const scenicTitles = new Map([
 export default function Destinations() {
   const [params, setParams] = useSearchParams();
   const [activeIndex, setActiveIndex] = useState(0);
+  const shellRef = useRef<HTMLDivElement>(null);
+
+  // Account for the actual sticky bar, including font changes and mobile layout.
+  useLayoutEffect(() => {
+    const shell = shellRef.current;
+    const header = document.querySelector(".site-header");
+    if (!shell || !header) return;
+    const measure = () => {
+      shell.style.setProperty("--dest-header", header.getBoundingClientRect().height + "px");
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header, { box: "border-box" });
+    return () => observer.disconnect();
+  }, []);
 
   const query = useQuery({
     queryKey: ["destinations"],
@@ -80,7 +95,7 @@ export default function Destinations() {
   }
 
   return (
-    <div className="dest-page-shell">
+    <div ref={shellRef} className="dest-page-shell">
       {/* FULL-BLEED EDITORIAL SCENIC HERO */}
       {spotlight && (
         <section className="dest-hero" aria-label="Điểm đến nổi bật">
