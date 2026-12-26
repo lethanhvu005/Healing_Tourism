@@ -12,11 +12,9 @@ from config.middleware import get_correlation_id
 
 
 class PublicReadAuthenticationMixin:
-    """Don't resolve a session until a read actually accesses request.user.
-
-    Only use on AllowAny read-only views. DRF still authenticates on demand
-    when a view reads request.user, and on every non-safe request.
-    """
+    # Don't resolve a session until a read actually accesses request.user.
+    # Only use on AllowAny read-only views. DRF still authenticates on demand
+    # when a view reads request.user, and on every non-safe request.
 
     def perform_authentication(self, request):
         if request.method not in SAFE_METHODS:
