@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Award, CheckCircle2, ArrowUpRight, Globe, MapPin, PenSquare, Star } from "lucide-react";
-import { fetchGuides } from "../../../services/api/guidesApi";
+import { ArrowLeft, ArrowRight, Award, CheckCircle2, ArrowUpRight, Globe, MapPin, PenSquare, Star } from "lucide-react";
+import { fetchGuides, type GuideSummary } from "../../../services/api/guidesApi";
 import { useAuthSession } from "../../../services/api/queryKeys";
 import QueryState from "../../../components/ui/QueryState";
 import { safeImageUrl } from "../../../utils/safeImageUrl";
@@ -20,28 +20,52 @@ const examples = [
  ['Ngọc Diệp','Văn hóa bản địa','Bắc Kạn','Diệp nối chuyến đi thuyền trên hồ Ba Bể với một buổi ghé nhà sàn, trò chuyện về món ăn và nếp sống ven hồ.','Du lịch cộng đồng, khám phá ẩm thực']
 ];
 
-function SampleDirectory() {
+function Portraits({ guides, demo }: { guides: GuideSummary[]; demo: boolean }) {
   const [area, setArea] = useState("");
+  const [selected, select] = useState("");
+  const people = demo
+    ? examples.map(([name, skill, place, bio, audience], i) => ({
+        name, skill, place, bio, audience, id: name, image: "", slug: "", i,
+      })).filter(person => !area || person.place === area)
+    : guides.slice(0, 6).map((g, i) => ({
+        name: g.fullName, skill: g.specialties.join(" · ") || g.title, place: g.operatingRegions.join(", "),
+        bio: g.shortBio, audience: "", id: g.id, image: safeImageUrl(g.avatarUrl) || safeImageUrl(g.coverImageUrl), slug: g.slug, i,
+      }));
+  const index = Math.max(0, people.findIndex(p => p.id === selected));
+  const current = people[index];
+  if (!current) return null;
+  const move = (step: number) => select(people[(index + step + people.length) % people.length].id);
   return (
-    <section>
-      <div className="explore-tabs" role="group" aria-label="Khu vực minh họa">
+    <section className="portraits" aria-label="Chân dung hướng dẫn viên">
+      {demo && <div className="explore-tabs" role="group" aria-label="Khu vực minh họa">
         {["", ...new Set(examples.map(person => person[2]))].map(place =>
           <button key={place} aria-pressed={area === place} onClick={() => setArea(place)}>{place || "Tất cả"}</button>)}
+      </div>}
+      <div className="portrait-tools">
+        <span>{demo ? "Hồ sơ minh họa · Chân dung do AI tạo" : "Hướng dẫn viên"}</span>
+        {people.length > 1 && <div>
+          <button aria-label="Người trước" onClick={() => move(-1)}><ArrowLeft size={19}/></button>
+          <span>{index + 1} / {people.length}</span>
+          <button aria-label="Người tiếp theo" onClick={() => move(1)}><ArrowRight size={19}/></button>
+        </div>}
       </div>
-      <p className="crew-note">Hồ sơ minh họa · Chưa có hướng dẫn viên công khai. Các chân dung do AI tạo.</p>
-      <div className="crew-grid">
-        {examples.map(([name, skill, place, bio, audience], i) => (!area || area === place) &&
-          <details key={name} className="crew-person">
-            <summary>
-              <div className="crew-face" style={{backgroundPosition: ((i % 3) * 50) + "% " + (i > 2 ? 100 : 0) + "%"}}>
-                <span><MapPin size={15}/>{place}</span>
-              </div>
-              <span className="crew-name">{name}<ArrowUpRight/></span>
-              <span>{skill} · Minh họa</span>
-            </summary>
-            <p>{bio}</p>
-            <p><strong>Phù hợp với</strong> {audience.toLowerCase()}.</p>
-          </details>)}
+      <div className="portrait-ribbon">
+        {people.map((person, pos) =>
+          <article key={person.id} className={pos === index ? "portrait active" : "portrait"}>
+            {demo ? <div className="portrait-art" style={{backgroundPosition: ((person.i % 3) * 50) + "% " + (person.i > 2 ? 100 : 0) + "%"}}/>
+              : person.image ? <img src={person.image} alt="" decoding="async"/> : <b>{person.name.slice(0,2)}</b>}
+            <button aria-pressed={pos === index} aria-label={"Xem " + person.name} onClick={() => select(person.id)}>
+              <small>0{pos+1}</small><span>{person.name}</span>
+            </button>
+            {pos === index && <div className="portrait-intro" aria-live="polite">
+              {person.place && <span><MapPin size={16}/>{person.place}</span>}
+              <h2>{person.name}</h2>
+              <strong>{person.skill}</strong>
+              <p>{person.bio}</p>
+              {person.audience && <small>{person.audience}</small>}
+              {person.slug && <Link to={"/guides/" + person.slug}>Xem hồ sơ <ArrowUpRight size={18}/></Link>}
+            </div>}
+          </article>)}
       </div>
     </section>
   );
@@ -84,7 +108,8 @@ export default function GuidesListPage() {
         <h1>Gặp <em>người dẫn đường</em></h1>
         <Link to={guideSelfCta}><PenSquare size={17}/> {auth.data ? "Hồ sơ hướng dẫn của bạn" : "Tạo hồ sơ hướng dẫn"}</Link>
       </header>
-      {showExamples ? <SampleDirectory/> : <>
+      {(showExamples || items.length > 0) && <Portraits guides={items} demo={showExamples}/>}
+      {!showExamples && <>
       <div className="crew-note" role="status">{query.isLoading ? "Đang tải…" : totalGuides != null ? totalGuides + " hướng dẫn viên phù hợp" : ""}</div>
         <form
           className="crew-filters"

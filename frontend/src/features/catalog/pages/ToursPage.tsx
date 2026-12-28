@@ -8,6 +8,7 @@ import {
   type Tour, type TourQueryParams,
 } from "../../../services/api/catalogApi";
 import QueryState from "../../../components/ui/QueryState";
+import TourShowcase from "../components/TourShowcase";
 import TourCard from "../components/TourCard";
 import Dialog from "../../../components/ui/Dialog";
 import { formatVnd } from "../../../utils/format";
@@ -59,6 +60,7 @@ function splitCsv(value: string): string[] {
 
 export default function Tours({ searchPage = false }: { searchPage?: boolean }) {
   const [params, setParams] = useSearchParams();
+  const [showIntro] = useState(() => !searchPage && !params.toString());
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const [pair, setPair] = useState<Tour[]>([]);
@@ -276,7 +278,10 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
 
   return (
     <main className="content page catalog-page atlas-page">
-      <header className="explore-heading">
+      {showIntro && !toursQuery.error && (toursQuery.data
+        ? <TourShowcase tours={toursQuery.data.items}/>
+        : <div className="voyage catalog-skeleton" aria-label="Đang tải hành trình"/>)}
+      <header id="tour-index" className="explore-heading">
         <h1>{searchPage ? "Tìm kiếm" : "Bạn muốn"} <em>{searchPage ? "hành trình" : "đi đâu?"}</em></h1>
         <form role="search" onSubmit={event => {
           event.preventDefault();
@@ -553,7 +558,7 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
             <>
               <div aria-busy={toursQuery.isPlaceholderData} className={`tours-grid ${listView ? "tour-list" : ""}`}>
                 {toursQuery.data.items.map((tour, index) => (
-                  <TourCard key={tour.id} tour={tour} eager={index < 3} listView={listView}
+                  <TourCard key={tour.id} tour={tour} eager={!showIntro && index < 3} listView={listView}
                     lead={index === 0 && (toursQuery.data?.items.length ?? 0) >= 3}
                     comparing={pair.some(t => t.id === tour.id)}
                     compareFull={pair.length === 2} onCompare={() => toggleTour(tour)} />

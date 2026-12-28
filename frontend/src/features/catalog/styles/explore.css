@@ -115,3 +115,98 @@ details .crew-face {background-image:url('/assets/guides-demo.webp');background-
   .atlas-table {font-size:.86rem}
   .atlas-dock button {padding:8px;gap:2px}
 }
+
+/* Tour cover */
+.content.catalog-page.atlas-page:has(.voyage) {padding-top:0}
+#tour-index {scroll-margin-top:90px}
+.atlas-page .voyage {
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;
+  width:100vw;margin:0 calc(50% - 50vw) 48px;padding:clamp(24px,3vw,54px) 5vw;
+  min-height:calc(100svh - 65px);gap:30px;
+  color:white;background:#092d2c;border-radius:0;
+}
+.voyage img.voyage-scene,.voyage:before {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;
+}
+.voyage:before {content:"";z-index:-1;background:linear-gradient(180deg,#001d2d66,transparent 32%,#031716d9),linear-gradient(90deg,#001b1c55,transparent 70%)}
+.voyage-top,.voyage-foot,.voyage-reel,.voyage button,.voyage-top span,.voyage-story a,.portrait-tools,.portrait-tools div,.portrait-intro span,.portrait-intro a {
+  display:flex;align-items:center;gap:12px;
+}
+.voyage-top,.voyage-foot,.portrait-tools {justify-content:space-between}
+.voyage-top,.voyage-story p,.portrait-intro span {font-size:.84rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:white}
+.voyage-top i {width:6vw;height:1px;background:#fff9}
+.voyage-top svg,.portrait-intro svg {color:#dcff82}
+.voyage-story {margin-top:auto;max-width:94%}
+.voyage-story h2 {
+  margin:12px 0 26px;font:800 clamp(60px,8.4vw,160px)/1.05 var(--ht-font-display);
+  color:#fff;letter-spacing:-.062em;text-wrap:balance;overflow-wrap:anywhere;
+}
+.voyage-story h2.long-title {font-size:clamp(40px,5.5vw,106px)}
+.voyage-story a {width:fit-content;background:#d5ff75;color:#072f29;padding:15px 22px;border-radius:32px;font-weight:750;gap:24px}
+.voyage-story a:hover {background:white}
+.voyage-story svg {flex:none}
+.voyage button,.portrait-tools button {color:inherit;border:none;padding:0;background:none;cursor:pointer;font-weight:650}
+.voyage-foot {border-top:1px solid #ffffff66;padding-top:20px}
+.voyage-reel button,.portrait-tools button {display:grid;place-items:center;border:1px solid #ffffff80;border-radius:50%;width:46px;height:46px;overflow:hidden}
+.voyage-reel button[aria-pressed] {width:clamp(84px,8vw,150px);height:clamp(56px,5vw,90px);border-radius:5px;border:0}
+.voyage-reel img {width:100%;height:100%;object-fit:cover;min-width:0;min-height:0}
+.voyage-reel button[aria-pressed=true] {outline:2px solid #d5ff75;outline-offset:3px}
+.voyage-reel button:hover,.portrait-tools button:hover {background:#d5ff75;color:#062a26}
+
+/* Guide contact sheet */
+.crew-page .explore-heading {margin-bottom:12px}
+.portrait-tools {padding:12px 0;font-size:.85rem;color:#355b52}
+.portrait-tools div {flex:none;font-variant-numeric:tabular-nums}
+.portrait-tools button {width:36px;height:36px;border-color:#bfd0c9}
+.portrait-ribbon {display:flex;height:clamp(470px,calc(100svh - 330px),820px);gap:7px}
+.portrait {container-type:size;position:relative;flex:1 1 0;min-width:0;isolation:isolate;overflow:hidden;background:#124840;color:white;border-radius:8px}
+.portrait.active {flex:5 1 0}
+.portrait:only-child {max-width:760px;margin:auto;height:100%}
+.portrait-art,.portrait img,.portrait:after,.portrait>button,.portrait>b {position:absolute;inset:0;width:100%;height:100%}
+.portrait-art {left:50%;right:auto;transform:translateX(-50%);width:max(100cqw,100cqh);height:max(100cqw,100cqh);aspect-ratio:1;background:url('/assets/guides-demo.webp');background-size:300% 200%}
+.portrait img {object-fit:cover;object-position:center 30%}
+.portrait>b {font-size:5vw;display:grid;place-items:center}
+.portrait:after {content:"";background:linear-gradient(#00241d4a,transparent 24%,#00231da6 75%,#001d19f5);pointer-events:none}
+.portrait>button {z-index:1;background:none;color:white;border:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:22px 0;cursor:pointer}
+.portrait>button:focus-visible {outline:3px solid #d5ff75;outline-offset:-4px}
+.portrait>button span {writing-mode:vertical-rl;transform:rotate(180deg);font:750 clamp(18px,1.65vw,32px)/1.2 var(--ht-font-display)}
+.portrait>button small {font-size:1rem;letter-spacing:.1em;font-weight:700;text-shadow:0 1px 5px #0008}
+.portrait.active>button {align-items:start;padding-left:5%;cursor:default}
+.portrait.active>button span {display:none}
+.portrait:not(.active):hover button {color:#d5ff75;background:#05352133}
+.portrait-intro {position:absolute;z-index:2;bottom:0;left:0;right:0;padding:5%;max-height:86%;overflow:auto;background:linear-gradient(transparent,#041e1ab8);overflow-wrap:anywhere}
+.portrait-intro h2 {font:800 clamp(36px,4vw,86px)/1.15 var(--ht-font-display);letter-spacing:-.05em;margin:6px 0;color:white}
+.portrait-intro strong,.portrait-intro a {color:#d5ff75;font-weight:700}
+.portrait-intro p {margin:10px 0;max-width:56ch;line-height:1.48;color:white}
+.portrait-intro small {color:#e0ede6}
+@media(prefers-reduced-motion:no-preference) {
+  .voyage-scene {animation:scene-arrive .8s ease-out}
+  .voyage-story,.portrait-intro {animation:story-arrive .45s ease-out}
+  .portrait {transition:flex-grow .55s cubic-bezier(.2,.7,.2,1)}
+  @keyframes scene-arrive {from{transform:scale(1.035);opacity:.68}}
+  @keyframes story-arrive {from{transform:translateY(12px);opacity:0}}
+}
+@media(max-width:850px) {
+  .portrait.active {flex:9 1 0}
+  .voyage-reel button[aria-pressed] {display:none}
+  .voyage-story h2 {font-size:10vw}
+  .voyage-story a {font-size:.9rem}
+  .voyage-top,.voyage-story p {font-size:.73rem;letter-spacing:.07em}
+  .voyage-foot {font-size:.88rem}
+}
+@media(max-width:680px) {
+  .portrait-ribbon {display:grid;height:auto;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .portrait.active {grid-column:1/-1;grid-row:1;width:100%;height:clamp(420px,60svh,580px)}
+  .portrait:not(.active) {aspect-ratio:1;container-type:inline-size}
+  .portrait:not(.active) .portrait-art {width:100%;height:100%}
+  .portrait:not(.active)>button {font-size:0}
+  .portrait:not(.active)>button span,.portrait:not(.active)>button small {display:none}
+  .portrait:not(.active):after {background:none}
+  .portrait-intro p {font-size:.9rem}
+  .portrait-tools {font-size:.77rem}
+  .portrait-tools div {gap:6px}
+  .voyage-story h2 {font-size:13vw}
+  .voyage-story {max-width:100%}
+  .voyage-story a {border-radius:12px;padding:12px 14px}
+}
