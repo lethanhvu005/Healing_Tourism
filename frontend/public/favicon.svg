@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>Healing Tourism</title>
+  <rect width="64" height="64" rx="18" fill="#0b3326"/>
+  <path d="M12 45 25 20l7 11 8-18 12 32h-9l-8-20-5 10 6 10h-9l-6-10-5 10Z" fill="#b8f255"/>
+  <path d="M39 13c7 2 11 6 12 12-6-1-10-5-12-12Z" fill="#f4fbdf"/>
+</svg>

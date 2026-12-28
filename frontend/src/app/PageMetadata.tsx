@@ -43,7 +43,7 @@ export default function PageMetadata() {
   const canonical = new URL(pathname === '/' ? '/' : pathname.replace(/\/$/, ''), origin).href;
 
   useEffect(() => {
-    document.title = `${title} | Healing Tourism`;
+    document.title = 'Healing Tourism';
     function meta(key: string, value: string, property = false) {
       const attribute = property ? 'property' : 'name';
       let node = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
