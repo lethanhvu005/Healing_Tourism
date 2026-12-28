@@ -39,7 +39,7 @@ def metadata(request):
 def metadata_for_path(path):
     path = path[:1000].rstrip('/') or '/'
     origin = settings.PUBLIC_APP_URL.rstrip('/')
-    titles = {'/': 'Hành trình chữa lành tự nhiên', '/explore': 'Khám phá những miền xanh', '/tours': 'Chọn hành trình của bạn',
+    titles = {'/': 'Chữa lành cùng thiên nhiên', '/explore': 'Khám phá những miền xanh', '/tours': 'Chọn hành trình của bạn',
         '/destinations': 'Điểm đến chữa lành', '/activities': 'Hoạt động và trải nghiệm', '/search': 'Tìm kiếm hành trình', '/guides': 'Hướng dẫn viên đồng hành', '/experiences': 'Cộng đồng trải nghiệm'}
     title = titles.get(path)
     description = 'Khám phá các hành trình thiên nhiên, lịch khởi hành và điều kiện tham gia tại Healing Tourism.'

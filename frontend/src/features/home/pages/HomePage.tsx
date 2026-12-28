@@ -136,7 +136,7 @@ export default function Home() {
           </div>
 
           <h1 className="ht-hero-title">
-            {heroContent ? heroContent.title : <>Hành trình<br /><span className="ht-hero-accent">chữa lành</span> tự nhiên</>}
+            {heroContent ? heroContent.title : <>Chữa lành<br /><span className="ht-hero-accent">cùng thiên nhiên</span></>}
           </h1>
 
           <p className="ht-hero-desc">

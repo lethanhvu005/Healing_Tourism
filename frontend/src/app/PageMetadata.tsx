@@ -5,7 +5,7 @@ import { fetchTour, fetchDestination, fetchActivity } from '../services/api/cata
 import { fetchGuideProfile } from '../services/api/guidesApi';
 
 const titles: Record<string, string> = {
-  '/': 'Hành trình chữa lành tự nhiên',
+  '/': 'Chữa lành cùng thiên nhiên',
   '/explore': 'Khám phá những miền xanh',
   '/tours': 'Chọn hành trình của bạn',
   '/destinations': 'Điểm đến chữa lành',
