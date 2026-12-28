@@ -1,0 +1,117 @@
+body:has(.atlas-page,.crew-page) { background:white }
+.content.catalog-page:is(.atlas-page,.crew-page) {
+  --deep:#073638;
+  width:min(91%,1640px);
+  color:var(--deep);
+  padding:clamp(26px,3vw,56px) 0 96px;
+}
+.explore-heading,.explore-heading form,.explore-heading a,.explore-tabs,.crew-person .crew-name,.atlas-dock,.atlas-dock button {
+  display:flex;align-items:center;gap:10px;
+}
+.explore-heading {justify-content:space-between;flex-wrap:wrap;gap:26px;margin-bottom:30px}
+.explore-heading h1,.crew-person .crew-name {
+  font:800 clamp(42px,5vw,86px)/1.15 var(--ht-font-display);
+  letter-spacing:-.055em;color:var(--deep);margin:0;
+}
+.explore-heading em {font:italic 1.08em/1.1 Georgia,serif;color:#13735b;position:relative;letter-spacing:-.055em}
+.explore-heading em:after {content:"";position:absolute;inset:92% 0 auto;height:12%;border-top:5px solid #b8e365;border-radius:50%;transform:rotate(-2deg)}
+.explore-heading form {width:min(100%,370px);border-bottom:1px solid #73928a}
+.explore-heading input {background:white;border:0;flex:1;min-width:0;padding:13px 0;color:var(--deep)}
+.explore-heading button,.explore-tabs button,.atlas-table button,.tours-sidebar-close {background:transparent;color:inherit;padding:10px;border:0;cursor:pointer}
+.explore-heading a,.atlas-page .tours-mobile-filter-btn,.atlas-page .tours-filter-done {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;background:var(--deep);color:white;border-radius:9px;padding:0 16px;min-height:44px;font-size:.91rem;font-weight:650;
+}
+.explore-tabs {overflow:auto;gap:clamp(20px,2.4vw,42px);border-bottom:1px solid var(--edge)}
+.explore-tabs button {flex:none;padding:14px 0;font-weight:650;color:#566b64;border-bottom:3px solid transparent}
+.explore-tabs button:is(:hover,[aria-pressed=true]) {color:var(--deep);border-color:#188267}
+.atlas-page .tours-layout {display:block;margin-top:18px}
+.atlas-page .tours-sidebar:not(.is-drawer-open) {display:none}
+@media(min-width:1025px){
+  .atlas-page .tours-dialog {width:460px;border:none;background:none;padding:0;margin:auto}
+  .atlas-page .tours-sidebar.is-drawer-open {position:static;max-height:85dvh}
+  .atlas-page .tours-sidebar-close {display:flex;margin-left:auto}
+  .atlas-page .tours-filter-done {margin:16px}
+  .atlas-page .tours-dialog::backdrop {background:#021c1da8}
+  html:has(.atlas-page .tours-dialog[open]) {overflow:hidden}
+}
+.atlas-page .tour-card {border-radius:12px;overflow:hidden}
+.atlas-page .tours-grid:not(.tour-list),.crew-grid {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.25vw,24px);
+}
+.atlas-page .tours-grid:not(.tour-list) {
+  grid-auto-rows:clamp(276px,18.8vw,348px);
+  & > :first-child:has(~ :nth-child(3)) {grid-area:span 2 / span 2}
+  & > :only-child {grid-column:1/-1}
+  & > :first-child:nth-last-child(2) {grid-column:span 2}
+  & .catalog-skeleton {aspect-ratio:auto;min-height:0}
+  & .tour-card {border:none;background:#124642;justify-content:end}
+  & .tour-card-media {position:absolute;inset:0;height:auto;background:transparent}
+  & .tour-card-media > a {height:100%;aspect-ratio:auto}
+  & .tour-card-media > a:after {content:"";position:absolute;inset:0;background:linear-gradient(#00141230,transparent 20%,#00171262 48%,#001513f5)}
+  & .tour-duration {z-index:1}
+  & .tour-card-body {position:relative;flex:none;padding:clamp(17px,1.45vw,28px);pointer-events:none}
+  & .tour-card-body a {pointer-events:auto}
+  & :is(.tour-summary,.tour-lead,.tour-rating) {display:none}
+  & :is(.tour-facts span,.tour-card-footer strong,.tour-card-title-link h3) {color:white}
+  & .tour-facts {max-height:2.9em;overflow:hidden}
+  & .tour-card-title-link h3 {font-size:clamp(20px,1.48vw,28px);line-height:1.22;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  & .tour-card-footer {border:none;padding-top:5px}
+  & .tour-card-footer strong:after {content:" / người";font-size:.78rem;font-weight:400;letter-spacing:0}
+  & .tour-card-detail-link {padding:6px 0;background:none;color:#d8ffa5}
+  & .tour-card:first-child:has(~ :nth-child(3)) {
+    & .tour-card-title-link h3 {font-size:clamp(36px,3.4vw,64px);letter-spacing:-.045em}
+    & .tour-card-body {padding:clamp(24px,2.3vw,44px)}
+    & .tour-summary {display:-webkit-box;color:#edf5f3;font-size:1rem;max-width:60ch;margin:8px 0 18px}
+    & .tour-card-footer {border-top:1px solid #ffffff52;padding-top:14px}
+  }
+}
+.atlas-pick {position:absolute;right:60px;top:14px;border:1px solid #ffffff87;background:#052121ba;color:white;border-radius:24px;font-size:.8rem;font-weight:650;height:36px;padding:0 12px}
+.atlas-pick[aria-pressed=true],.atlas-dock button:last-child {background:#cefa87;color:#063332}
+.atlas-pick:disabled {visibility:hidden}
+.atlas-dock {position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;padding:9px;background:#073638;color:white;z-index:45;border-radius:14px;box-shadow:0 6px 24px #00252342}
+.atlas-dock button {background:transparent;color:white;padding:10px;min-width:0;border:0;border-radius:8px;font-size:.88rem}
+.atlas-dock button:last-child,.atlas-dock svg {flex:none}
+.atlas-dock span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:24vw}
+dialog:has(.atlas-table) {width:min(92vw,720px);max-width:92vw;background:white;color:#073638;border:none;border-radius:14px}
+.atlas-table {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4%;gap:16px;overflow-wrap:anywhere}
+.atlas-table h2 {grid-area:1/1/2/-1;margin:0 34px 0 0;font-weight:800;font-size:1.3rem}
+.atlas-table button {grid-area:1/2;justify-self:end;z-index:1}
+.atlas-table div {display:grid;grid-row:span 6;grid-template-rows:subgrid;align-items:start}
+.atlas-table a {font-weight:700;text-decoration:underline}
+.crew-note {margin:20px 0;color:#526861;font-size:.92rem}
+.crew-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end;gap:16px;margin-bottom:28px}
+.crew-filters :is(select,input:not([type=checkbox])) {width:100%;min-width:0;height:44px}
+.crew-grid {row-gap:38px;align-items:start}
+.crew-person {min-width:0;overflow-wrap:anywhere}
+.crew-person summary {list-style:none;cursor:pointer}
+.crew-person summary::-webkit-details-marker {display:none}
+.crew-face {position:relative;display:grid;place-items:center;border-radius:12px;overflow:hidden;background:#e3efe9;aspect-ratio:1}
+details .crew-face {background-image:url('/assets/guides-demo.webp');background-size:300% 200%}
+.crew-face img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 34%}
+.crew-face b {font-size:4rem}
+.crew-face span {position:absolute;bottom:16px;left:16px;max-width:90%;background:#062522cf;color:white;font-size:.87rem;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:7px}
+.crew-person .crew-name {font-size:clamp(24px,2vw,38px);letter-spacing:-.035em;justify-content:space-between;margin:16px 0 6px}
+.crew-name svg {flex:none;transition:transform .2s}
+.crew-person:hover .crew-name svg {transform:translate(3px,-3px);color:#168167}
+.crew-person[open] .crew-name svg {transform:rotate(135deg)}
+.crew-person p {margin:10px 0;line-height:1.6}
+@media(max-width:999px){
+  .atlas-page .tours-grid:not(.tour-list),.crew-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .atlas-page .tours-grid:not(.tour-list) > :first-child:has(~ :nth-child(3)) {grid-row:span 1;min-height:0}
+  .atlas-page .tours-grid:not(.tour-list) .tour-card:first-child:has(~ :nth-child(3)) .tour-summary {display:none}
+  .atlas-page .tours-grid:not(.tour-list) > :first-child:nth-last-child(2) {grid-column:auto}
+  .tour-list .atlas-pick {right:auto;top:auto;bottom:10px;left:6px;padding:0 6px}
+}
+@media(max-width:659px){
+  .atlas-page .tours-grid:not(.tour-list),.crew-grid {grid-template-columns:minmax(0,1fr)}
+  .atlas-page .tours-grid:not(.tour-list) > :first-child:has(~ :nth-child(3)) {grid-column:span 1}
+  .atlas-page .tours-grid:not(.tour-list) .tour-card:first-child:has(~ :nth-child(3)) .tour-card-title-link h3 {font-size:24px}
+  .atlas-page .tours-grid:not(.tour-list) .tour-card:first-child:has(~ :nth-child(3)) .tour-card-body {padding:17px}
+  .explore-heading h1 {font-size:9.4vw}
+  .explore-heading {gap:18px;margin-bottom:14px}
+  .atlas-page .tours-mobile-filter-btn {padding:0 9px;font-size:.8rem}
+  .atlas-page .tours-toolbar-group {flex-wrap:wrap}
+  .atlas-table {font-size:.86rem}
+  .atlas-dock button {padding:8px;gap:2px}
+}

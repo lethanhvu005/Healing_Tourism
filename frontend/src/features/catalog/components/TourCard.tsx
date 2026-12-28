@@ -20,9 +20,13 @@ interface TourCardProps {
   initialFavorited?: boolean;
   eager?: boolean;
   listView?: boolean;
+  lead?: boolean;
+  comparing?: boolean;
+  compareFull?: boolean;
+  onCompare?: () => void;
 }
 
-export default function TourCard({ tour, initialFavorited = false, eager, listView }: TourCardProps) {
+export default function TourCard({ tour, initialFavorited = false, eager, listView, lead, comparing, compareFull, onCompare }: TourCardProps) {
   const image = tour.coverImage?.url || tour.destination?.heroImageUrl;
   const hasReviews = (tour.verifiedReviewCount ?? 0) > 0;
   const auth = useAuthSession({ refetchOnMount: false });
@@ -65,6 +69,8 @@ export default function TourCard({ tour, initialFavorited = false, eager, listVi
     : tour.title;
   const sizes = listView
     ? "(max-width: 659px) 32vw, (min-width: 1560px) 370px, 28vw"
+    : lead ? "(min-width: 1000px) 62vw, 94vw"
+    : onCompare ? "(min-width: 1000px) 31vw, (min-width: 660px) 46vw, 94vw"
     : "(min-width: 1560px) 370px, (min-width: 1300px) 24vw, (min-width: 1025px) 33vw, (min-width: 660px) 45vw, 94vw";
   return (
     <article className="tour-card">
@@ -76,6 +82,10 @@ export default function TourCard({ tour, initialFavorited = false, eager, listVi
             {tour.durationDays} ngày{!!tour.durationNights && ` ${tour.durationNights} đêm`}
           </span>
         </Link>
+        {onCompare && <button type="button" className="atlas-pick" aria-pressed={comparing}
+          disabled={!comparing && compareFull} onClick={onCompare} aria-label={"So sánh " + tour.title}>
+          {comparing ? "✓ Đã chọn" : "+ So sánh"}
+        </button>}
         <button type="button" className="tour-card-fav-btn"
           aria-pressed={favorited}
           aria-label={favorited ? `Bỏ yêu thích ${tour.title}` : `Lưu yêu thích ${tour.title}`}

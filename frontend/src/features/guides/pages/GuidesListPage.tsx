@@ -1,13 +1,51 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Award, CheckCircle2, Compass, Globe, MapPin, PenSquare, Star } from "lucide-react";
+import { Award, CheckCircle2, ArrowUpRight, Globe, MapPin, PenSquare, Star } from "lucide-react";
 import { fetchGuides } from "../../../services/api/guidesApi";
 import { useAuthSession } from "../../../services/api/queryKeys";
 import QueryState from "../../../components/ui/QueryState";
 import { safeImageUrl } from "../../../utils/safeImageUrl";
-import CatalogImage from "../../catalog/components/CatalogImage";
+
 import "../../catalog/styles/catalog.css";
 import "../guides.css";
+import "../../catalog/styles/explore.css";
+import { useState } from "react";
+
+const examples = [
+ ['Minh Quân','Rừng ven biển','Đà Nẵng','Dọc sườn Sơn Trà, Quân thường dừng ở những khoảng rừng thưa để cả nhóm nhận ra đường bờ biển vừa đi qua.','Đi bộ nhẹ, chụp phong cảnh'],
+ ['Hà My','Chèo SUP','Đà Lạt','My thích bắt đầu buổi sáng ở một góc hồ lặng gió. Trước khi ra mặt nước, cả nhóm tập giữ thăng bằng và cách lên ván từ sát bờ.','Người mới chèo, nhóm nhỏ'],
+ ['Đức Sơn','Thiền hành','Quảng Ninh','Trên đường lên Yên Tử, Sơn dành một chặng ngắn để cả đoàn đi trong im lặng, nghe tiếng lá trúc và tìm nhịp thở của mình.','Đi chậm, nghỉ nhiều chặng'],
+ ['Thu An','Sinh thái rừng','Ninh Bình','An mang theo sổ tay để cùng khách nhận diện hình dạng lá, dấu chân và những vệt rêu trên thân cây dọc đường mòn Cúc Phương.','Gia đình, người yêu thiên nhiên'],
+ ['Hoàng Nam','Trekking','Lâm Đồng','Nam hướng dẫn cách chia đồ trong ba lô, giữ nhịp ở những đoạn dốc và chọn chỗ nghỉ trên đồi cỏ Tà Năng.','Đi bộ đường dài, cắm trại'],
+ ['Ngọc Diệp','Văn hóa bản địa','Bắc Kạn','Diệp nối chuyến đi thuyền trên hồ Ba Bể với một buổi ghé nhà sàn, trò chuyện về món ăn và nếp sống ven hồ.','Du lịch cộng đồng, khám phá ẩm thực']
+];
+
+function SampleDirectory() {
+  const [area, setArea] = useState("");
+  return (
+    <section>
+      <div className="explore-tabs" role="group" aria-label="Khu vực minh họa">
+        {["", ...new Set(examples.map(person => person[2]))].map(place =>
+          <button key={place} aria-pressed={area === place} onClick={() => setArea(place)}>{place || "Tất cả"}</button>)}
+      </div>
+      <p className="crew-note">Hồ sơ minh họa · Chưa có hướng dẫn viên công khai. Các chân dung do AI tạo.</p>
+      <div className="crew-grid">
+        {examples.map(([name, skill, place, bio, audience], i) => (!area || area === place) &&
+          <details key={name} className="crew-person">
+            <summary>
+              <div className="crew-face" style={{backgroundPosition: ((i % 3) * 50) + "% " + (i > 2 ? 100 : 0) + "%"}}>
+                <span><MapPin size={15}/>{place}</span>
+              </div>
+              <span className="crew-name">{name}<ArrowUpRight/></span>
+              <span>{skill} · Minh họa</span>
+            </summary>
+            <p>{bio}</p>
+            <p><strong>Phù hợp với</strong> {audience.toLowerCase()}.</p>
+          </details>)}
+      </div>
+    </section>
+  );
+}
 
 export default function GuidesListPage() {
   const [params, setParams] = useSearchParams();
@@ -35,32 +73,21 @@ export default function GuidesListPage() {
   };
 
   const items = query.data?.items || [];
-  const featuredGuide = items.find(g => safeImageUrl(g.coverImageUrl));
-  const heroImage = safeImageUrl(featuredGuide?.coverImageUrl) || "/assets/alpine-inner.jpg";
+  const showExamples = query.isSuccess && query.data.meta.totalItems === 0 && page === 1 &&
+    !(q || region || specialty || language || minRating || activeOnly);
   const totalGuides = query.data?.meta.totalItems;
   const guideSelfCta = auth.data ? "/guides/me" : "/login?next=/guides/me";
 
   return (
-    <main className="content page catalog-page guides-directory-page">
-      <header className="catalog-banner journey-banner guides-editorial-hero guides-directory-banner">
-        <CatalogImage src={heroImage} panorama alt="" className="guides-hero-bg" sizes="(min-width: 1560px) 1440px, 94vw" />
-        <div>
-          <p><Compass size={17} aria-hidden="true" /> Danh bạ hướng dẫn viên</p>
-          <h1>Hướng dẫn viên Healing Tourism</h1>
-          <span>Tìm người đồng hành theo chuyên môn, khu vực, ngôn ngữ và hồ sơ công khai.</span>
-          <div className="journey-actions">
-            <Link to={guideSelfCta} className="journey-cta"><PenSquare size={17} aria-hidden="true" /> Đăng ảnh &amp; Hướng dẫn của bạn</Link>
-            <Link to="/tours" className="journey-secondary">Khám phá tour</Link>
-          </div>
-        </div>
+    <main className="content page catalog-page crew-page">
+      <header className="explore-heading">
+        <h1>Gặp <em>người dẫn đường</em></h1>
+        <Link to={guideSelfCta}><PenSquare size={17}/> {auth.data ? "Hồ sơ hướng dẫn của bạn" : "Tạo hồ sơ hướng dẫn"}</Link>
       </header>
-      <div className="guide-directory-heading">
-        <h2>Tìm người đồng hành</h2>
-        <span role="status">{query.isLoading ? "Đang tải…" : totalGuides != null ? `${totalGuides} hướng dẫn viên phù hợp` : ""}</span>
-      </div>
-
+      {showExamples ? <SampleDirectory/> : <>
+      <div className="crew-note" role="status">{query.isLoading ? "Đang tải…" : totalGuides != null ? totalGuides + " hướng dẫn viên phù hợp" : ""}</div>
         <form
-          className="filter-panel"
+          className="crew-filters"
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
@@ -132,7 +159,7 @@ export default function GuidesListPage() {
         </form>
 
         {query.isLoading && (
-          <div className="guides-grid" aria-busy="true" aria-label="Đang tải danh sách hướng dẫn viên">
+          <div className="crew-grid" aria-busy="true" aria-label="Đang tải danh sách hướng dẫn viên">
             {Array.from({ length: 6 }, (_, i) => <div key={i} className="catalog-skeleton guide-skeleton" />)}
           </div>
         )}
@@ -146,70 +173,26 @@ export default function GuidesListPage() {
 
         {items.length > 0 && (
           <>
-            <div className="guides-grid">
-              {items.map((guide) => {
-                const avatarSrc = safeImageUrl(guide.avatarUrl);
+            <div className="crew-grid">
+              {items.map((guide, index) => {
+                const avatarSrc = safeImageUrl(guide.avatarUrl) || safeImageUrl(guide.coverImageUrl);
                 const hasReviews = (guide.reviewCount ?? 0) > 0 && guide.ratingAvg != null;
                 return (
-                  <article key={guide.id} className="guide-card">
-                    <div className="guide-card-head">
-                      {avatarSrc ? (
-                        <img src={avatarSrc} alt={guide.fullName} className="guide-avatar" width={64} height={64} decoding="async" loading="lazy" />
-                      ) : (
-                        <span className="guide-avatar" aria-hidden="true">
-                          {guide.fullName.slice(0, 2).toUpperCase()}
-                        </span>
-                      )}
-                      <div>
-                        <h2 style={{ margin: "0 0 0.2rem", fontSize: "1.1rem", color: "var(--ht-pine-900)" }}>
-                          <Link to={`/guides/${guide.slug}`} style={{ color: "inherit", textDecoration: "none" }}>
-                            {guide.fullName}
-                          </Link>
-                        </h2>
-                        {guide.title && (
-                          <p style={{ margin: "0 0 0.3rem", fontSize: "0.85rem", color: "var(--ht-ink-muted)" }}>
-                            {guide.title}
-                          </p>
-                        )}
-                        {guide.verificationStatus === "VERIFIED" && (
-                          <span className="guide-verified-badge">
-                            <CheckCircle2 size={13} aria-hidden="true" />
-                            Đã xác minh
-                          </span>
-                        )}
+                  <article key={guide.id} className="crew-person">
+                    <Link to={"/guides/" + guide.slug}>
+                      <div className="crew-face">
+                        {avatarSrc ? <img src={avatarSrc} alt="" decoding="async" loading={index < 3 ? "eager" : "lazy"}
+                          onError={event => { event.currentTarget.hidden = true; }} /> : null}
+                        <b aria-hidden="true">{guide.fullName.slice(0, 2).toUpperCase()}</b>
+                        {!!guide.operatingRegions.length && <span><MapPin size={15}/>{guide.operatingRegions.join(", ")}</span>}
                       </div>
-                    </div>
-
-                    {guide.shortBio && (
-                      <p style={{ margin: "0 0 0.6rem", fontSize: "0.9rem", color: "var(--ht-ink-body)", lineHeight: 1.55 }}>
-                        {guide.shortBio}
-                      </p>
-                    )}
-
-                    {guide.operatingRegions.length > 0 && (
-                      <p style={{ margin: "0.2rem 0", fontSize: "0.83rem", color: "var(--ht-ink-muted)", display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                        <MapPin size={14} aria-hidden="true" />
-                        <span>{guide.operatingRegions.join(", ")}</span>
-                      </p>
-                    )}
-
-                    {guide.languages.length > 0 && (
-                      <p style={{ margin: "0.2rem 0", fontSize: "0.83rem", color: "var(--ht-ink-muted)", display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                        <Globe size={14} aria-hidden="true" />
-                        <span>{guide.languages.join(", ")}</span>
-                      </p>
-                    )}
-
-                    {guide.specialties.length > 0 && (
-                      <div className="guide-chips">
-                        {guide.specialties.slice(0, 4).map((sp) => (
-                          <span key={sp} className="guide-chip">
-                            {sp}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
+                      <h2 className="crew-name">{guide.fullName}<ArrowUpRight/></h2>
+                    </Link>
+                    {guide.verificationStatus === "VERIFIED" && <span className="guide-verified-badge"><CheckCircle2 size={14}/> Đã xác minh</span>}
+                    {guide.title && <strong>{guide.title}</strong>}
+                    {!!guide.specialties.length && <p>{guide.specialties.join(" · ")}</p>}
+                    {guide.shortBio && <p>{guide.shortBio}</p>}
+                    {!!guide.languages.length && <p><Globe size={14}/> {guide.languages.join(", ")}</p>}
                     <div className="guide-stats-row">
                       {guide.experienceYears != null && (
                         <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
@@ -257,7 +240,7 @@ export default function GuidesListPage() {
             )}
           </>
         )}
+      </>}
     </main>
   );
 }
-

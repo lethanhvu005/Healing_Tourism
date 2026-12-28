@@ -1,15 +1,18 @@
 import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ArrowUpDown, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
+import { Search, ArrowUpDown, LayoutGrid, List, SlidersHorizontal, X } from "lucide-react";
 import {
   fetchTourFilterOptions,
   fetchToursPage,
-  type TourQueryParams,
+  type Tour, type TourQueryParams,
 } from "../../../services/api/catalogApi";
 import QueryState from "../../../components/ui/QueryState";
 import TourCard from "../components/TourCard";
-import CatalogHeader from "../components/CatalogHeader";
+import Dialog from "../../../components/ui/Dialog";
+import { formatVnd } from "../../../utils/format";
+import { Link } from "react-router-dom";
+import "../styles/explore.css";
 import { FilterChoices, FilterGroup, TourFilters } from "../components/TourFilters";
 import "../styles/tours-filter.css";
 
@@ -57,6 +60,14 @@ function splitCsv(value: string): string[] {
 export default function Tours({ searchPage = false }: { searchPage?: boolean }) {
   const [params, setParams] = useSearchParams();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const [pair, setPair] = useState<Tour[]>([]);
+  const [comparing, setComparing] = useState(false);
+  function toggleTour(tour: Tour) {
+    setPair(current => current.some(t => t.id === tour.id)
+      ? current.filter(t => t.id !== tour.id)
+      : current.length < 2 ? [...current, tour] : current);
+  }
 
   const rawPageSize = Number(params.get("pageSize"));
   const pageSize = Number.isInteger(rawPageSize) && rawPageSize >= 1 && rawPageSize <= 24 ? rawPageSize : 12;
@@ -264,8 +275,22 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
   }
 
   return (
-    <main className="content page catalog-page">
-      <CatalogHeader title={searchPage ? "Tìm kiếm hành trình" : "Chọn hành trình của bạn"} />
+    <main className="content page catalog-page atlas-page">
+      <header className="explore-heading">
+        <h1>{searchPage ? "Tìm kiếm" : "Bạn muốn"} <em>{searchPage ? "hành trình" : "đi đâu?"}</em></h1>
+        <form role="search" onSubmit={event => {
+          event.preventDefault();
+          setSingleParam("q", String(new FormData(event.currentTarget).get("q") || "").trim());
+        }}>
+          <input key={q} name="q" type="search" aria-label="Tìm tour" defaultValue={q} placeholder="Tên tour hoặc điểm đến" />
+          <button aria-label="Tìm kiếm"><Search size={20}/></button>
+        </form>
+      </header>
+      <div className="explore-tabs" role="group" aria-label="Thời lượng">
+        {[{key: "", label: "Tất cả"}, ...durationOptions].map(option =>
+          <button key={option.key} aria-pressed={durationBucket === option.key}
+            onClick={() => setSingleParam("durationBucket", option.key)}>{option.label}</button>)}
+      </div>
       <div className="tours-layout">
         <TourFilters open={drawerOpen} onClose={closeDrawer} count={toursQuery.isPlaceholderData ? undefined : toursQuery.data?.meta.totalItems}>
           {optionsQuery.isLoading && <div className="catalog-skeleton filter-pending" aria-label="Đang tải bộ lọc" />}
@@ -528,7 +553,10 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
             <>
               <div aria-busy={toursQuery.isPlaceholderData} className={`tours-grid ${listView ? "tour-list" : ""}`}>
                 {toursQuery.data.items.map((tour, index) => (
-                  <TourCard key={tour.id} tour={tour} eager={index < 3} listView={listView} />
+                  <TourCard key={tour.id} tour={tour} eager={index < 3} listView={listView}
+                    lead={index === 0 && (toursQuery.data?.items.length ?? 0) >= 3}
+                    comparing={pair.some(t => t.id === tour.id)}
+                    compareFull={pair.length === 2} onCompare={() => toggleTour(tour)} />
                 ))}
               </div>
               {toursQuery.data.meta.totalPages > 1 && (
@@ -556,7 +584,29 @@ export default function Tours({ searchPage = false }: { searchPage?: boolean }) 
           )}
         </section>
       </div>
+      {pair.length > 0 && <aside className="atlas-dock" aria-label="Tour đã chọn">
+        {pair.map(t => <button key={t.id} onClick={() => toggleTour(t)} aria-label={"Bỏ " + t.title}>
+          <span>{t.title}</span><X size={16}/></button>)}
+        <button disabled={pair.length < 2} onClick={() => setComparing(true)}>
+          {pair.length === 2 ? "So sánh" : "Chọn thêm 1 tour"}
+        </button>
+      </aside>}
+      <Dialog open={comparing} onClose={() => setComparing(false)} titleId="atlas-heading">
+        <section className="atlas-table">
+          <button aria-label="Đóng" onClick={() => setComparing(false)}><X/></button>
+          <h2 id="atlas-heading">So sánh hành trình</h2>
+          {pair.map(t => <div key={t.id}>
+            <Link to={"/tours/" + t.slug}>{t.title} ↗</Link>
+            <strong>{formatVnd(t.basePriceVnd)}</strong>
+            <span>{t.destination?.name}</span>
+            <span>{t.durationDays} ngày{!!t.durationNights && " " + t.durationNights + " đêm"}</span>
+            <span>{t.nextOpenDeparture
+              ? t.nextOpenDeparture.startDate.split("-").reverse().join("/") + " · Còn " + t.nextOpenDeparture.remainingSeats + " chỗ"
+              : "Chưa có lịch mở bán"}</span>
+            <p>{t.summary}</p>
+          </div>)}
+        </section>
+      </Dialog>
     </main>
   );
 }
-
