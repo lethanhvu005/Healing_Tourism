@@ -2,8 +2,8 @@ name: Healing Tourism Render health check
 
 on:
   schedule:
-    # Leave five minutes of headroom before Render's 15-minute idle timeout.
-    - cron: '3,13,23,33,43,53 * * * *'
+    # Allow for delayed or missed schedules. GitHub does not guarantee delivery.
+    - cron: '3-58/5 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -19,14 +19,33 @@ jobs:
   check:
     if: github.repository == 'lethanhvu005/Healing_Tourism'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
       - name: Verify the public Django health endpoint
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --connect-timeout 10 --max-time 90 \
-            --retry 1 --retry-delay 5 --retry-max-time 65 \
-            --header 'Cache-Control: no-cache' \
-            'https://healing-tourism.onrender.com/api/v1/health/' |
-            jq -e '.status == "ok" and .service == "healing-tourism-api"'
+          endpoint='https://healing-tourism.onrender.com/api/v1/health/'
+          body="$(mktemp)"
+          trap 'rm -f "$body"' EXIT
+          # A sleeping service can return HTML or a transient 502 before Django starts.
+          deadline=$((SECONDS + 165))
+          for attempt in {1..10}; do
+            remaining=$((deadline - SECONDS))
+            if (( remaining <= 0 )); then break; fi
+            code=$(curl --silent --show-error --connect-timeout 10 \
+              --max-time "$((remaining < 70 ? remaining : 70))" \
+              --header 'Cache-Control: no-cache' --header 'Accept: application/json' \
+              --output "$body" --write-out '%{http_code}' "$endpoint") || code=000
+            echo "$(date -u +%FT%TZ) attempt=$attempt HTTP=$code"
+            if [[ "$code" == 200 ]] && jq -e '.status == "ok" and .service == "healing-tourism-api"' "$body" >/dev/null 2>&1; then
+              exit 0
+            fi
+            case "$code" in
+              000|200|408|429|5??) ;;
+              *) exit 1 ;;
+            esac
+            if (( attempt < 10 && SECONDS + 15 < deadline )); then sleep 15; else break; fi
+          done
+          echo "::error::Django health endpoint unavailable"
+          exit 1
